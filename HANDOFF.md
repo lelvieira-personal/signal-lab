@@ -7105,6 +7105,7 @@ run would have said.
 
   Slope of excess on planted IC (75 pairs) 1.0526, SE 0.0969, t 10.861 (a2 t >= 2: meets). Gap (0.35 minus 0) +0.3726 (a2 >= 0.10: meets). IC 0 pairs with net IR >= 0.30 and excess > 0: 0 of 15 (0.0%) (b1 <= 10%: meets). Twins with net IR >= 0.30: 5.3% of 75. Realised IC live equals planted IC at each level; twin 0.023 to 0.029.
 - **Step 4:** `make lint` clean (after the comment move); `scripts/unattended.sh check-scoped` rc 0 (391 s, tier SCOPED, 8 slow files left out; `results/audit/_unattended/20261121-000727-check-scoped/`). No existing test or golden edited.
+- **Push:** `git push origin main` fast-forward, `5aa5232..b7a4a4a  main -> main` (four commits: `f32a611`, `3023836`, `2d769ca`, `b7a4a4a`).
 
 ### 2026-11-19 -- task 100: STOPPED at step 2 on the timing rule (rc 3 from `make audit-phase2-pilot-accept`, make rc 2); steps 0 and 1 done; commit `f32a611` (step 0's records); the rest uncommitted; not pushed (Claude Code, opus, nightly 2026-11-15T16:55)
 
