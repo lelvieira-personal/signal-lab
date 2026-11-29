@@ -83,8 +83,10 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: none @2026-11-20T08:50 by=owner push=no
+Nightly-release: 102 @2026-11-29T12:15 by=cowork push=yes model=opus
 
+
+**As of 2026-11-29 (12:15 ET): task 100 done and pushed (`b7a4a4a` on the remote; the push-line commit `9bde664` is local only, ahead 1, and goes with task 102's push); region cross-sectional ACCEPTED for M7 under `decisions/0074` (β) and `0072` (a2) and (b1), applied by Cowork (afternoon review) on the fresh seeds 15 to 29 (update line under task 100's receipt); task 102 RELEASED by Cowork under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long`.** The acceptance numbers: slope t 10.86 (>= 2), gap +0.373 (>= 0.10), IC 0 false passes 0 of 15 (<= 10%). The `0074` addendum's reversal test is not met (runs 5 to 150 averaged 281 s, under its 300 s), but 281 s is about 10% above tasks 94 and 99's 253 to 254 s: task 103 is sized on 281 s, not 255 s. Nothing ran from 2026-11-21 to today (the line was `none` since the owner's interactive run of task 100) and no Cowork review was written from 2026-11-21 to 2026-11-28, so the chain stood still for eight days. Task 102's step 0 holds: the tree is clean except this file. Next after 102: task 103 (the measurement, written from 102's receipt); the M7 signal-module tasks on region are written by the next review.
 
 **As of 2026-11-20 (08:50 ET), owner in chat: task 100 runs NOW, interactively in Claude Code on the laptop, not on the nightly worker** ("let's start now. this is friday"). The gate starts a `long` line only in a night slot and gives a poll run a 5 h wall, so the worker cannot take it by day; the exec server runs no audits. The release line is `none` so tonight's night slot cannot start a second copy (two runs must never overlap). Task 100 with revision note 1 is unchanged. Recorded by Cowork. If the interactive run does not start, Cowork restores `100 ... long` with a new stamp for tonight.
 
@@ -7088,6 +7090,26 @@ run would have said.
 
 ## Done
 
+### 2026-11-29 -- task 102: STOPPED at step 2, the twin does not reproduce task 94 (rc 4 from `scripts/pilot_bar2.py`, make rc 2); step 0 and step 1 done, uncommitted; step 3 not run; not pushed (Claude Code, opus, nightly 2026-11-29T12:15)
+
+- **Step 0 held:** task 100's receipt is in `## Done`; `git status --short` was exactly ` M HANDOFF.md`; `make audit-phase2-pilot-null` and `make pilot-null` exist. HEAD `9bde664`.
+- **Step 1, the design:** `results/pilot_bar2/design.md`, written and uncommitted. Choices, with the basis in the file:
+  - (i) `t = net_ir(live) - net_ir(twin)`, and null row d `= net_ir(draw d) - net_ir(twin)`, the excess of a shuffled draw over the grid's twin. Draw d is the twin's run with `null_shuffle_rng(s, d)` in place of `baseline_rng(s)`. The pooled standardisation removes the twin's constant from each column, so the gate's decision is the live run's rank among the draws' net IRs. The twin enters only through excess > 0. At k 100, m 1, g 1 the gate rejects when at most 4 of the 100 draws reach the live run's net IR.
+  - (ii) Fifteen one-test searches, m = 1, so `gate` runs at `small_search_g` = 1 (`0045`). This gives a false-pass rate per run, which is the quantity set against (b1)'s 10%. One search of 15 at g = 2 answers a different question.
+  - (iii) A draw needs a full solve. The scores move every alpha, and each solve is path-dependent (the drifted book and the `0040` shadow window), so no per-draw saving exists. The measured split: 96.8% of a run is inside `portfolio.rebalance.solve`.
+  - (iv) The wiring goes in `scripts/`, for the pilot only: `scripts/pilot_bar2.py` calls `run_pilot_cell` and `gate` unchanged. For one run it wraps `pilot.plant_axis_signal` to pass the draw's stream, the way task 95's probe wrapped the solve. There is no `src/` change, so task 103 needs no wiring reviewer.
+- **Step 2, the probe** (`make pilot-bar2 ARGS="--part probe"`, a new target in `build.mk`). The probe ran for **rc 4, make rc 2**, 389 s in all; the inputs took 111 s to prepare.
+  - Twin `duration-dir_ic0.00_h13_s0_baseline`: net IR **+0.488827034701**. Task 94's `A-20261114-030208` recorded **+0.489542857052**. The gap is **7.16e-4**, against a tolerance of 1e-9: **not reproduced**.
+  - The run took 278 s, 269 s of it in 822 solves. Lookahead passed, and the realised IC was +0.1126. Load rose from 0.91 to 4.55 during the run.
+  - The draws (d = 0 to 3) were not run: the probe stops on a failed reproduction, as the task's stop condition says. The report is `results/pilot_bar2/probe.md` and `probe.json`.
+  - From the one run, the extrapolation is 1,500 runs x 278 s = **116 h** (117 h at 281 s), with no saving from (iii).
+- **My reading of the cause (not tested further):** task 97 (2026-11-14 16:50, after task 94's run) changed the solve. The `0040` shadow window now records the forced leg, and task 97's step 4 saw the shadow move at index 3 onward. So no current run can match a pre-97 net IR to 1e-9. The plant itself reproduces: tasks 98 and 99 matched task 94's `realised_ic_by_column` for seeds 0 to 4 to 9e-17.
+  - Task 99's null grid (`A-20261115-105504`, seeds 5 to 14) ran after task 97, on the current code.
+  - No recorded post-97 run of seed 0's duration IC 0 twin exists.
+  - The design (inputs section) already notes that if this check fails, task 103 must re-run seeds 0 to 4's live and twin runs.
+- **Left uncommitted:** ` M build.mk` (the `pilot-bar2` target), `?? scripts/pilot_bar2.py`, `?? results/pilot_bar2/` (`design.md`, `probe.md`, `probe.json`). Not done: step 3's tests, `make lint`, `check-scoped`.
+- **Column of `decisions/0062` item 8 (my reading): Cowork alone, "Re-releasing a stopped task once its cause is fixed".** The cause is the task's reference value, which predates a build change, not a fault in the run. A revision note could name a post-97 reference (for example, re-run the twin twice and require the two runs to agree to 1e-9), or accept the 7.16e-4 as task 97's, under a delegated ruling. If Cowork reads the gap as task 97 having moved a recorded result, it is the owner's column ("A receipt that disagrees with a primary source in a way that changes a result").
+
 ### 2026-11-21 -- task 100 (revision note 1): done, rc 0 on every command; run `A-20261120-171852`; commits `2d769ca` (records), the build commit below; pushed (see the push line) (Claude Code, Sonnet 5.5, 2026-11-20/21)
 
 - **Step 0 (revision note):** held exactly (STOPPED receipt in `## Done`; HEAD `3023836`; the eight ` M` paths and `?? results/pilot_accept/`). The two records committed alone: `2d769ca` (hook accepted).
@@ -7106,6 +7128,7 @@ run would have said.
   Slope of excess on planted IC (75 pairs) 1.0526, SE 0.0969, t 10.861 (a2 t >= 2: meets). Gap (0.35 minus 0) +0.3726 (a2 >= 0.10: meets). IC 0 pairs with net IR >= 0.30 and excess > 0: 0 of 15 (0.0%) (b1 <= 10%: meets). Twins with net IR >= 0.30: 5.3% of 75. Realised IC live equals planted IC at each level; twin 0.023 to 0.029.
 - **Step 4:** `make lint` clean (after the comment move); `scripts/unattended.sh check-scoped` rc 0 (391 s, tier SCOPED, 8 slow files left out; `results/audit/_unattended/20261121-000727-check-scoped/`). No existing test or golden edited.
 - **Push:** `git push origin main` fast-forward, `5aa5232..b7a4a4a  main -> main` (four commits: `f32a611`, `3023836`, `2d769ca`, `b7a4a4a`).
+Update (Cowork review, 2026-11-29 afternoon): no open build choices (the one choice, the comment on its own line above `ACCEPT_TIMING_HOURS`, is formatting `ruff` required: accepted). Verified against primary sources: `results/audit/_unattended/20261121-000727-check-scoped/status.txt` (rc 0, SCOPED, 391 s, head `2d769ca`, eight slow files left out), the remote (`git ls-remote`: `main` at `b7a4a4a`), the tree (clean). **Applied (`decisions/0074` (β), `0072` (a2) and (b1)): region cross-sectional is ACCEPTED for M7** on seeds that set no threshold: t 10.86, gap +0.373, 0 of 15 IC 0 false passes. Not a ruling: the bars are the owner's and are applied as ruled. Two notes: the receipt names the model as Sonnet 5.5 though the task was released `model=opus` (the owner ran it interactively; step 1, the reviewer step, had already run on Opus on 2026-11-19, so no review was lost); the run's steady pace, 281 s, is under the `0074` addendum's 300 s reversal line but about 10% above 253 s, so later grids are sized on 281 s.
 
 ### 2026-11-19 -- task 100: STOPPED at step 2 on the timing rule (rc 3 from `make audit-phase2-pilot-accept`, make rc 2); steps 0 and 1 done; commit `f32a611` (step 0's records); the rest uncommitted; not pushed (Claude Code, opus, nightly 2026-11-15T16:55)
 
