@@ -1,0 +1,21 @@
+# 0075 -- The pilot's reproduction reference after task 97: a post-97 run, not task 94
+
+**Status:** DELEGATED RULING 2026-11-29 by Cowork (afternoon review), under `decisions/0069` items 3 and 4. Interprets HANDOFF task 102, step 2 (Cowork's own text). Touches no `src/`, golden or store (it changes which recorded value a `scripts/` probe compares against), so `0069` item 4 asks no second agent; HANDOFF task 102's revision note 1 measures its reversal condition before anything builds on it.
+
+**Delegated ruling, 2026-11-29, Cowork review**
+
+*The question.* Task 102 stopped at step 2: the IC 0 duration directional twin of seed 0 (`duration-dir_ic0.00_h13_s0_baseline`) gave net IR +0.488827034701 on today's code against task 94's +0.489542857052 (`A-20261114-030208`), a gap of 7.16e-4 against the task's 1e-9. Is that a fault (the code is not reproducible, or something changed a recorded result without a record), or the expected effect of a change made on the record?
+
+*What the records say.* Task 94 ran before task 97. Task 97 (commit `1e3ee4a`, `decisions/0040` addendum of 2026-11-13, reviewed and agreed by a second agent) made the trailing turnover window record the forced leg of a sale out of the holdable set. Its receipt measured the effect on the pilot: from index 3 the shadow reads 10.4 bp (was 10.3), the duration arm's shadow at index 13 0.371 (was 0.369), the first view trade 0.00396 (was 0.00541). The forced `TAMSCI` sale at index 2 is in every pilot run, so every pilot net IR recorded before `1e3ee4a` moves by a small amount. Task 97's own text said so ("task 94's grid ran on the code before this change; its report stands"). Task 102's step 2 asked for a pre-97 value to 1e-9: the task text was wrong, not the run. Since `6bb6e59` (task 97's push), the only `src/` changes are `audit/pilot.py` (new grids) and `audit/axis_signals.py` (an optional `shuffle_rng` argument whose default is the old path; `git diff 6bb6e59 HEAD -- src`): the twin's path is the one task 99 ran on.
+
+*Options.* (a) Read the gap as a fault and stop the thread. (b) Accept the 7.16e-4 as task 97's and go on with no new check. (c) Take a post-97 recorded run as the reference: the same path must reproduce task 99's IC 0 duration twin of seed 5 (`A-20261115-105504`, net IR -0.22073725866698912) to 1e-9, and seed 0's twin must reproduce today's probe value to 1e-9 (determinism on the current code); then seed 0's new value is the reference for task 103.
+
+*Choice: (c).* It tells a fault from the real effect with one extra solve: if seed 5 reproduces, the code is deterministic and unchanged since task 99, and the seed 0 gap is task 97's; if it does not, something is wrong and the thread stops. (b) would leave a reproduction check that never ran.
+
+*Does it move a recorded verdict?* Not at a shift of this size (Cowork's arithmetic on `A-20261114-030208/cells.csv`, `IC_prior` x1, *h* 13): over the ten IC 0 pairs of seeds 0 to 4 (both expressions), the smallest distance of a live net IR from 0.30 or of an excess from 0 is 0.0107 (duration seed 3's excess), fifteen times the measured 7.16e-4. So the (b1) counts that `0072` was applied on do not change at that size, and region's acceptance (`0074`) ran on seeds 15 to 29, all after task 97. Seeds 0 to 4 are re-run on today's code in task 103 anyway (task 102's design, inputs section). Only one cell's shift is measured; the margin argument is a reading, not a proof.
+
+*Basis.* Existing records: `decisions/0040` addendum of 2026-11-13 and task 97's receipt (the change and its measured size); `decisions/0048` (one thread is the reference, so a run reproduces to rounding); task 99's receipt (the post-97 runs). First principles: a reproduction check must compare runs of the same code.
+
+*Which numbers it can move.* None recorded. It sets the reference for task 102's probe and for task 103's seeds 0 to 4 (re-run, not reused).
+
+*What would reverse it.* Seed 5's twin not reproducing task 99's value to 1e-9, or seed 0's twin not reproducing +0.488827034701 to 1e-9: then the code is not deterministic or changed without a record, task 102 stops, and Cowork diagnoses before anything builds on the pilot. If task 103's re-run of seeds 0 to 4 moved any IC 0 pair across 0.30 or across excess 0, the `0072` application's counts are re-stated and the owner is told (his bars, re-applied).
