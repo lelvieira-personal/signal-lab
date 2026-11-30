@@ -83,7 +83,10 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 102 @2026-11-29T16:45 by=cowork push=yes model=opus
+Nightly-release: 103 @2026-11-30T06:00 by=cowork push=yes model=opus
+
+
+**As of 2026-11-30 (06:00 ET): task 102 done and pushed (remote `main` `43754c7`, `git ls-remote`; the push-line commit `84054aa` is local only, ahead 1); both reproduction checks held (`decisions/0075` stands); task 103 WRITTEN AND RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long`; task 104 (M7 step 1, the design) WRITTEN, NOT released (after 103's receipt).** Task 102 put the measurement at 1,510 runs, 106.5 h on one process (six or seven long nights). Cowork ruled (`decisions/0076`, delegated, **review pending**: task 103's step 1 reviews it) that the runs go to independent one-thread worker processes (`0048` is one thread a process), keyed and resumable, checked against task 102's six serial values to 1e-9; task 103 builds that runner and the report and probes 8 and 12 workers. Task 105 (the measurement, `long`, a Thursday to Saturday night, target one night) is written from 103's receipt. Task 102's receipt choices are accepted (update line under it). Uncommitted Cowork record for task 103's step 0: `?? decisions/0076-...`. Task 101 stays held by the owner.
 
 
 **As of 2026-11-29 (16:45 ET): task 102 STOPPED at step 2 (receipt `d0119bd`, not pushed: remote `main` `b7a4a4a`, local ahead 2); Cowork ruled the stop a wrong reference in its own task text, not a fault (delegated ruling `decisions/0075`, uncommitted: revision note 1's step 0 commits it); task 102 RE-RELEASED by Cowork (afternoon review) under `decisions/0062` item 8 as `0069` amends it, `push=yes by=cowork model=opus`, not `long`, with revision note 1.** The twin gap (7.16e-4) is task 97's forced leg in the `0040` window: task 94 ran before `1e3ee4a`. Revision note 1 checks it: seed 5's twin must reproduce task 99's post-97 value to 1e-9 and seed 0's must reproduce today's to 1e-9, then the four draws run. Task 102's design choices (i) to (iv) are accepted (update line under its receipt). Task 103 (the measurement, about 116 h at 278 s a run on one thread: several nights) is written from 102's next receipt. The M7 region signal-module tasks are still not written. Task 101 stays held by the owner.
@@ -3871,6 +3874,70 @@ report rc and the first line of output. This is the one unknown the push tool ha
 
 Expected: 25 to 35 minutes, interactive.
 
+### 103. M6, the (b1) measurement under the full bar 2, part 2: review `decisions/0076`, build the parallel and resumable runner, and probe its reproduction and throughput; then push
+
+Added 2026-11-30 by Cowork. **Written and released by Cowork under decisions/0067 and 0069.** Release: `push=yes by=cowork model=opus`, not `long` (a review, a build and a probe of about 20 runs on planted data). Lane 2: `scripts/pilot_bar2.py`, `build.mk`, `tests/test_pilot_bar2.py` (new tests only), a report under `results/pilot_bar2/`, `decisions/0076` (the reviewer line only). **No change under `src/`; nothing under `params/`, `vetoes/` or `SUBSTRATE.md`; planted data only; no verdict, nothing in the leaderboard store.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** Task 102 measured the full measurement at 1,510 runs (15 IC 0 duration runs x 100 draws, plus seeds 0 to 4's live and twin re-runs, `0075`) and 106.5 to 117 h on one process: six or seven 18 h long nights. `decisions/0076` (delegated, **review pending**) rules that the runs go to independent one-thread worker processes, keyed and resumable, provided they reproduce the serial values to 1e-9. This task reviews that ruling, builds the runner and the measurement's report, and measures reproduction and throughput, so task 105 (the measurement itself, `long`, written from this receipt) is one command.
+
+**0. Check.** Task 102's receipt (revision note 1) is in `## Done`. HEAD is `84054aa` or a descendant that touches only `HANDOFF.md`. `git status --short` shows exactly ` M HANDOFF.md` and `?? decisions/0076-the-bar2-measurement-runs-as-parallel-one-thread-processes.md` (Cowork's records). Anything else: stop.
+
+**1. Review `decisions/0076`** (`0069` item 4; you did not make it). Read the record, `decisions/0048`, `src/signal_lab/threads.py`, `scripts/pilot_bar2.py`, `results/pilot_bar2/design.md` and task 102's receipt. Check its basis (does anything in a run share state across processes: a cache on disk, a global RNG, a file the run writes; does `0048` forbid several one-thread processes), the reserved list (it must not touch `min_shuffles`, `g`, `fwer_alpha`, the gate or the twin) and what the tests must cover. Write one paragraph under the ruling: `**Reviewer, <date>, Claude Code (opus), HANDOFF task 103 step 1:** agrees | disagrees, because ...`. Commit `decisions/0076` alone: `records: decisions/0076, the bar-2 measurement's parallel schedule, delegated ruling and its reviewer line (HANDOFF task 103)`. **If you disagree,** commit the record with your line, write the receipt, push, and stop: the thread goes to the owner with both positions (`0069` item 4).
+
+**2. Build** in `scripts/pilot_bar2.py` (state your choices in the receipt):
+- a run key `(expression, ic, h, seed, kind, d)` with `kind` in `live`, `twin`, `draw`; one JSON result file per run under `results/pilot_bar2/runs/` (net IR, seconds, seconds in solves, lookahead result, realised IC, thread setting, pid), written to a temporary name and renamed, so a killed run leaves no partial file;
+- a pool of `--workers N` processes (spawn context); each worker calls `require_one_thread()` and prepares the inputs once in its initializer. **No on-disk cache of inputs** (the universe and cost path read vendor-derived values; nothing vendor-derived is written under `results/` or anywhere tracked);
+- `--part parallel-probe --workers N` (step 3) and `--part measure --workers N` with `--resume` (skips keys whose file exists, after checking that file's thread setting and lookahead), which runs the 1,510 runs of the design: seeds 0 to 14 x draws `d` = 0 to 99 (`null_shuffle_rng(seed, d)`), and seeds 0 to 4's live and twin runs; seeds 5 to 14's live and twin net IRs are read from `results/audit/A-20261115-105504/cells.csv` (task 99, post-97);
+- `--part report`: from the run files, per IC 0 run, `t`, the 100 null rows and the decision of `stats.multiple_testing.gate` at `small_search_g` (the design's choices (i) and (ii), as accepted), plus excess > 0; written to `results/pilot_bar2/measure.md` and `measure.json`, with the count of false passes out of 15 and, beside it, the bar-1-only count for the same 15 runs. It refuses to report while any key is missing. **No reading against (b1)'s 10%: that is the owner's.**
+- `make pilot-bar2` passes `ARGS` through as now; no new make target is needed. Keep `--part probe` working.
+
+**3. The probe** (`make pilot-bar2 ARGS="--part parallel-probe --workers 8"`, then `... --workers 12`): duration directional, IC 0, *h* 13, `IC_prior` x1, the `0070` defaults, lookahead on every run.
+- Batch A, 8 workers, 8 runs: the six runs of `results/pilot_bar2/probe.json` (seed 5's twin, seed 0's twin, seed 0's draws 0 to 3) and seed 0's draws 4 and 5. Each of the six must equal its `probe.json` net IR to 1e-9.
+- Batch B, 12 workers, 12 runs: the same six, draws 4 and 5 (which must equal batch A's to 1e-9), and draws 6 to 9.
+- Sample `MemAvailable` and the 1-minute load every 30 s; stop the batch if `MemAvailable` falls under 4 GB.
+- Report (`results/pilot_bar2/parallel_probe.md`, `.json`): per run its seconds, solve seconds, net IR and gap to the serial value; per batch the wall seconds, runs an hour, the gain over task 102's serial 255.6 s, peak RSS a worker, the lowest `MemAvailable`, load before and after; and the extrapolated wall of the 1,510 runs at 8 and at 12 workers. Recommend the worker count for task 105: the smaller N whose extrapolated wall is at most 12 h; if neither is, say so and give the numbers.
+- Do not keep probe files in `results/pilot_bar2/runs/` (the measurement starts empty).
+
+**4. Tests, gate, commit, receipt, push.** New tests in `tests/test_pilot_bar2.py`: the run key and file name are one-to-one; `--resume` skips existing keys and re-runs a missing one; the atomic write leaves no file when the run raises; the worker refuses to start without one thread; a pool of 2 workers and a serial loop give identical results on a small deterministic stand-in function (not the solver); the report refuses on a missing key and gives the gate's decision on a synthetic table. No existing test or golden edited. `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. Commit citing `HANDOFF task 103, decisions/0076, decisions/0072, decisions/0075`; receipt in `HANDOFF.md` (the review's verdict, the build choices with their basis, the probe tables, the recommended N); `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Put any diagnostic in the script and run it through `make pilot-bar2`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:** step 0 differs; the reviewer disagrees (after committing the record and the receipt, and pushing); a parallel run differs from its serial value by more than 1e-9; a run fails lookahead; `MemAvailable` under 4 GB; an existing test or golden moves; the check fails twice on the same cause; a task-named command is denied; the push is rejected.
+
+**Not in this task:** the measurement itself (task 105, `long`, written from this receipt); any `src/` change; `min_shuffles`, `g`, `fwer_alpha`, the gate or any level in `vetoes/` or `params/` (`0069` item 2); reading the result against (b1) (the owner's); duration directional's acceptance; task 101; M7.
+
+Expected (a guess): the review 15 minutes; the build 30 to 40 minutes; batch A about 7 minutes (inputs about 2 minutes in parallel, then one run under contention), batch B about 8 minutes; check-scoped about 10 minutes: 70 to 90 minutes, $5 to $9 on Opus (task 102's two runs: $3.74 and $2.94).
+
+Written and released by Cowork under decisions/0067 and 0069.
+
+### 104. M7, step 1: the design of the first signal modules on region (H-2026-0001, 0006, 0009, 0011) and of `build_weight_rule`'s wiring, as delegated rulings; no code; then push
+
+Added 2026-11-30 by Cowork. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 103's receipt (one run at a time; it does not depend on 103's results). Suggested release: `push=yes by=cowork model=opus`, not `long` (specification). Lane 2: a new `decisions/0077-*.md` and `results/m7/design.md` only. **No code: nothing under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/` or `SUBSTRATE.md`. Never open, print or summarise anything under `data/raw/` or `data/snapshots/`; no new data pull.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis, and go on.
+
+**Why.** Region cross-sectional passed the pilot (`decisions/0072` (a2) and (b1), `0074`, applied 2026-11-29), and the owner ruled "M7 goes ahead on region" (`0072`, 2026-11-17). M7 is `decisions/0059`'s last build item ("Then `signals/`"): signal modules that hand the phase-2 rule the raw-score frame of `0059` B, and `build_weight_rule` wired so a registered hypothesis runs end to end. The `0059` addenda of 2026-11-05 (item 2), 2026-11-07 (item 2) and 2026-11-10 (item 1, last sentence) left three wiring questions to M7. The region set on the board is H-2026-0001, 0006, 0009 and 0011, all `expected_expression: cross_sectional`. This task decides the design so the build tasks are mechanical.
+
+**0. Check.** `git status --short` shows ` M HANDOFF.md` at most, plus exactly what the newest receipt in `## Done` says it left. Anything else: stop.
+
+**1. Read** (names and code only, never vendor values): `decisions/0059` (B, C, and the addenda of 2026-10-16, 11-05, 11-07, 11-09 and 11-10), `0057`, `0072`, `0074`, SUBSTRATE §2, §3 and §6; the four hypothesis files in `hypotheses/pending/`; `src/signal_lab/signals/__init__.py`, `harness/experiment.py` (`build_weight_rule`, `SignalModuleMissing`), `harness/hypotheses.py`, `portfolio/` (the rule, `views.py`, the E reports, `parameter_usage`), `audit/pilot.py` (how a scores frame reaches the rule there); the loaders and `params/data.yaml` for which series each hypothesis names and whether the lab already holds them (read loader code, manifests and `data/universe/`; if a check needs a listing, print ticker names and first/last dates only).
+
+**2. Write `decisions/0077-the-first-signal-modules-and-the-wiring.md`**, one `**Delegated ruling, <date>, Claude Code (opus), HANDOFF task 104**` paragraph per question, each with the question, options, choice, basis (`0069` item 3), the numbers it can move and what reverses it; status line "Review pending: the next M7 task's step 1". The questions, at least:
+- (Q1) the module contract in code: where a module lives, its signature, how the raw-score frame of `0059` B is dated by knowledge date (SUBSTRATE §6), what a module may not do (build `z`, read past the holdout);
+- (Q2) how `build_weight_rule` builds the universe and the cost model for a registered hypothesis (the 2026-11-10 addendum's item 1 left it open; its basis there for the pilot was the audit's reproduced path);
+- (Q3) where the E reports and the `parameter_usage` rows go in a real run (2026-11-07 addendum item 2);
+- (Q4) per hypothesis: the series it needs and whether the lab holds them; the steps from those series to the raw score, read from the hypothesis file. **A hypothesis's signal and direction are the owner's** (`0069` item 2): where the file fixes a step, follow it; where a step is an implementation detail (dating, alignment, missing values, the region mapping already in the label map), rule it; where a choice would change what the named signal measures, do not rule it: list it in the record's section "For the owner" with options and a recommendation. A series the lab does not hold is a new data pull, also the owner's: list it there and design around its absence (that hypothesis waits);
+- (Q5) the build order, the tests each module needs (synthetic panels, knowledge-date and holdout guards), and the gate that tells a wiring fault from a weak signal before any real-data run (for example, the pilot's planted region signal fed through the new module path must reproduce `A-20261120-171852`'s cells to 1e-9).
+Then `results/m7/design.md`: up to three build tasks in the format of this file (steps, the command and expected result per step, stop conditions, what is not in the task, expected runtime as a guess), each gated by one check, for Cowork to transcribe. **No run on real data is planned in M7: the first real-data audit is M8, the owner's.**
+
+**3. Commit, receipt, push.** One commit (`decisions/0077-*.md`, `results/m7/design.md`), citing `HANDOFF task 104, decisions/0059, decisions/0069, decisions/0072`; no check is needed (no lane-1 path). Receipt in `HANDOFF.md`: each ruling in one line, the "For the owner" items in one line each, the build tasks proposed. `git push origin main` (report the range it prints).
+
+**Stop conditions:** step 0 differs; reading a file would print vendor values; a task-named command is denied; the push is rejected.
+
+**Not in this task:** any code; any hypothesis's signal, direction or data (the owner's); any data pull; any run; the measurement (tasks 103 and 105); M8.
+
+Expected (a guess): 60 to 90 minutes, $4 to $9 on Opus.
+
+Written by Cowork under decisions/0067 and 0069.
+
 ### 102. M6, the (b1) measurement under the full bar 2, part 1: the design and a timing probe (`decisions/0072`, owner rulings of 2026-11-17); then push
 
 Added 2026-11-20 by Cowork. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 100's receipt (the tree holds task 100's build until it lands, and one run at a time). Suggested release: `push=yes by=cowork model=opus`, not `long` (a design and a short probe). Lane 2: `scripts/`, `tests/`, `build.mk`, a report under `results/pilot_bar2/`. **No change under `src/` in this task; nothing under `params/`, `vetoes/` or `SUBSTRATE.md`; planted data only; no verdict, nothing in the leaderboard store.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7101,6 +7168,36 @@ run would have said.
 
 ## Done
 
+### 2026-11-30 -- task 103: done, rc 0 on every command; commits `74ba684` (records, `decisions/0076` with its reviewer line), `244de26` (runner, tests, parallel probe); pushed (see the push line) (Claude Code, opus, nightly 2026-11-30T06:00)
+
+- **Step 0 held:** task 102's receipt in `## Done`; HEAD `84054aa`; `git status --short` exactly ` M HANDOFF.md`, `?? decisions/0076-...`.
+- **Step 1, review of `decisions/0076`: agrees.** Nothing in a run is shared across processes. `run_pilot_cell` writes no file. Every stream is an explicit seeded `default_rng`, and the global RNG is never used. The in-memory state (the covariance memo, the usage log, `get_params`'s cache) is per process. CLARABEL runs with no time limit, so contention changes seconds, not iterates. `0048` rules one thread per process and does not limit how many processes run. Nothing reserved is touched. The reviewer line is in the record, committed alone (`74ba684`).
+- **Step 2, build** (`scripts/pilot_bar2.py`; `build.mk` help text only; `--part probe` unchanged). Choices and their basis:
+  1. The run key is a `RunKey(expression, ic, h, seed, kind, d)` that checks itself. Its file is `dir_ic0.00_h13_s0_draw_d4.json`, and `from_name` inverts it, refusing a non-canonical name, so key and name are one-to-one.
+  2. The atomic write uses `mkstemp` in the target directory, then `os.replace`. The temporary file is unlinked on any exception, and a run that raises writes nothing.
+  3. The pool is `concurrent.futures.ProcessPoolExecutor` on the spawn context, not `multiprocessing.Pool`. If an initializer fails (for example a thread refusal), the pool breaks loudly instead of respawning workers for ever. The initializer calls `signal_lab.threads.require_one_thread()` and builds the inputs once, in memory. No cache is written.
+  4. Without `--resume`, an existing run file refuses (nothing is overwritten). With `--resume`, an existing file is checked: its key, all three thread variables at 1, lookahead passed and a finite net IR. An invalid file refuses rather than re-runs, so a person looks at it.
+  5. `--part measure` runs seeds 0 to 4's live and twin first, then the draws seed by seed. It exits 6 on the memory floor (the files already written are complete, so `--resume` continues) and 5 if any lookahead failed.
+  6. `--part report` reads seeds 5 to 14's live and twin from `A-20261115-105504/cells.csv`, checking their `lookahead_passed`. It checks every run file as in 4 and refuses (rc 3) while any key is missing. It writes the count of false passes and, beside it, the bar-1-only count, with no reading against 10%.
+  7. The one-search-of-15 at g = 2 is not reported. Design (ii) notes it would need one permutation shared across seeds, and `null_shuffle_rng` is per seed.
+  8. The test stand-in is a seeded least-squares function in the script itself, so spawned children can import it.
+  9. Probe run files go to a system temporary directory that is removed afterwards. `results/pilot_bar2/runs/` was never created.
+  10. The extrapolated wall is the slowest worker's inputs plus ceil(1510/N) x the batch's mean run. The gain is N x 255.6 / mean run.
+- **Step 3, the probe** (`results/pilot_bar2/parallel_probe.md`, `.json`). Both commands rc 0. **All 20 runs equal their reference with a gap of exactly 0**: six against `probe.json`, and draws 4 and 5 in batch B against batch A. Lookahead passed on every run. Every worker recorded one thread.
+
+| batch | runs | wall (s) | inputs, slowest worker (s) | mean run (s) | runs/h | gain over 255.6 s | peak RSS/worker | lowest MemAvailable | load 1-min before -> after | extrapolated 1,510 runs |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A, 8 workers | 8 | 234 | 91 | 139.6 | 206.3 | 14.65x | 616 MB | 25.4 GB | 0.32 -> 38.85 | **7.4 h** |
+| B, 12 workers | 12 | 268 | 112 | 152.2 | 283.8 | 20.15x | 615 MB | 23.5 GB | 30.39 -> 35.15 | **5.4 h** |
+
+  - New draw values (seed 0): d4 +0.490935699145, d5 +0.208692474722, d6 +0.457982638651, d7 +0.411408974205, d8 +0.429750873452, d9 +0.468890474761.
+  - **Recommended for task 105: 8 workers**, the smaller N whose extrapolated wall is at most 12 h (7.4 h). 12 workers give 5.4 h. Both clear `0076`'s 3x gain and its 4 GB floor by a wide margin.
+- **Step 4:** six new tests in `tests/test_pilot_bar2.py`: the key and name are one-to-one (all 1,510 keys); `--resume` skips existing keys, re-runs a missing one and refuses invalid files; the atomic write leaves no file when the run raises or the rename fails; a worker refuses without one thread; a pool of 2 equals a serial loop on the stand-in; the report refuses a missing key and gives the gate's decision on a synthetic table. 10 passed in the file. No existing test or golden edited. `make lint` clean. `scripts/unattended.sh check-scoped` rc 0, 254 s, tier SCOPED (11 slow files left out), `results/audit/_unattended/20261130-050144-check-scoped/`, load 29.83 at the start (the probe's tail), 1.97 at the end.
+- **For Cowork, check first:**
+  - (a) **Load.** The 1-minute load reached about 39 with 8 one-thread workers on 32 logical cores. In task 102, one serial process took it from 1 to between 5 and 7. So a run appears to keep about 4 or 5 runnable threads despite the three variables at 1. The source is not identified; candidates are the solver's or another library's own pool. Numbers reproduced exactly, so determinism is unaffected, but 12 workers may oversubscribe the cores. This is one more reason to take 8.
+  - (b) **Speed.** A parallel run took 139 to 152 s, faster than task 102's serial 247 to 279 s. Those serial probes ran under outside load (task 102's receipt), so the 14.65x gain is partly that. 255.6 s is the task's stated reference.
+  - (c) The `HANDOFF.md` edits Cowork left uncommitted (queue note, task 103 and 104 text) go in with this receipt.
+
 ### 2026-11-29 -- task 102 (revision note 1): done, rc 0 on every command; commits `a137dd1` (records, `decisions/0075`), `c71f840` (build, design, probe); pushed (see the push line) (Claude Code, opus, nightly 2026-11-29T16:45)
 
 - **Step 0 (revision note):** held exactly (STOPPED receipt in `## Done`; HEAD `d0119bd`; ` M HANDOFF.md`, ` M build.mk`, `?? decisions/0075-...`, `?? results/pilot_bar2/`, `?? scripts/pilot_bar2.py`). The record committed alone: `a137dd1` (hook accepted).
@@ -7124,6 +7221,8 @@ run would have said.
 - **Choices the text does not settle:** (1) the seed 0 determinism reference is hard-coded in `scripts/pilot_bar2.py` (`SEED0_DETERMINISM_REF`), because the probe overwrites `probe.json`, the file it came from; (2) the extrapolation's mean is over all six runs (twins and draws are the same kind of run).
 - **For Cowork:** the four draws all fall below the seed 0 twin (excess -0.009 to -0.116), so the null here sits below the twin. That is a reading of four draws, not a result.
 - **Push:** `git push origin main` -> `b7a4a4a..43754c7  main -> main` (fast-forward; carries `9bde664`, `d0119bd`, `a137dd1`, `c71f840`, `0e607b3`, `43754c7`, the last restoring the STOPPED receipt's heading that `0e607b3`'s edit had cut). This push-line commit is local only.
+
+Update (Cowork review, 2026-11-30 morning): choices (1) and (2) accepted: (1) the hard-coded seed 0 reference is needed because the probe overwrites `probe.json`, and it equals the value `0075` named; (2) twins and draws are the same computation with a different stream, so one mean is right. The heading restore in `43754c7` is word for word (`git show 43754c7`). Both reproduction checks held, so `0075`'s reversal is not met. The four draws all below the twin are four draws of seed 0, not a result. Verified: `_nightly/20261129-154703-poll/status.txt` (rc 0, $2.94, 59 turns, no denials, head `d0119bd` to `84054aa`, no owner-only path, tree clean, ahead 1), `_unattended/20261129-161734-check-scoped/status.txt` (rc 0, FULL, 627 s), `git ls-remote` (`main` `43754c7`). Next: task 103 under `decisions/0076`.
 
 ### 2026-11-29 -- task 102: STOPPED at step 2, the twin does not reproduce task 94 (rc 4 from `scripts/pilot_bar2.py`, make rc 2); step 0 and step 1 done, uncommitted; step 3 not run; not pushed (Claude Code, opus, nightly 2026-11-29T12:15)
 
