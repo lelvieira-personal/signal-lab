@@ -7244,6 +7244,7 @@ run would have said.
   - M7-3 (Sonnet): the 0009 and 0001 modules behind `pending_owner`, synthetic tests only. About 1 to 1.5 h.
   - None runs a registered hypothesis on real data; that is M8, the owner's.
 - **For Cowork, check first:** Q1's 100-day staleness limit is a number I chose, so the reviewer should test it against each series' release spacing. Q2 changes `run_experiment`'s engine arguments, and M7-2's gate is what proves that change neutral. Cowork's uncommitted `HANDOFF.md` edits (queue note, tasks 104 to 106) go in with this receipt.
+- **Push:** `git push origin main` -> `9cbed56..6442dca  main -> main` (fast-forward; carries `4996d96`, `a7804dc`, `6442dca`). This push-line commit is local only.
 
 ### 2026-11-30 -- task 103: done, rc 0 on every command; commits `74ba684` (records, `decisions/0076` with its reviewer line), `244de26` (runner, tests, parallel probe); pushed (see the push line) (Claude Code, opus, nightly 2026-11-30T06:00)
 
