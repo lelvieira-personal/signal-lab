@@ -7197,6 +7197,7 @@ run would have said.
   - (a) **Load.** The 1-minute load reached about 39 with 8 one-thread workers on 32 logical cores. In task 102, one serial process took it from 1 to between 5 and 7. So a run appears to keep about 4 or 5 runnable threads despite the three variables at 1. The source is not identified; candidates are the solver's or another library's own pool. Numbers reproduced exactly, so determinism is unaffected, but 12 workers may oversubscribe the cores. This is one more reason to take 8.
   - (b) **Speed.** A parallel run took 139 to 152 s, faster than task 102's serial 247 to 279 s. Those serial probes ran under outside load (task 102's receipt), so the 14.65x gain is partly that. 255.6 s is the task's stated reference.
   - (c) The `HANDOFF.md` edits Cowork left uncommitted (queue note, task 103 and 104 text) go in with this receipt.
+- **Push:** `git push origin main` -> `43754c7..9cbed56  main -> main` (fast-forward; carries `84054aa`, `74ba684`, `244de26`, `9cbed56`). This push-line commit is local only.
 
 ### 2026-11-29 -- task 102 (revision note 1): done, rc 0 on every command; commits `a137dd1` (records, `decisions/0075`), `c71f840` (build, design, probe); pushed (see the push line) (Claude Code, opus, nightly 2026-11-29T16:45)
 
