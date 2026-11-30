@@ -198,7 +198,7 @@ audit-phase2-pilot-accept: ## phase-2 pilot: the acceptance run of decisions/007
 pilot-null: ## phase-2 pilot null probe: the IC 0 baseline's realised IC over 40 shuffles per seed, no solves -- results/pilot_null/ (HANDOFF task 98)
 	$(PY) --group dev python scripts/pilot_null_probe.py $(if $(ARGS),$(ARGS))
 
-pilot-bar2: ## phase-2 pilot, (b1) under the full bar 2: the timing probe, two IC 0 twins (seed 5 against task 99, seed 0 determinism, decisions/0075) then four block-shuffle draws, six runs -- results/pilot_bar2/ (HANDOFF task 102)
+pilot-bar2: ## phase-2 pilot, (b1) under the full bar 2: the timing probe, two IC 0 twins (seed 5 against task 99, seed 0 determinism, decisions/0075) then four block-shuffle draws, six runs; ARGS="--part parallel-probe|measure|report --workers N [--resume]" for the parallel one-thread runner -- results/pilot_bar2/ (HANDOFF tasks 102, 103; decisions/0076)
 	$(PY) --group dev python scripts/pilot_bar2.py $(if $(ARGS),$(ARGS))
 
 pilot-first-dates: ## phase-2 pilot probe: the first 30 rebalance dates of three arms and the timing of eight runs -- results/pilot_first_dates/ (HANDOFF task 95)

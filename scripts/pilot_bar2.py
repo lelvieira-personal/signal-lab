@@ -23,18 +23,45 @@ h 13, `IC_prior` x1, the 0070 defaults, in order: (a) seed 5's twin, which must 
 last probe's +0.488827034701 to 1e-9 (determinism on the current code); exit 4 and nothing else
 if either fails; then (c) seed 0's draws 0 to 3. Task 94's pre-97 seed 0 value is reported
 beside, with its gap. Writes `results/pilot_bar2/probe.md` and `probe.json`.
+
+Part 2 (HANDOFF task 103, decisions/0076): the runs go to independent one-thread worker
+processes (spawn context), keyed and resumable.
+
+- A run key is `(expression, ic, h, seed, kind, d)`, `kind` in `live`, `twin`, `draw`, `d` the
+  draw for a `draw` and None otherwise. Each run writes one JSON file under `runs/`, named
+  one-to-one from its key, to a temporary name and renamed, so a killed run leaves no partial
+  file. Each worker calls `require_one_thread()` and prepares the pilot's inputs once, in
+  memory (no on-disk cache: the inputs are vendor-derived).
+- `--part parallel-probe --workers N`: task 102's six runs (`probe.json`) plus seed 0's draws
+  4 to N-3, N runs on N workers; each of the six must equal its serial value to 1e-9 and a draw
+  an earlier batch ran must equal it too. `MemAvailable` and the load are sampled every 30 s
+  and the batch stops under 4 GB. Run files go to a temporary directory, removed after; the
+  report is `parallel_probe.md` and `.json` (one entry per N).
+- `--part measure --workers N [--resume]`: the 1,510 runs of the design (seeds 0 to 14 x draws
+  0 to 99, plus seeds 0 to 4's live and twin runs); `--resume` skips a key whose file exists,
+  after checking its thread setting and lookahead.
+- `--part report`: from the run files and task 99's recorded live and twin net IRs for seeds 5
+  to 14, the gate's decision per IC 0 run, `measure.md` and `measure.json`; it refuses while
+  any key is missing. No reading against (b1)'s 10% (the owner's).
 """
 
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import contextlib
 import json
+import math
+import multiprocessing as mp
+import os
+import resource
 import sys
+import tempfile
+import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import _bootstrap
 
@@ -362,15 +389,772 @@ def probe(params, out: Path) -> int:
     return 0 if lookahead_all else 5
 
 
+# --------------------------------------------------------------------------------------------
+# Part 2 (HANDOFF task 103, decisions/0076): keyed, resumable, parallel one-thread runs
+# --------------------------------------------------------------------------------------------
+
+KINDS = ("live", "twin", "draw")
+MEASURE_EXPRESSION = "directional"
+LIVE_RERUN_SEEDS = tuple(range(5))  # seeds 0 to 4: live and twin re-run post-97 (decisions/0075)
+RECORDED_SEEDS = tuple(range(5, MEASURE_SEEDS))  # seeds 5 to 14: task 99's post-97 values
+SERIAL_SECONDS = 255.6  # task 102's mean serial run (probe.json), the gain's reference
+WALL_TARGET_HOURS = 12.0  # decisions/0076: the extrapolated wall a worker count must meet
+MEM_FLOOR_BYTES = 4 * 1024**3  # the batch stops under 4 GB of MemAvailable
+SAMPLE_SECONDS = 30.0
+RUNS_DIR = OUT_DIR / "runs"
+SHORT = {"directional": "dir", "cross_sectional": "xs"}
+LONG = {v: k for k, v in SHORT.items()}
+
+
+class RunKey(NamedTuple):
+    expression: str
+    ic: float
+    h: int
+    seed: int
+    kind: str
+    d: int | None = None
+
+    def check(self) -> RunKey:
+        if self.expression not in SHORT:
+            raise ValueError(f"unknown expression {self.expression!r}")
+        if self.kind not in KINDS:
+            raise ValueError(f"unknown kind {self.kind!r}")
+        if (self.kind == "draw") != (self.d is not None):
+            raise ValueError(f"a draw has a d and nothing else does: {self}")
+        if self.d is not None and int(self.d) < 0:
+            raise ValueError(f"a draw index is >= 0: {self}")
+        if int(self.seed) < 0 or int(self.h) <= 0:
+            raise ValueError(f"bad seed or horizon: {self}")
+        if float(f"{float(self.ic):.2f}") != float(self.ic):
+            raise ValueError(f"the ic must have at most two decimals: {self}")
+        return self
+
+    def name(self) -> str:
+        """The run file's name, one-to-one with the key (`from_name` inverts it)."""
+        self.check()
+        stem = f"{SHORT[self.expression]}_ic{float(self.ic):.2f}_h{int(self.h)}_s{int(self.seed)}"
+        stem += f"_{self.kind}"
+        if self.d is not None:
+            stem += f"_d{int(self.d)}"
+        return stem + ".json"
+
+    @classmethod
+    def from_name(cls, name: str) -> RunKey:
+        stem = name.removesuffix(".json")
+        parts = stem.split("_")
+        if len(parts) not in (5, 6) or not name.endswith(".json"):
+            raise ValueError(f"not a run file name: {name!r}")
+        expr, ic, h, seed, kind = parts[:5]
+        d = int(parts[5].removeprefix("d")) if len(parts) == 6 else None
+        key = cls(
+            LONG[expr],
+            float(ic.removeprefix("ic")),
+            int(h.removeprefix("h")),
+            int(seed.removeprefix("s")),
+            kind,
+            d,
+        ).check()
+        if key.name() != name:
+            raise ValueError(f"not a canonical run file name: {name!r}")
+        return key
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "expression": self.expression,
+            "ic": float(self.ic),
+            "h": int(self.h),
+            "seed": int(self.seed),
+            "kind": self.kind,
+            "d": None if self.d is None else int(self.d),
+        }
+
+
+def _key(seed: int, kind: str, d: int | None = None) -> RunKey:
+    return RunKey(MEASURE_EXPRESSION, 0.0, pilot.PILOT_HORIZON, int(seed), kind, d).check()
+
+
+def measure_keys(k: int = 100) -> list[RunKey]:
+    """The design's runs: seeds 0 to 4's live and twin, then seeds 0 to 14 x draws 0 to k-1."""
+    keys = [_key(s, kind) for s in LIVE_RERUN_SEEDS for kind in ("live", "twin")]
+    keys += [_key(s, "draw", d) for s in range(MEASURE_SEEDS) for d in range(k)]
+    return keys
+
+
+def atomic_write_json(path: Path, doc: dict[str, Any]) -> None:
+    """Write `doc` to a temporary name beside `path`, then rename: no partial file is left."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(doc, indent=2, default=_jsonable))
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+def _jsonable(x: Any) -> Any:
+    if isinstance(x, np.generic):
+        return x.item()
+    return str(x)
+
+
+def _meminfo_available() -> int | None:
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        return None
+    return None
+
+
+def _peak_rss_mb() -> float:
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0  # KB on Linux
+
+
+# -- the worker ------------------------------------------------------------------------------
+
+_WORKER: dict[str, Any] = {}
+
+
+def worker_init(mode: str) -> None:
+    """A worker's initializer: refuse anything but one thread, then prepare once (in memory)."""
+    from signal_lab.threads import require_one_thread
+
+    started = time.time()
+    _WORKER.clear()
+    _WORKER["threads"] = require_one_thread()
+    _WORKER["mode"] = mode
+    if mode == "pilot":
+        from signal_lab.params import get_params
+        from vetoes.rules import veto_lookahead
+
+        params = get_params()
+        _WORKER["params"] = params
+        _WORKER["inputs"] = _inputs(params)
+        _WORKER["veto"] = veto_lookahead
+    elif mode != "standin":
+        raise ValueError(f"unknown worker mode {mode!r}")
+    _WORKER["init_seconds"] = time.time() - started
+
+
+def standin_run(key: RunKey) -> dict[str, Any]:
+    """A small deterministic stand-in for a pilot run (tests only; not the solver)."""
+    kind = KINDS.index(key.kind)
+    rng = np.random.default_rng([int(key.seed), 7, kind, 0 if key.d is None else int(key.d) + 1])
+    x = rng.normal(size=(60, 8))
+    y = x @ rng.normal(size=8) + rng.normal(scale=0.5, size=60)
+    beta = np.linalg.lstsq(x, y, rcond=None)[0]
+    return {
+        "net_ir": float(beta.sum() / 10.0),
+        "realised_ic": float(np.corrcoef(x[:, 0], y)[0, 1]),
+        "lookahead_passed": True,
+        "n_solves": 0,
+        "solve_seconds": 0.0,
+    }
+
+
+def pilot_run(key: RunKey) -> dict[str, Any]:
+    """One pilot run of `key` at the 0070 defaults, through `run_pilot_cell` unchanged."""
+    if key.ic != 0.0 and key.kind != "live":
+        raise ValueError("twins and draws are IC 0 baselines here")
+    cell = pilot.PilotCell(
+        key.expression, float(key.ic), int(key.seed), baseline=key.kind != "live"
+    )
+    if int(key.h) != cell.horizon:
+        raise ValueError(f"the pilot runs at h {cell.horizon}, not {key.h}")
+    stream = draw_stream(int(key.seed), key.d) if key.kind == "draw" else None
+    with shuffled_baseline(stream), timed_solves() as rec:
+        row, _, _ = pilot.run_pilot_cell(
+            _WORKER["inputs"], cell, _WORKER["params"], lookahead_veto=_WORKER["veto"]
+        )
+    return {
+        "net_ir": float(row["net_ir"]),
+        "realised_ic": float(row["realised_ic_by_column"]),
+        "lookahead_passed": bool(row["lookahead_passed"]),
+        "n_solves": int(rec["n_solves"]),
+        "solve_seconds": float(rec["solve_seconds"]),
+        "cell_key": cell.key(),
+    }
+
+
+def worker_run(key: tuple, out_dir: str | None) -> dict[str, Any]:
+    """Run `key` in this worker and, if `out_dir` is given, write its file atomically. A run
+    that raises writes nothing."""
+    key = RunKey(*key).check()
+    fn: Callable[[RunKey], dict[str, Any]] = (
+        pilot_run if _WORKER.get("mode") == "pilot" else standin_run
+    )
+    started = time.time()
+    load_start = loadavg()
+    result = fn(key)
+    doc = {
+        "key": key.as_dict(),
+        "file": key.name(),
+        **result,
+        "seconds": time.time() - started,
+        "threads": dict(_WORKER["threads"]),
+        "pid": os.getpid(),
+        "init_seconds": float(_WORKER.get("init_seconds", 0.0)),
+        "peak_rss_mb": _peak_rss_mb(),
+        "load_start": load_start,
+        "load_end": loadavg(),
+    }
+    if out_dir is not None:
+        atomic_write_json(Path(out_dir) / key.name(), doc)
+    return doc
+
+
+# -- the runner ------------------------------------------------------------------------------
+
+
+class RunFileInvalid(RuntimeError):
+    pass
+
+
+def check_run_file(path: Path, key: RunKey) -> dict[str, Any]:
+    """A kept run file: its key, one thread, lookahead passed. Anything else refuses."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if RunKey(**doc["key"]).check() != key:
+        raise RunFileInvalid(f"{path.name}: its key is {doc['key']}, not {key}")
+    bad = {k: v for k, v in doc.get("threads", {}).items() if str(v).strip() != "1"}
+    if bad or len(doc.get("threads", {})) != 3:
+        raise RunFileInvalid(f"{path.name}: not made at one thread ({doc.get('threads')})")
+    if doc.get("lookahead_passed") is not True:
+        raise RunFileInvalid(f"{path.name}: lookahead did not pass")
+    if not np.isfinite(float(doc["net_ir"])):
+        raise RunFileInvalid(f"{path.name}: net IR is not finite")
+    return doc
+
+
+def pending_keys(keys: Sequence[RunKey], out_dir: Path, resume: bool) -> list[RunKey]:
+    """The keys still to run. Without `resume`, an existing file refuses (nothing is
+    overwritten); with it, an existing file is checked and its key skipped."""
+    todo = []
+    for key in keys:
+        path = out_dir / key.name()
+        if not path.exists():
+            todo.append(key)
+            continue
+        if not resume:
+            raise FileExistsError(f"{path} exists: pass --resume to keep it and skip its key")
+        check_run_file(path, key)
+    return todo
+
+
+class Sampler:
+    """`MemAvailable` and the 1-minute load every `every` seconds, in a thread; trips under
+    `floor` bytes."""
+
+    def __init__(self, every: float = SAMPLE_SECONDS, floor: int = MEM_FLOOR_BYTES):
+        self.every, self.floor = every, floor
+        self.samples: list[dict[str, Any]] = []
+        self.tripped = threading.Event()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._t0 = time.time()
+
+    def sample(self) -> dict[str, Any]:
+        mem = _meminfo_available()
+        s = {
+            "t": round(time.time() - self._t0, 1),
+            "mem_available_gb": None if mem is None else mem / 1024**3,
+            "load1": float(loadavg().split()[0]) if loadavg() != "n/a" else None,
+        }
+        self.samples.append(s)
+        if mem is not None and mem < self.floor:
+            self.tripped.set()
+        return s
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.every):
+            self.sample()
+
+    def __enter__(self) -> Sampler:
+        self.sample()
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self._stop.set()
+        self._thread.join(timeout=5)
+        self.sample()
+
+    def lowest_gb(self) -> float | None:
+        vals = [s["mem_available_gb"] for s in self.samples if s["mem_available_gb"] is not None]
+        return min(vals) if vals else None
+
+
+class MemoryFloor(RuntimeError):
+    pass
+
+
+def run_keys(
+    keys: Sequence[RunKey],
+    out_dir: Path | None,
+    workers: int,
+    mode: str,
+    sampler: Sampler | None = None,
+    on_result: Callable[[dict[str, Any]], None] | None = None,
+) -> list[dict[str, Any]]:
+    """Run `keys` on `workers` spawned one-thread processes (0: a serial loop in this process,
+    through the same initializer and run function). Results come back in key order. Stops
+    (MemoryFloor) if the sampler trips; files already written are complete and kept."""
+    out = None if out_dir is None else str(out_dir)
+    results: dict[RunKey, dict[str, Any]] = {}
+    if workers <= 0:
+        worker_init(mode)
+        for key in keys:
+            if sampler is not None and sampler.tripped.is_set():
+                raise MemoryFloor("MemAvailable fell under the floor")
+            doc = worker_run(tuple(key), out)
+            results[key] = doc
+            if on_result:
+                on_result(doc)
+        return [results[k] for k in keys]
+    ctx = mp.get_context("spawn")
+    ex = cf.ProcessPoolExecutor(
+        max_workers=workers, mp_context=ctx, initializer=worker_init, initargs=(mode,)
+    )
+    try:
+        futures = {ex.submit(worker_run, tuple(k), out): k for k in keys}
+        pending = set(futures)
+        while pending:
+            done, pending = cf.wait(pending, timeout=5, return_when=cf.FIRST_COMPLETED)
+            for f in done:
+                doc = f.result()
+                results[futures[f]] = doc
+                if on_result:
+                    on_result(doc)
+            if sampler is not None and sampler.tripped.is_set():
+                for p in list(getattr(ex, "_processes", {}).values()):
+                    p.terminate()
+                raise MemoryFloor("MemAvailable fell under the floor")
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+    return [results[k] for k in keys]
+
+
+# -- the parallel probe ----------------------------------------------------------------------
+
+
+def _serial_reference(out: Path) -> dict[RunKey, float]:
+    """Task 102's six serial net IRs, from `probe.json` (seed 5's twin, seed 0's twin and draws
+    0 to 3)."""
+    doc = json.loads((out / "probe.json").read_text(encoding="utf-8"))
+    ref = {_key(REF_SEED, "twin"): float(doc["ref_net_ir"])}
+    for r in doc["runs"]:
+        if r["label"].startswith("(a)"):
+            continue
+        d = int(r["draw"])
+        key = _key(PROBE_SEED, "twin") if d < 0 else _key(PROBE_SEED, "draw", d)
+        ref[key] = float(r["net_ir"])
+    if len(ref) != 6:
+        raise ValueError(f"probe.json gives {len(ref)} serial values, not 6")
+    return ref
+
+
+def parallel_probe_keys(workers: int) -> list[RunKey]:
+    """N runs for N workers: task 102's six, then seed 0's draws 4 to N-3."""
+    if workers < 6:
+        raise ValueError("the parallel probe needs at least 6 workers (the six serial runs)")
+    keys = [_key(REF_SEED, "twin"), _key(PROBE_SEED, "twin")]
+    keys += [_key(PROBE_SEED, "draw", d) for d in range(4)]
+    keys += [_key(PROBE_SEED, "draw", d) for d in range(4, workers - 2)]
+    return keys
+
+
+def parallel_probe(out: Path, workers: int) -> int:
+    serial = _serial_reference(out)
+    report_path = out / "parallel_probe.json"
+    doc = (
+        json.loads(report_path.read_text(encoding="utf-8"))
+        if report_path.exists()
+        else {"task": "HANDOFF task 103 step 3 (decisions/0076)", "batches": {}}
+    )
+    earlier: dict[RunKey, float] = {}
+    for n, b in doc["batches"].items():
+        if int(n) == workers:
+            continue
+        for r in b["runs"]:
+            earlier[RunKey(**r["key"])] = float(r["net_ir"])
+    keys = parallel_probe_keys(workers)
+    n_measure = len(measure_keys())
+    print(
+        f"pilot-bar2: parallel probe, {len(keys)} runs on {workers} workers (load {loadavg()})",
+        flush=True,
+    )
+    load_before = loadavg()
+    started = time.time()
+    stop = None
+    with tempfile.TemporaryDirectory(prefix="pilot_bar2_probe_") as tmp, Sampler() as sampler:
+        try:
+            docs = run_keys(
+                keys,
+                Path(tmp),
+                workers,
+                "pilot",
+                sampler,
+                on_result=lambda r: print(
+                    f"  {r['file']}: net IR {r['net_ir']:+.12f}, {r['seconds']:.0f} s "
+                    f"(solves {r['solve_seconds']:.0f} s), pid {r['pid']}",
+                    flush=True,
+                ),
+            )
+            written = sorted(p.name for p in Path(tmp).iterdir())
+        except MemoryFloor:
+            docs, written, stop = [], [], "memory"
+    wall = time.time() - started
+    load_after = loadavg()
+    rows = []
+    worst = 0.0
+    for d in docs:
+        key = RunKey(**d["key"])
+        ref, src = serial.get(key), "probe.json (serial)"
+        if ref is None and key in earlier:
+            ref, src = earlier[key], "earlier batch"
+        gap = None if ref is None else abs(float(d["net_ir"]) - ref)
+        if gap is not None:
+            worst = max(worst, gap)
+        rows.append(
+            {
+                **d,
+                "reference": ref,
+                "reference_source": src if ref is not None else None,
+                "gap": gap,
+            }
+        )
+    lookahead_all = bool(docs) and all(bool(d["lookahead_passed"]) for d in docs)
+    reproduced = bool(docs) and all(r["gap"] is None or r["gap"] <= REPRO_TOL for r in rows)
+    if docs:
+        mean_run = float(np.mean([d["seconds"] for d in docs]))
+        prep = float(max(d["init_seconds"] for d in docs))
+        rounds = math.ceil(n_measure / workers)
+        wall_extra = prep + rounds * mean_run
+        batch = {
+            "workers": workers,
+            "runs": [
+                {
+                    c: r.get(c)
+                    for c in (
+                        "key",
+                        "file",
+                        "net_ir",
+                        "reference",
+                        "reference_source",
+                        "gap",
+                        "seconds",
+                        "solve_seconds",
+                        "n_solves",
+                        "realised_ic",
+                        "lookahead_passed",
+                        "pid",
+                        "init_seconds",
+                        "peak_rss_mb",
+                        "threads",
+                    )
+                }
+                for r in rows
+            ],
+            "run_files_written": len(written),
+            "wall_seconds": wall,
+            "prep_seconds_max": prep,
+            "mean_run_seconds": mean_run,
+            "runs_per_hour_steady": workers * 3600.0 / mean_run,
+            "gain_over_serial": workers * SERIAL_SECONDS / mean_run,
+            "peak_rss_mb_worker_max": float(max(d["peak_rss_mb"] for d in docs)),
+            "workers_seen": len({d["pid"] for d in docs}),
+            "worst_gap": worst,
+            "reproduced": reproduced,
+            "lookahead_passed_all": lookahead_all,
+            "extrapolated_measure_runs": n_measure,
+            "extrapolated_wall_hours": wall_extra / 3600.0,
+        }
+    else:
+        batch = {"workers": workers, "runs": [], "stopped": stop, "wall_seconds": wall}
+    batch.update(
+        load_before=load_before,
+        load_after=load_after,
+        mem_available_lowest_gb=sampler.lowest_gb(),
+        samples=sampler.samples,
+    )
+    doc["batches"][str(workers)] = batch
+    doc["recommendation"] = _recommend(doc["batches"])
+    out.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(doc, indent=2, default=_jsonable), encoding="utf-8")
+    md = _parallel_md(doc)
+    (out / "parallel_probe.md").write_text(md, encoding="utf-8")
+    print(md)
+    if stop == "memory":
+        print("pilot-bar2: STOP, MemAvailable fell under 4 GB", flush=True)
+        return 6
+    if not reproduced:
+        print(f"pilot-bar2: STOP, a parallel run differs from its serial value ({worst:.2e})")
+        return 4
+    return 0 if lookahead_all else 5
+
+
+def _recommend(batches: dict[str, Any]) -> dict[str, Any]:
+    ok = sorted(
+        int(n)
+        for n, b in batches.items()
+        if b.get("runs") and b.get("reproduced") and b.get("lookahead_passed_all")
+    )
+    fits = [n for n in ok if batches[str(n)]["extrapolated_wall_hours"] <= WALL_TARGET_HOURS]
+    if fits:
+        n = fits[0]
+        return {
+            "workers": n,
+            "why": f"the smallest N probed whose extrapolated wall is at most {WALL_TARGET_HOURS:g}"
+            f" h ({batches[str(n)]['extrapolated_wall_hours']:.1f} h)",
+        }
+    return {
+        "workers": None,
+        "why": f"no N probed has an extrapolated wall at most {WALL_TARGET_HOURS:g} h: "
+        + ", ".join(f"N {n}: {batches[str(n)]['extrapolated_wall_hours']:.1f} h" for n in ok),
+    }
+
+
+def _parallel_md(doc: dict[str, Any]) -> str:
+    md = [
+        "# The parallel probe (HANDOFF task 103 step 3, decisions/0076)",
+        "",
+        "Duration directional, planted IC 0, h 13, `IC_prior` x1, the 0070 defaults; through "
+        "`run_pilot_cell` unchanged, each run in its own spawned one-thread worker; lookahead on "
+        "every run. Reference: task 102's serial values (`probe.json`); a draw a batch adds is "
+        "compared with the earlier batch that ran it. Planted data only; nothing in the results "
+        "store; no run file kept.",
+        "",
+    ]
+    for n in sorted(doc["batches"], key=int):
+        b = doc["batches"][n]
+        md += [f"## {n} workers", ""]
+        if not b.get("runs"):
+            md += [f"Stopped ({b.get('stopped')}); no run completed.", ""]
+            continue
+        md += [
+            "| run | seconds | in solves (s) | net IR | reference | gap | lookahead | pid |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
+        for r in b["runs"]:
+            ref = (
+                ""
+                if r["reference"] is None
+                else f"{r['reference']:+.12f} ({r['reference_source']})"
+            )
+            gap = "new" if r["gap"] is None else f"{r['gap']:.2e}"
+            md.append(
+                f"| `{r['file']}` | {r['seconds']:.1f} | {r['solve_seconds']:.1f} | "
+                f"{r['net_ir']:+.12f} | {ref} | {gap} | "
+                f"{'ok' if r['lookahead_passed'] else 'FAIL'} | {r['pid']} |"
+            )
+        md += [
+            "",
+            f"- Wall {b['wall_seconds']:.0f} s (inputs at most {b['prep_seconds_max']:.0f} s a "
+            f"worker, then one run each); mean run {b['mean_run_seconds']:.1f} s under "
+            f"contention, against the serial {SERIAL_SECONDS} s.",
+            f"- Steady throughput {b['runs_per_hour_steady']:.1f} runs an hour; gain over serial "
+            f"{b['gain_over_serial']:.2f}x; workers seen {b['workers_seen']}.",
+            f"- Peak RSS a worker {b['peak_rss_mb_worker_max']:.0f} MB; lowest MemAvailable "
+            f"{b['mem_available_lowest_gb']:.1f} GB; load before {b['load_before']}, after "
+            f"{b['load_after']}.",
+            f"- Worst gap {b['worst_gap']:.2e} (tolerance {REPRO_TOL:.0e}): "
+            f"**{'reproduced' if b['reproduced'] else 'NOT reproduced'}**; lookahead on every "
+            f"run: {'yes' if b['lookahead_passed_all'] else 'NO'}.",
+            f"- Extrapolated wall of the {b['extrapolated_measure_runs']} runs: inputs + "
+            f"ceil({b['extrapolated_measure_runs']}/{n}) x the mean run = "
+            f"**{b['extrapolated_wall_hours']:.1f} h**.",
+            "",
+        ]
+    rec = doc.get("recommendation", {})
+    md += [
+        "## Recommendation for task 105",
+        "",
+        f"- Workers: **{rec.get('workers')}**; {rec.get('why')}.",
+        "",
+    ]
+    return "\n".join(md)
+
+
+# -- the measurement and its report ----------------------------------------------------------
+
+
+def measure(runs_dir: Path, workers: int, resume: bool, k: int) -> int:
+    keys = measure_keys(k)
+    todo = pending_keys(keys, runs_dir, resume)
+    print(
+        f"pilot-bar2: measure, {len(keys)} runs, {len(keys) - len(todo)} kept, {len(todo)} to "
+        f"run on {workers} workers (load {loadavg()})",
+        flush=True,
+    )
+    failed = []
+
+    def note(r: dict[str, Any]) -> None:
+        if not r["lookahead_passed"]:
+            failed.append(r["file"])
+        print(
+            f"  {r['file']}: net IR {r['net_ir']:+.10f}, {r['seconds']:.0f} s, "
+            f"lookahead {'ok' if r['lookahead_passed'] else 'FAIL'}",
+            flush=True,
+        )
+
+    with Sampler() as sampler:
+        try:
+            run_keys(todo, runs_dir, workers, "pilot", sampler, on_result=note)
+        except MemoryFloor:
+            print("pilot-bar2: STOP, MemAvailable fell under 4 GB (resume with --resume)")
+            return 6
+    if failed:
+        print(f"pilot-bar2: lookahead failed on {len(failed)} runs: {failed[:5]}")
+        return 5
+    return 0
+
+
+def recorded_live_twin(run_id: str = TASK99_RUN, seeds: Sequence[int] = RECORDED_SEEDS):
+    """Seeds 5 to 14's live and twin net IRs from task 99's cells (post-97); lookahead checked."""
+    cells = pd.read_csv(AUDIT_DIR / run_id / "cells.csv")
+    out = {}
+    for s in seeds:
+        for kind, baseline in (("live", False), ("twin", True)):
+            key = pilot.PilotCell(MEASURE_EXPRESSION, 0.0, s, baseline=baseline).key()
+            row = cells.loc[cells["key"] == key]
+            if len(row) != 1:
+                raise KeyError(f"{run_id}: {key} is not one row")
+            if "lookahead_passed" in row and not bool(row["lookahead_passed"].iloc[0]):
+                raise RunFileInvalid(f"{run_id}: {key} failed lookahead")
+            out[_key(s, kind)] = float(row["net_ir"].iloc[0])
+    return out
+
+
+class MissingRuns(RuntimeError):
+    pass
+
+
+def bar2_table(
+    runs_dir: Path,
+    params,
+    recorded: dict[RunKey, float],
+    seeds: Sequence[int] = tuple(range(MEASURE_SEEDS)),
+    k: int = 100,
+) -> list[dict[str, Any]]:
+    """Per IC 0 run: t, its k null rows and the gate's decision (design (i), (ii)). Refuses
+    while any key is missing."""
+    need, missing = {}, []
+    for s in seeds:
+        for kind in ("live", "twin"):
+            key = _key(s, kind)
+            if key not in recorded:
+                need[key] = runs_dir / key.name()
+        for d in range(k):
+            key = _key(s, "draw", d)
+            need[key] = runs_dir / key.name()
+    missing = [p.name for p in need.values() if not p.exists()]
+    if missing:
+        raise MissingRuns(
+            f"{len(missing)} of {len(need)} run files are missing, e.g. {missing[:3]}"
+        )
+    values = {key: float(check_run_file(p, key)["net_ir"]) for key, p in need.items()}
+    values.update(recorded)
+    rows = []
+    for s in seeds:
+        live, twin = values[_key(s, "live")], values[_key(s, "twin")]
+        draws = [values[_key(s, "draw", d)] for d in range(k)]
+        v = bar2_verdict(live, twin, draws, params)
+        nulls = null_rows(draws, twin)[:, 0]
+        rows.append(
+            {
+                "seed": int(s),
+                "live_twin_source": "recorded" if _key(s, "live") in recorded else "run files",
+                "twin_net_ir": twin,
+                **v,
+                "draws_reaching_live": int(np.sum(np.asarray(draws) >= live)),
+                "null_mean": float(nulls.mean()),
+                "null_min": float(nulls.min()),
+                "null_max": float(nulls.max()),
+                "null_rows": [float(x) for x in nulls],
+            }
+        )
+    return rows
+
+
+def report(out: Path, runs_dir: Path, params, k: int) -> int:
+    try:
+        rows = bar2_table(runs_dir, params, recorded_live_twin(), k=k)
+    except MissingRuns as exc:
+        print(f"pilot-bar2: refusing to report: {exc}")
+        return 3
+    n = len(rows)
+    false_passes = sum(r["false_pass"] for r in rows)
+    bar1_only = sum(r["bar1"] for r in rows)
+    summary = {
+        "task": "HANDOFF task 103 / 105 (decisions/0072, 0076)",
+        "runs": n,
+        "draws_per_run": k,
+        "false_passes_full_bar2": int(false_passes),
+        "bar1_only_count": int(bar1_only),
+        "gate_g": rows[0]["gate_g"],
+        "rows": rows,
+    }
+    md = [
+        "# The (b1) measurement under the full bar 2 (the report)",
+        "",
+        "Duration directional, planted IC 0, h 13, `IC_prior` x1, the 0070 defaults. Each IC 0 "
+        "run is its own one-test search (design (ii)): `t` = net IR(live) - net IR(twin), null "
+        f"rows = each of {k} block-shuffle draws' net IR - the twin's (design (i)), "
+        f"`stats.multiple_testing.gate` at g {rows[0]['gate_g']}. Seeds 5 to 14's live and twin "
+        f"net IRs are task 99's (`{TASK99_RUN}`, post-97); seeds 0 to 4's are re-run. A false "
+        "pass is bar 1 and excess > 0 and the gate's rejection. No reading against (b1)'s 10%: "
+        "that is the owner's.",
+        "",
+        f"**False passes under bar 1 and the full bar 2: {false_passes} of {n}.** "
+        f"Beside it, bar 1 alone: {bar1_only} of {n}.",
+        "",
+        "| seed | net IR | twin | t | draws >= live | gate p | rejected | excess > 0 | bar 1 | "
+        "false pass | source |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        md.append(
+            f"| {r['seed']} | {r['net_ir']:+.6f} | {r['twin_net_ir']:+.6f} | "
+            f"{r['net_ir_excess']:+.6f} | {r['draws_reaching_live']} | "
+            f"{r['gate_p_adjusted']:.3f} | {r['gate_rejected']} | {r['net_ir_excess'] > 0} | "
+            f"{r['bar1']} | {r['false_pass']} | {r['live_twin_source']} |"
+        )
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "measure.json").write_text(
+        json.dumps(summary, indent=2, default=_jsonable), encoding="utf-8"
+    )
+    (out / "measure.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=str(OUT_DIR))
-    ap.add_argument("--part", choices=("probe",), default="probe")
+    ap.add_argument(
+        "--part", choices=("probe", "parallel-probe", "measure", "report"), default="probe"
+    )
+    ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--resume", action="store_true")
     args = ap.parse_args(argv)
 
     from signal_lab.params import get_params
 
-    return probe(get_params(), Path(args.out))
+    params = get_params()
+    out = Path(args.out)
+    k = int(params.require("vetoes.multiple_testing")["min_shuffles"])
+    if args.part == "probe":
+        return probe(params, out)
+    if args.part in ("parallel-probe", "measure") and args.workers < 1:
+        ap.error(f"--part {args.part} needs --workers N (N >= 1)")
+    if args.part == "parallel-probe":
+        return parallel_probe(out, args.workers)
+    if args.part == "measure":
+        return measure(out / "runs", args.workers, args.resume, k)
+    return report(out, out / "runs", params, k)
 
 
 if __name__ == "__main__":

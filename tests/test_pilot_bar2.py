@@ -8,6 +8,8 @@ Synthetic factors and synthetic net IRs only. No vendor data, no store, nothing 
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -129,3 +131,153 @@ def test_the_design_statistic_through_gate_on_a_synthetic_table(params):
     # fewer draws than min_shuffles is refused by gate
     with pytest.raises(ValueError):
         bar2.bar2_verdict(0.5, twin, draws[: k - 1], params)
+
+
+# --- HANDOFF task 103 (decisions/0076): the keyed, resumable, parallel runner ----------------
+
+ONE_THREAD = {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
+
+
+def _standin_keys(bar2, seeds=(0, 1), draws=3):
+    keys = [bar2._key(s, kind) for s in seeds for kind in ("live", "twin")]
+    keys += [bar2._key(s, "draw", d) for s in seeds for d in range(draws)]
+    return keys
+
+
+def test_the_run_key_and_its_file_name_are_one_to_one():
+    bar2 = _bar2()
+    keys = bar2.measure_keys(100)
+    assert len(keys) == 1510 and len(set(keys)) == 1510
+    keys += [
+        bar2.RunKey("directional", 0.35, 13, 0, "live"),
+        bar2.RunKey("cross_sectional", 0.05, 13, 12, "live"),
+        bar2.RunKey("directional", 0.0, 26, 3, "twin"),
+    ]
+    names = [k.name() for k in keys]
+    assert len(set(names)) == len(keys)
+    assert all(bar2.RunKey.from_name(n) == k for n, k in zip(names, keys, strict=True))
+    for bad in (
+        "dir_ic0.00_h13_s0_draw.json",
+        "dir_ic0.00_h13_s0_live_d3.json",
+        "dir_ic0.000_h13_s0_live.json",
+        "dir_ic0.00_h13_s0_twin.txt",
+        "x.json",
+    ):
+        with pytest.raises((ValueError, KeyError)):
+            bar2.RunKey.from_name(bad)
+    with pytest.raises(ValueError):
+        bar2.RunKey("directional", 0.123, 13, 0, "live").name()
+
+
+def test_resume_skips_existing_keys_and_reruns_a_missing_one(tmp_path):
+    bar2 = _bar2()
+    keys = _standin_keys(bar2)
+    bar2.run_keys(keys, tmp_path, 0, "standin")
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(k.name() for k in keys)
+    with pytest.raises(FileExistsError):  # nothing is overwritten without --resume
+        bar2.pending_keys(keys, tmp_path, resume=False)
+    assert bar2.pending_keys(keys, tmp_path, resume=True) == []
+    gone = keys[5]
+    before = {k: (tmp_path / k.name()).stat().st_mtime_ns for k in keys if k != gone}
+    kept = json.loads((tmp_path / gone.name()).read_text(encoding="utf-8"))
+    (tmp_path / gone.name()).unlink()
+    todo = bar2.pending_keys(keys, tmp_path, resume=True)
+    assert todo == [gone]
+    bar2.run_keys(todo, tmp_path, 0, "standin")
+    after = {k: (tmp_path / k.name()).stat().st_mtime_ns for k in keys if k != gone}
+    assert after == before
+    rerun = json.loads((tmp_path / gone.name()).read_text(encoding="utf-8"))
+    assert rerun["net_ir"] == kept["net_ir"]
+    # a kept file not made at one thread, or with lookahead failed, refuses the resume
+    kept["threads"]["OMP_NUM_THREADS"] = "4"
+    (tmp_path / gone.name()).write_text(json.dumps(kept), encoding="utf-8")
+    with pytest.raises(bar2.RunFileInvalid):
+        bar2.pending_keys(keys, tmp_path, resume=True)
+    kept["threads"]["OMP_NUM_THREADS"] = "1"
+    kept["lookahead_passed"] = False
+    (tmp_path / gone.name()).write_text(json.dumps(kept), encoding="utf-8")
+    with pytest.raises(bar2.RunFileInvalid):
+        bar2.pending_keys(keys, tmp_path, resume=True)
+
+
+def test_the_atomic_write_leaves_no_file_when_the_run_raises(tmp_path, monkeypatch):
+    bar2 = _bar2()
+    key = bar2._key(0, "draw", 1)
+    bar2.worker_init("standin")
+
+    def boom(_key):
+        raise RuntimeError("the run failed")
+
+    monkeypatch.setattr(bar2, "standin_run", boom)
+    with pytest.raises(RuntimeError):
+        bar2.worker_run(tuple(key), str(tmp_path))
+    assert list(tmp_path.iterdir()) == []
+    monkeypatch.undo()
+
+    def no_rename(*_a, **_k):
+        raise OSError("killed before the rename")
+
+    monkeypatch.setattr(bar2.os, "replace", no_rename)
+    with pytest.raises(OSError):
+        bar2.worker_run(tuple(key), str(tmp_path))
+    assert list(tmp_path.iterdir()) == []  # neither the file nor its temporary name
+
+
+def test_a_worker_refuses_to_start_without_one_thread(monkeypatch):
+    bar2 = _bar2()
+    from signal_lab.threads import ThreadSettingError
+
+    monkeypatch.setenv("OPENBLAS_NUM_THREADS", "4")
+    with pytest.raises(ThreadSettingError):
+        bar2.worker_init("standin")
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS")
+    with pytest.raises(ThreadSettingError):
+        bar2.worker_init("standin")
+
+
+def test_a_pool_of_two_workers_equals_a_serial_loop():
+    bar2 = _bar2()
+    keys = _standin_keys(bar2, seeds=(0, 1, 2), draws=2)
+    serial = bar2.run_keys(keys, None, 0, "standin")
+    pooled = bar2.run_keys(keys, None, 2, "standin")
+    assert [r["key"] for r in pooled] == [k.as_dict() for k in keys]  # key order kept
+    for s, p in zip(serial, pooled, strict=True):
+        assert s["key"] == p["key"]
+        assert s["net_ir"] == p["net_ir"] and s["realised_ic"] == p["realised_ic"]
+        assert p["threads"] == ONE_THREAD
+    pids = {p["pid"] for p in pooled}
+    assert os.getpid() not in pids and 1 <= len(pids) <= 2
+    assert len({s["net_ir"] for s in serial}) == len(keys)  # the stand-in is not constant
+
+
+def _write_run(bar2, runs, key, net_ir):
+    doc = {"key": key.as_dict(), "net_ir": float(net_ir), "lookahead_passed": True}
+    bar2.atomic_write_json(runs / key.name(), {**doc, "threads": dict(ONE_THREAD)})
+
+
+def test_the_report_refuses_a_missing_key_and_gives_the_gates_decision(tmp_path, params):
+    bar2 = _bar2()
+    k = int(params.require("vetoes.multiple_testing")["min_shuffles"])
+    rng = np.random.default_rng(5)
+    runs = tmp_path / "runs"
+    draws = {0: 0.25 + rng.normal(scale=0.03, size=k), 1: 0.10 + rng.normal(scale=0.03, size=k)}
+    _write_run(bar2, runs, bar2._key(0, "live"), float(draws[0].max()) + 0.10)  # tops the draws
+    _write_run(bar2, runs, bar2._key(0, "twin"), 0.25)
+    for s in (0, 1):
+        for d in range(k):
+            _write_run(bar2, runs, bar2._key(s, "draw", d), draws[s][d])
+    # seed 1's live and twin are "recorded", as seeds 5 to 14's are task 99's
+    recorded = {bar2._key(1, "live"): float(np.median(draws[1])), bar2._key(1, "twin"): 0.10}
+    (runs / bar2._key(1, "draw", 37).name()).unlink()
+    with pytest.raises(bar2.MissingRuns):
+        bar2.bar2_table(runs, params, recorded, seeds=(0, 1), k=k)
+    _write_run(bar2, runs, bar2._key(1, "draw", 37), draws[1][37])
+    with pytest.raises(bar2.MissingRuns):  # seed 1's live is neither recorded nor run
+        bar2.bar2_table(runs, params, {}, seeds=(0, 1), k=k)
+    top, mid = bar2.bar2_table(runs, params, recorded, seeds=(0, 1), k=k)
+    assert top["live_twin_source"] == "run files" and mid["live_twin_source"] == "recorded"
+    assert top["gate_n_shuffles"] == k and len(top["null_rows"]) == k
+    assert top["draws_reaching_live"] == 0 and top["gate_rejected"]
+    assert top["bar1"] and top["net_ir_excess"] > 0 and top["false_pass"]
+    assert not mid["gate_rejected"] and not mid["false_pass"] and not mid["bar1"]
+    np.testing.assert_allclose(top["null_rows"], draws[0] - 0.25)
