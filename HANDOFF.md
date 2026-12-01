@@ -7302,6 +7302,7 @@ run would have said.
   - `scripts/unattended.sh check-scoped` rc 0, 241 s, tier SCOPED, 11 slow files left out, load 32.23 (the probe's tail) at the start and 2.19 at the end. An earlier check-scoped before the path fix: rc 0, 233 s.
 - **Denials:** two commands outside the task, `cat /proc/loadavg` and `ls` of the venv's `site-packages`. The probe records the load itself, and the package listing came through the Glob tool.
 - **For Cowork, check first:** the `0048` question above (rayon). The probe ran three times: the second added the discriminators of choice 5, the third removed home paths (choice 6). Every run reproduced exactly.
+- **Push:** `git push origin main` -> `6442dca..43a4396  main -> main` (fast-forward; carries `b807a32`, `40a1413`, `43a4396`). This push-line commit is local only.
 
 ### 2026-11-30 -- task 104: done, rc 0 on every command; commit `a7804dc` (`decisions/0077`, `results/m7/design.md`); pushed (see the push line) (Claude Code, opus, nightly 2026-11-30T16:45)
 
