@@ -281,3 +281,80 @@ def test_the_report_refuses_a_missing_key_and_gives_the_gates_decision(tmp_path,
     assert top["bar1"] and top["net_ir_excess"] > 0 and top["false_pass"]
     assert not mid["gate_rejected"] and not mid["false_pass"] and not mid["bar1"]
     np.testing.assert_allclose(top["null_rows"], draws[0] - 0.25)
+
+
+# -- task 105: the thread probe's parsing and grouping (no solver) ----------------------------
+
+
+def test_the_proc_stat_parser_reads_state_and_times_past_a_comm_with_spaces_and_parens():
+    bar2 = _bar2()
+    # fields 4 to 13 (ppid ... cmajflt), then utime (14) and stime (15), then the rest
+    tail = "1 2 3 4 5 6 7 8 9 10 1234 567 11 12 20 0 9 0 4242 0 0"
+    plain = bar2.parse_proc_stat(f"4242 (python3) R {tail}")
+    assert plain == bar2.ProcStat("python3", "R", 1234, 567)
+    odd = bar2.parse_proc_stat(f"77 (a (b) c) d)) D {tail}\n")
+    assert odd.comm == "a (b) c) d)" and odd.state == "D"
+    assert (odd.utime, odd.stime) == (1234, 567)
+    with pytest.raises(ValueError):
+        bar2.parse_proc_stat("12 (short) S 1 2 3")
+
+
+def test_the_proc_stat_parser_reads_this_process():
+    bar2 = _bar2()
+    st = bar2.parse_proc_stat(Path(f"/proc/{os.getpid()}/stat").read_text())
+    assert st.state in "RSDZTtWXIP" and st.utime >= 0 and st.stime >= 0
+
+
+def test_thread_names_group_on_an_appended_number_after_a_separator():
+    bar2 = _bar2()
+    g = bar2.thread_group
+    assert g("rayon-worker-3") == g("rayon-worker-12") == "rayon-worker-#"
+    assert g("polars-0") == "polars-#" and g("ZMQbg/IO/0") == "ZMQbg/IO/#"
+    assert g("python3") == "python3"  # a bare trailing digit is part of the name
+    assert g("python3", main=True) == "python3 (main)"
+    assert g("-7") == "-7" and g("worker") == "worker"
+    assert bar2.pool_of("rayon-worker-#") is not None and bar2.pool_of("python3") is None
+
+
+def test_pool_libraries_reads_mapped_shared_objects_for_pool_markers():
+    bar2 = _bar2()
+    maps = "\n".join(
+        [
+            "7f00-7f10 r-xp 00000000 08:01 11 /venv/site-packages/a/liba.so",
+            "7f10-7f20 r--p 00010000 08:01 11 /venv/site-packages/a/liba.so",
+            "7f20-7f30 r-xp 00000000 08:01 12 /venv/site-packages/b/libb.cpython-312.so.1",
+            "7f30-7f40 r-xp 00000000 08:01 13 /venv/site-packages/c/notalib.py",
+            "7f40-7f50 rw-p 00000000 00:00 0 ",
+            "7f50-7f60 r-xp 00000000 08:01 14 /venv/site-packages/d/missing.so",
+        ]
+    )
+    blobs = {
+        "/venv/site-packages/a/liba.so": b"\0RAYON_NUM_THREADS\0rayon-core\0",
+        "/venv/site-packages/b/libb.cpython-312.so.1": b"\0nothing here\0",
+    }
+
+    def read(path):
+        if path not in blobs:
+            raise OSError(path)
+        return blobs[path]
+
+    assert bar2.pool_libraries(maps, read) == {"a/liba.so": ["RAYON_NUM_THREADS", "rayon-core"]}
+
+
+def test_the_thread_table_counts_threads_cpu_and_states_per_group():
+    bar2 = _bar2()
+    threads = {
+        (10, 10): {"name": "python3", "main": True, "n": 4, "R": 4, "D": 0, "cpu_seconds": 8.0},
+        (10, 11): {"name": "rayon-1", "main": False, "n": 4, "R": 1, "D": 1, "cpu_seconds": 2.0},
+        (10, 12): {"name": "rayon-2", "main": False, "n": 4, "R": 0, "D": 0, "cpu_seconds": 0.5},
+        (20, 21): {"name": "rayon-1", "main": False, "n": 2, "R": 2, "D": 0, "cpu_seconds": 1.5},
+        (20, 20): {"name": "python3", "main": True, "n": 2, "R": 2, "D": 0, "cpu_seconds": 3.0},
+    }
+    rows = {r["group"]: r for r in bar2.thread_table(threads)}
+    assert set(rows) == {"python3 (main)", "rayon-#"}
+    pool = rows["rayon-#"]
+    assert pool["processes"] == 2 and pool["threads_per_process_max"] == 2
+    assert pool["threads_per_process_mean"] == 1.5 and pool["cpu_seconds"] == 4.0
+    assert pool["share_R"] == 3 / 10 and pool["share_D"] == 1 / 10
+    assert rows["python3 (main)"]["cpu_seconds"] == 11.0 and rows["python3 (main)"]["share_R"] == 1
+    assert list(rows) == ["python3 (main)", "rayon-#"]  # sorted by CPU seconds

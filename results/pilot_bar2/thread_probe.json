@@ -1,0 +1,4324 @@
+{
+  "task": "HANDOFF task 105 (decisions/0048, 0076)",
+  "batches": [
+    {
+      "label": "S",
+      "workers": 1,
+      "stopped": null,
+      "wall_seconds": 682.1569974422455,
+      "load_before": "1.75 13.50 13.76 1/471 5823",
+      "load_peak": 10.14,
+      "load_after": "5.07 7.24 9.79 1/432 6129",
+      "mem_available_lowest_gb": 28.458999633789062,
+      "runs": [
+        {
+          "file": "dir_ic0.00_h13_s0_twin.json",
+          "pid": 5826,
+          "net_ir": 0.4888270347008978,
+          "reference": 0.4888270347008978,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 320.05490827560425,
+          "cpu_seconds": 1330.2748530000001,
+          "cpu_over_wall": 4.15639572649353,
+          "solve_seconds": 310.6466212850064,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s5_twin.json",
+          "pid": 5826,
+          "net_ir": -0.22073725866698912,
+          "reference": -0.22073725866698912,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 260.1357090473175,
+          "cpu_seconds": 1131.5663869999998,
+          "cpu_over_wall": 4.349907942835226,
+          "solve_seconds": 253.19003494900699,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        }
+      ],
+      "per_worker": [
+        {
+          "pid": 5826,
+          "runs": 2,
+          "run_cpu_seconds": 2461.8412399999997,
+          "run_wall_seconds": 580.1906173229218,
+          "cpu_over_wall_runs": 4.243159345387675,
+          "init_cpu_seconds": 60.60699,
+          "init_wall_seconds": 100.35000000000036,
+          "cpu_over_wall_with_inputs": 3.706535900711827,
+          "proc_cpu_seconds_sampled": 2522.34,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        }
+      ],
+      "thread_table": [
+        {
+          "group": "python3",
+          "processes": 1,
+          "threads_per_process_mean": 34.0,
+          "threads_per_process_max": 34,
+          "cpu_seconds": 2396.6400000000012,
+          "share_R": 0.19196896624030196,
+          "share_D": 0.0,
+          "library": null
+        },
+        {
+          "group": "python3 (main)",
+          "processes": 1,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 125.33,
+          "share_R": 0.18823529411764706,
+          "share_D": 0.2235294117647059,
+          "library": null
+        },
+        {
+          "group": "jemalloc_bg_thd",
+          "processes": 1,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 0.0,
+          "share_R": 0.0,
+          "share_D": 0.0,
+          "library": "jemalloc's background thread"
+        }
+      ],
+      "threads_seen": 36,
+      "mean_threads_R": 5.54093567251462,
+      "mean_threads_D": 0.2222222222222222,
+      "max_threads_R": 21,
+      "state_samples": [
+        {
+          "t": 0.0,
+          "load1": 1.75,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        },
+        {
+          "t": 2.0,
+          "load1": 1.68,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 4.0,
+          "load1": 1.68,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 6.0,
+          "load1": 1.63,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 8.0,
+          "load1": 1.63,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 10.0,
+          "load1": 1.63,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 12.0,
+          "load1": 1.58,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 14.0,
+          "load1": 1.58,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 16.0,
+          "load1": 1.53,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 18.0,
+          "load1": 1.53,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 20.0,
+          "load1": 1.53,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 22.0,
+          "load1": 1.49,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 24.0,
+          "load1": 1.49,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 26.0,
+          "load1": 1.45,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 28.0,
+          "load1": 1.45,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 30.0,
+          "load1": 1.45,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 32.0,
+          "load1": 1.41,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 34.0,
+          "load1": 1.41,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 36.0,
+          "load1": 1.46,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 38.0,
+          "load1": 1.46,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 40.0,
+          "load1": 1.46,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 42.0,
+          "load1": 1.42,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 44.0,
+          "load1": 1.42,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 46.0,
+          "load1": 1.39,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 48.0,
+          "load1": 1.39,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 50.0,
+          "load1": 1.39,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 52.0,
+          "load1": 1.36,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 54.0,
+          "load1": 1.36,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 56.0,
+          "load1": 1.33,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 58.0,
+          "load1": 1.33,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 60.0,
+          "load1": 1.33,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 62.0,
+          "load1": 1.3,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 64.0,
+          "load1": 1.3,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 66.0,
+          "load1": 1.28,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 68.0,
+          "load1": 1.28,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 70.0,
+          "load1": 1.28,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 72.0,
+          "load1": 1.26,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 74.0,
+          "load1": 1.26,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 76.0,
+          "load1": 1.24,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 78.0,
+          "load1": 1.24,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 80.0,
+          "load1": 1.24,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 82.0,
+          "load1": 1.22,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 84.0,
+          "load1": 1.22,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 86.0,
+          "load1": 1.2,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 88.0,
+          "load1": 1.2,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 90.0,
+          "load1": 1.2,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 92.0,
+          "load1": 1.18,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 94.0,
+          "load1": 1.18,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 96.0,
+          "load1": 1.17,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 98.1,
+          "load1": 1.17,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 100.1,
+          "load1": 1.17,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 102.1,
+          "load1": 1.15,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 104.1,
+          "load1": 1.15,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 106.1,
+          "load1": 1.14,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 108.1,
+          "load1": 1.14,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 110.1,
+          "load1": 1.14,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 112.1,
+          "load1": 1.13,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 114.1,
+          "load1": 1.13,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 116.1,
+          "load1": 1.12,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 118.1,
+          "load1": 1.12,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 120.1,
+          "load1": 1.12,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 122.1,
+          "load1": 1.11,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 124.1,
+          "load1": 1.11,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 126.1,
+          "load1": 1.5,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 128.1,
+          "load1": 1.5,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 130.1,
+          "load1": 1.5,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 132.1,
+          "load1": 2.26,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 134.1,
+          "load1": 2.26,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 136.1,
+          "load1": 2.16,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 138.1,
+          "load1": 2.16,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 140.1,
+          "load1": 2.16,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 142.1,
+          "load1": 1.99,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 144.1,
+          "load1": 1.99,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 146.1,
+          "load1": 1.99,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 148.1,
+          "load1": 1.99,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 150.1,
+          "load1": 1.99,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 152.1,
+          "load1": 2.55,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 154.1,
+          "load1": 2.55,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 156.1,
+          "load1": 3.15,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 158.1,
+          "load1": 3.15,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 160.1,
+          "load1": 3.15,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 162.1,
+          "load1": 3.38,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 164.1,
+          "load1": 3.38,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 166.1,
+          "load1": 3.99,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 168.1,
+          "load1": 3.99,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 170.1,
+          "load1": 3.99,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 172.1,
+          "load1": 4.55,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 174.1,
+          "load1": 4.55,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 176.1,
+          "load1": 5.07,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 178.1,
+          "load1": 5.07,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 180.1,
+          "load1": 5.07,
+          "R": 3,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 182.1,
+          "load1": 5.06,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 184.1,
+          "load1": 5.06,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 186.1,
+          "load1": 4.97,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 188.1,
+          "load1": 4.97,
+          "R": 3,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 190.1,
+          "load1": 4.97,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 192.1,
+          "load1": 4.66,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 194.1,
+          "load1": 4.66,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 196.1,
+          "load1": 5.16,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 198.1,
+          "load1": 5.16,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 200.1,
+          "load1": 5.16,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 202.1,
+          "load1": 5.55,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 204.1,
+          "load1": 5.55,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 206.1,
+          "load1": 6.07,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 208.1,
+          "load1": 6.07,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 210.1,
+          "load1": 6.07,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 212.1,
+          "load1": 5.58,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 214.1,
+          "load1": 5.58,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 216.1,
+          "load1": 6.5,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 218.1,
+          "load1": 6.5,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 220.2,
+          "load1": 6.5,
+          "R": 21,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 222.2,
+          "load1": 6.54,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 224.2,
+          "load1": 6.54,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 226.2,
+          "load1": 6.57,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 228.2,
+          "load1": 6.57,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 230.2,
+          "load1": 6.57,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 232.2,
+          "load1": 7.17,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 234.2,
+          "load1": 7.17,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 236.2,
+          "load1": 6.68,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 238.2,
+          "load1": 6.68,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 240.2,
+          "load1": 6.68,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 242.2,
+          "load1": 6.54,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 244.2,
+          "load1": 6.54,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 246.2,
+          "load1": 6.58,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 248.2,
+          "load1": 6.58,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 250.2,
+          "load1": 6.58,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 252.2,
+          "load1": 7.09,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 254.2,
+          "load1": 7.09,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 256.2,
+          "load1": 7.49,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 258.2,
+          "load1": 7.49,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 260.2,
+          "load1": 7.49,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 262.2,
+          "load1": 6.97,
+          "R": 17,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 264.2,
+          "load1": 6.97,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 266.2,
+          "load1": 6.49,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 268.2,
+          "load1": 6.49,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 270.2,
+          "load1": 6.49,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 272.2,
+          "load1": 6.05,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 274.2,
+          "load1": 6.05,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 276.2,
+          "load1": 6.29,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 278.2,
+          "load1": 6.29,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 280.2,
+          "load1": 6.29,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 282.2,
+          "load1": 5.86,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 284.2,
+          "load1": 5.86,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 286.2,
+          "load1": 6.83,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 288.2,
+          "load1": 6.83,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 290.2,
+          "load1": 6.83,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 292.2,
+          "load1": 7.57,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 294.2,
+          "load1": 7.57,
+          "R": 3,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 296.2,
+          "load1": 7.76,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 298.2,
+          "load1": 7.76,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 300.2,
+          "load1": 7.76,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 302.2,
+          "load1": 7.62,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 304.2,
+          "load1": 7.62,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 306.2,
+          "load1": 7.57,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 308.2,
+          "load1": 7.57,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 310.2,
+          "load1": 7.57,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 312.2,
+          "load1": 8.49,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 314.2,
+          "load1": 8.49,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 316.2,
+          "load1": 8.61,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 318.2,
+          "load1": 8.61,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 320.2,
+          "load1": 8.61,
+          "R": 16,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 322.2,
+          "load1": 8.56,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 324.2,
+          "load1": 8.56,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 326.2,
+          "load1": 8.19,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 328.2,
+          "load1": 8.19,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 330.2,
+          "load1": 8.19,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 332.2,
+          "load1": 7.7,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 334.2,
+          "load1": 7.7,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 336.2,
+          "load1": 7.16,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 338.2,
+          "load1": 7.16,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 340.2,
+          "load1": 7.16,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 342.2,
+          "load1": 8.59,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 344.2,
+          "load1": 8.59,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 346.2,
+          "load1": 7.98,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 348.2,
+          "load1": 7.98,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 350.2,
+          "load1": 7.98,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 352.2,
+          "load1": 7.66,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 354.2,
+          "load1": 7.66,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 356.2,
+          "load1": 7.13,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 358.2,
+          "load1": 7.13,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 360.2,
+          "load1": 7.13,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 362.2,
+          "load1": 7.44,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 364.3,
+          "load1": 7.44,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 366.3,
+          "load1": 7.24,
+          "R": 18,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 368.3,
+          "load1": 7.24,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 370.3,
+          "load1": 7.24,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 372.3,
+          "load1": 6.98,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 374.3,
+          "load1": 6.98,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 376.3,
+          "load1": 6.66,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 378.3,
+          "load1": 6.66,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 380.3,
+          "load1": 6.66,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 382.3,
+          "load1": 6.21,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 384.3,
+          "load1": 6.21,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 386.3,
+          "load1": 5.87,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 388.3,
+          "load1": 5.87,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 390.3,
+          "load1": 5.87,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 392.3,
+          "load1": 5.48,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 394.3,
+          "load1": 5.48,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 396.3,
+          "load1": 5.12,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 398.3,
+          "load1": 5.12,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 400.3,
+          "load1": 5.12,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 402.3,
+          "load1": 4.79,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 404.3,
+          "load1": 4.79,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 406.3,
+          "load1": 4.49,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 408.3,
+          "load1": 4.49,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 410.3,
+          "load1": 4.49,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 412.3,
+          "load1": 4.21,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 414.3,
+          "load1": 4.21,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 416.3,
+          "load1": 3.95,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 418.3,
+          "load1": 3.95,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 420.3,
+          "load1": 3.95,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 422.3,
+          "load1": 3.71,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 424.3,
+          "load1": 3.71,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 426.3,
+          "load1": 3.5,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 428.3,
+          "load1": 3.5,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 430.3,
+          "load1": 3.5,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 432.3,
+          "load1": 3.3,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 434.3,
+          "load1": 3.3,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 436.3,
+          "load1": 3.11,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 438.3,
+          "load1": 3.11,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 440.3,
+          "load1": 3.11,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 442.3,
+          "load1": 3.98,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 444.3,
+          "load1": 3.98,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 446.3,
+          "load1": 4.31,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 448.3,
+          "load1": 4.31,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 450.3,
+          "load1": 4.31,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 452.3,
+          "load1": 4.68,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 454.3,
+          "load1": 4.68,
+          "R": 19,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 456.3,
+          "load1": 5.19,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 458.3,
+          "load1": 5.19,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 460.3,
+          "load1": 5.19,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 462.3,
+          "load1": 4.93,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 464.3,
+          "load1": 4.93,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 466.3,
+          "load1": 5.58,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 468.3,
+          "load1": 5.58,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 470.3,
+          "load1": 5.58,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 472.3,
+          "load1": 6.17,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 474.3,
+          "load1": 6.17,
+          "R": 11,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 476.3,
+          "load1": 6.4,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 478.3,
+          "load1": 6.4,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 480.3,
+          "load1": 6.4,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 482.3,
+          "load1": 5.97,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 484.3,
+          "load1": 5.97,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 486.3,
+          "load1": 6.29,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 488.3,
+          "load1": 6.29,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 490.3,
+          "load1": 6.29,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 492.3,
+          "load1": 5.87,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 494.3,
+          "load1": 5.87,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 496.3,
+          "load1": 5.72,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 498.3,
+          "load1": 5.72,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 500.3,
+          "load1": 5.72,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 502.3,
+          "load1": 7.02,
+          "R": 19,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 504.3,
+          "load1": 7.02,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 506.3,
+          "load1": 7.02,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 508.3,
+          "load1": 7.02,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 510.4,
+          "load1": 7.02,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 512.4,
+          "load1": 7.02,
+          "R": 16,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 514.4,
+          "load1": 7.02,
+          "R": 17,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 516.4,
+          "load1": 7.5,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 518.4,
+          "load1": 7.5,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 520.4,
+          "load1": 7.5,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 522.4,
+          "load1": 8.02,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 524.4,
+          "load1": 8.02,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 526.4,
+          "load1": 7.86,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 528.4,
+          "load1": 7.86,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 530.4,
+          "load1": 7.86,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 532.4,
+          "load1": 8.59,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 534.4,
+          "load1": 8.59,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 536.4,
+          "load1": 9.02,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 538.4,
+          "load1": 9.02,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 540.4,
+          "load1": 9.02,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 542.4,
+          "load1": 9.5,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 544.4,
+          "load1": 9.5,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 546.4,
+          "load1": 9.46,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 548.4,
+          "load1": 9.46,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 550.4,
+          "load1": 9.46,
+          "R": 21,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 552.4,
+          "load1": 9.26,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 554.4,
+          "load1": 9.26,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 556.4,
+          "load1": 9.24,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 558.4,
+          "load1": 9.24,
+          "R": 15,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 560.4,
+          "load1": 9.24,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 562.4,
+          "load1": 9.3,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 564.4,
+          "load1": 9.3,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 566.4,
+          "load1": 9.36,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 568.4,
+          "load1": 9.36,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 570.4,
+          "load1": 9.36,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 572.4,
+          "load1": 9.33,
+          "R": 17,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 574.4,
+          "load1": 9.33,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 576.4,
+          "load1": 9.54,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 578.4,
+          "load1": 9.54,
+          "R": 14,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 580.4,
+          "load1": 9.54,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 582.4,
+          "load1": 10.14,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 584.4,
+          "load1": 10.14,
+          "R": 17,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 586.4,
+          "load1": 9.81,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 588.4,
+          "load1": 9.81,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 590.4,
+          "load1": 9.81,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 592.4,
+          "load1": 9.91,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 594.4,
+          "load1": 9.91,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 596.4,
+          "load1": 10.07,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 598.4,
+          "load1": 10.07,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 600.4,
+          "load1": 10.07,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 602.4,
+          "load1": 9.35,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 604.4,
+          "load1": 9.35,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 606.4,
+          "load1": 9.64,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 608.4,
+          "load1": 9.64,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 610.4,
+          "load1": 9.64,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 612.4,
+          "load1": 9.35,
+          "R": 8,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 614.4,
+          "load1": 9.35,
+          "R": 3,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 616.4,
+          "load1": 9.8,
+          "R": 6,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 618.4,
+          "load1": 9.8,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 620.4,
+          "load1": 9.8,
+          "R": 16,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 622.4,
+          "load1": 9.1,
+          "R": 5,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 624.4,
+          "load1": 9.1,
+          "R": 19,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 626.4,
+          "load1": 9.01,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 628.4,
+          "load1": 9.01,
+          "R": 13,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 630.4,
+          "load1": 9.01,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 632.4,
+          "load1": 8.37,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 634.4,
+          "load1": 8.37,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 636.4,
+          "load1": 8.34,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 638.4,
+          "load1": 8.34,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 640.4,
+          "load1": 8.34,
+          "R": 7,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 642.4,
+          "load1": 8.15,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 644.4,
+          "load1": 8.15,
+          "R": 2,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 646.4,
+          "load1": 8.3,
+          "R": 9,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 648.4,
+          "load1": 8.3,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 650.4,
+          "load1": 8.3,
+          "R": 12,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 652.4,
+          "load1": 7.71,
+          "R": 10,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 654.4,
+          "load1": 7.71,
+          "R": 4,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 656.5,
+          "load1": 7.18,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 658.5,
+          "load1": 7.18,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 660.5,
+          "load1": 7.18,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 662.5,
+          "load1": 6.68,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 664.5,
+          "load1": 6.68,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 666.5,
+          "load1": 6.23,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 668.5,
+          "load1": 6.23,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 670.5,
+          "load1": 6.23,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 672.5,
+          "load1": 5.81,
+          "R": 0,
+          "D": 1,
+          "threads": 36
+        },
+        {
+          "t": 674.5,
+          "load1": 5.81,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 676.5,
+          "load1": 5.42,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 678.5,
+          "load1": 5.42,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 680.5,
+          "load1": 5.42,
+          "R": 1,
+          "D": 0,
+          "threads": 36
+        },
+        {
+          "t": 682.2,
+          "load1": 5.07,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        }
+      ]
+    },
+    {
+      "label": "P",
+      "workers": 8,
+      "stopped": null,
+      "wall_seconds": 235.7702236175537,
+      "load_before": "5.07 7.24 9.79 1/432 6129",
+      "load_peak": 70.71,
+      "load_after": "35.03 23.82 15.72 1/482 6521",
+      "mem_available_lowest_gb": 24.44986343383789,
+      "runs": [
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d0.json",
+          "pid": 6131,
+          "net_ir": 0.41160283253937,
+          "reference": 0.41160283253937,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 138.05310773849487,
+          "cpu_seconds": 253.476243,
+          "cpu_over_wall": 1.8360777758088849,
+          "solve_seconds": 125.66339133899328,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d1.json",
+          "pid": 6137,
+          "net_ir": 0.3728955974877612,
+          "reference": 0.3728955974877612,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 137.90212535858154,
+          "cpu_seconds": 256.128641,
+          "cpu_over_wall": 1.8573219254888107,
+          "solve_seconds": 125.53212716899725,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d2.json",
+          "pid": 6134,
+          "net_ir": 0.37713347666421504,
+          "reference": 0.37713347666421504,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 141.98769998550415,
+          "cpu_seconds": 277.8460630000001,
+          "cpu_over_wall": 1.9568319159220553,
+          "solve_seconds": 130.08658160100003,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d3.json",
+          "pid": 6136,
+          "net_ir": 0.47941675515454807,
+          "reference": 0.47941675515454807,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "seconds": 137.1442906856537,
+          "cpu_seconds": 246.61172200000001,
+          "cpu_over_wall": 1.7981916765697155,
+          "solve_seconds": 124.72285079501762,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d4.json",
+          "pid": 6135,
+          "net_ir": 0.4909356991448541,
+          "reference": 0.4909356991448541,
+          "reference_source": "parallel_probe.json, 8w",
+          "gap": 0.0,
+          "seconds": 135.68466544151306,
+          "cpu_seconds": 238.64732300000003,
+          "cpu_over_wall": 1.7588378334681385,
+          "solve_seconds": 123.15016082601414,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d5.json",
+          "pid": 6139,
+          "net_ir": 0.20869247472208194,
+          "reference": 0.20869247472208194,
+          "reference_source": "parallel_probe.json, 8w",
+          "gap": 0.0,
+          "seconds": 137.0069818496704,
+          "cpu_seconds": 247.312449,
+          "cpu_over_wall": 1.8051083649982247,
+          "solve_seconds": 124.42276200998731,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d6.json",
+          "pid": 6138,
+          "net_ir": 0.4579826386505587,
+          "reference": 0.4579826386505587,
+          "reference_source": "parallel_probe.json, 12w",
+          "gap": 0.0,
+          "seconds": 135.67866563796997,
+          "cpu_seconds": 241.18216,
+          "cpu_over_wall": 1.7775982603156193,
+          "solve_seconds": 123.26003138900614,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d7.json",
+          "pid": 6140,
+          "net_ir": 0.41140897420504036,
+          "reference": 0.41140897420504036,
+          "reference_source": "parallel_probe.json, 12w",
+          "gap": 0.0,
+          "seconds": 139.24294638633728,
+          "cpu_seconds": 258.968846,
+          "cpu_over_wall": 1.8598345748981535,
+          "solve_seconds": 127.15419358998952,
+          "lookahead_passed": true,
+          "threads_at_end": 36,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        }
+      ],
+      "per_worker": [
+        {
+          "pid": 6131,
+          "runs": 1,
+          "run_cpu_seconds": 253.476243,
+          "run_wall_seconds": 138.05310773849487,
+          "cpu_over_wall_runs": 1.8360777758088849,
+          "init_cpu_seconds": 71.942028,
+          "init_wall_seconds": 92.06999999999971,
+          "cpu_over_wall_with_inputs": 1.4141051465800478,
+          "proc_cpu_seconds_sampled": 326.25,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6134,
+          "runs": 1,
+          "run_cpu_seconds": 277.8460630000001,
+          "run_wall_seconds": 141.98769998550415,
+          "cpu_over_wall_runs": 1.9568319159220553,
+          "init_cpu_seconds": 71.912703,
+          "init_wall_seconds": 92.13999999999942,
+          "cpu_over_wall_with_inputs": 1.4938803312109417,
+          "proc_cpu_seconds_sampled": 350.49,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6135,
+          "runs": 1,
+          "run_cpu_seconds": 238.64732300000003,
+          "run_wall_seconds": 135.68466544151306,
+          "cpu_over_wall_runs": 1.7588378334681385,
+          "init_cpu_seconds": 72.577428,
+          "init_wall_seconds": 92.64999999999964,
+          "cpu_over_wall_with_inputs": 1.3630201546410368,
+          "proc_cpu_seconds_sampled": 312.13,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6136,
+          "runs": 1,
+          "run_cpu_seconds": 246.61172200000001,
+          "run_wall_seconds": 137.1442906856537,
+          "cpu_over_wall_runs": 1.7981916765697155,
+          "init_cpu_seconds": 72.394014,
+          "init_wall_seconds": 92.60999999999967,
+          "cpu_over_wall_with_inputs": 1.3884647596699695,
+          "proc_cpu_seconds_sampled": 319.85,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6137,
+          "runs": 1,
+          "run_cpu_seconds": 256.128641,
+          "run_wall_seconds": 137.90212535858154,
+          "cpu_over_wall_runs": 1.8573219254888107,
+          "init_cpu_seconds": 71.97625500000001,
+          "init_wall_seconds": 92.11999999999989,
+          "cpu_over_wall_with_inputs": 1.4264058098259784,
+          "proc_cpu_seconds_sampled": 328.93,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6138,
+          "runs": 1,
+          "run_cpu_seconds": 241.18216,
+          "run_wall_seconds": 135.67866563796997,
+          "cpu_over_wall_runs": 1.7775982603156193,
+          "init_cpu_seconds": 72.80122399999999,
+          "init_wall_seconds": 93.00999999999931,
+          "cpu_over_wall_with_inputs": 1.3729730903981854,
+          "proc_cpu_seconds_sampled": 314.87,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6139,
+          "runs": 1,
+          "run_cpu_seconds": 247.312449,
+          "run_wall_seconds": 137.0069818496704,
+          "cpu_over_wall_runs": 1.8051083649982247,
+          "init_cpu_seconds": 72.647321,
+          "init_wall_seconds": 92.92999999999938,
+          "cpu_over_wall_with_inputs": 1.3915106975231417,
+          "proc_cpu_seconds_sampled": 320.79,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 6140,
+          "runs": 1,
+          "run_cpu_seconds": 258.968846,
+          "run_wall_seconds": 139.24294638633728,
+          "cpu_over_wall_runs": 1.8598345748981535,
+          "init_cpu_seconds": 72.53002799999999,
+          "init_wall_seconds": 93.01999999999953,
+          "cpu_over_wall_with_inputs": 1.4272568188668293,
+          "proc_cpu_seconds_sampled": 332.3,
+          "max_threads": 36,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "unset",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        }
+      ],
+      "thread_table": [
+        {
+          "group": "python3",
+          "processes": 8,
+          "threads_per_process_mean": 34.0,
+          "threads_per_process_max": 34,
+          "cpu_seconds": 1642.43,
+          "share_R": 0.16196297989031078,
+          "share_D": 0.0,
+          "library": null
+        },
+        {
+          "group": "python3 (main)",
+          "processes": 8,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 960.53,
+          "share_R": 0.5587606837606838,
+          "share_D": 0.2863247863247863,
+          "library": null
+        },
+        {
+          "group": "jemalloc_bg_thd",
+          "processes": 8,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 0.0,
+          "share_R": 0.0,
+          "share_D": 0.0,
+          "library": "jemalloc's background thread"
+        }
+      ],
+      "threads_seen": 288,
+      "mean_threads_R": 28.218487394957982,
+      "mean_threads_D": 2.2521008403361344,
+      "max_threads_R": 156,
+      "state_samples": [
+        {
+          "t": 0.0,
+          "load1": 5.07,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        },
+        {
+          "t": 2.0,
+          "load1": 5.07,
+          "R": 1,
+          "D": 7,
+          "threads": 16
+        },
+        {
+          "t": 4.0,
+          "load1": 5.07,
+          "R": 8,
+          "D": 0,
+          "threads": 16
+        },
+        {
+          "t": 6.0,
+          "load1": 5.3,
+          "R": 5,
+          "D": 3,
+          "threads": 16
+        },
+        {
+          "t": 8.0,
+          "load1": 5.3,
+          "R": 3,
+          "D": 5,
+          "threads": 16
+        },
+        {
+          "t": 10.0,
+          "load1": 5.6,
+          "R": 6,
+          "D": 2,
+          "threads": 16
+        },
+        {
+          "t": 12.0,
+          "load1": 5.6,
+          "R": 8,
+          "D": 0,
+          "threads": 16
+        },
+        {
+          "t": 14.0,
+          "load1": 5.6,
+          "R": 7,
+          "D": 1,
+          "threads": 16
+        },
+        {
+          "t": 16.0,
+          "load1": 5.95,
+          "R": 6,
+          "D": 2,
+          "threads": 16
+        },
+        {
+          "t": 18.0,
+          "load1": 5.95,
+          "R": 7,
+          "D": 1,
+          "threads": 16
+        },
+        {
+          "t": 20.0,
+          "load1": 6.12,
+          "R": 6,
+          "D": 2,
+          "threads": 16
+        },
+        {
+          "t": 22.0,
+          "load1": 6.12,
+          "R": 8,
+          "D": 0,
+          "threads": 16
+        },
+        {
+          "t": 24.0,
+          "load1": 6.12,
+          "R": 6,
+          "D": 2,
+          "threads": 16
+        },
+        {
+          "t": 26.0,
+          "load1": 6.27,
+          "R": 6,
+          "D": 2,
+          "threads": 16
+        },
+        {
+          "t": 28.0,
+          "load1": 6.27,
+          "R": 4,
+          "D": 4,
+          "threads": 16
+        },
+        {
+          "t": 30.0,
+          "load1": 6.41,
+          "R": 3,
+          "D": 5,
+          "threads": 16
+        },
+        {
+          "t": 32.0,
+          "load1": 6.41,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 34.0,
+          "load1": 6.41,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 36.0,
+          "load1": 6.61,
+          "R": 5,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 38.0,
+          "load1": 6.61,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 40.0,
+          "load1": 6.73,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 42.0,
+          "load1": 6.73,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 44.0,
+          "load1": 6.73,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 46.0,
+          "load1": 6.83,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 48.0,
+          "load1": 6.83,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 50.0,
+          "load1": 6.92,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 52.0,
+          "load1": 6.92,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 54.0,
+          "load1": 6.92,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 56.0,
+          "load1": 7.01,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 58.1,
+          "load1": 7.01,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 60.1,
+          "load1": 7.17,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 62.1,
+          "load1": 7.17,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 64.1,
+          "load1": 7.17,
+          "R": 5,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 66.1,
+          "load1": 7.32,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 68.1,
+          "load1": 7.32,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 70.1,
+          "load1": 7.37,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 72.1,
+          "load1": 7.37,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 74.1,
+          "load1": 7.37,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 76.1,
+          "load1": 7.42,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 78.1,
+          "load1": 7.42,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 80.1,
+          "load1": 7.47,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 82.1,
+          "load1": 7.47,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 84.1,
+          "load1": 7.47,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 86.1,
+          "load1": 7.51,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 88.1,
+          "load1": 7.51,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 90.1,
+          "load1": 7.55,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 92.1,
+          "load1": 7.55,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 94.1,
+          "load1": 7.55,
+          "R": 2,
+          "D": 6,
+          "threads": 32
+        },
+        {
+          "t": 96.1,
+          "load1": 7.59,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 98.1,
+          "load1": 7.59,
+          "R": 0,
+          "D": 8,
+          "threads": 32
+        },
+        {
+          "t": 100.1,
+          "load1": 7.62,
+          "R": 8,
+          "D": 0,
+          "threads": 32
+        },
+        {
+          "t": 102.1,
+          "load1": 7.62,
+          "R": 6,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 104.1,
+          "load1": 7.62,
+          "R": 2,
+          "D": 6,
+          "threads": 32
+        },
+        {
+          "t": 106.1,
+          "load1": 7.81,
+          "R": 2,
+          "D": 6,
+          "threads": 32
+        },
+        {
+          "t": 108.1,
+          "load1": 7.81,
+          "R": 0,
+          "D": 8,
+          "threads": 32
+        },
+        {
+          "t": 110.1,
+          "load1": 7.91,
+          "R": 7,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 112.1,
+          "load1": 7.91,
+          "R": 89,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 114.1,
+          "load1": 7.91,
+          "R": 109,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 116.1,
+          "load1": 15.52,
+          "R": 59,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 118.1,
+          "load1": 15.52,
+          "R": 108,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 120.2,
+          "load1": 23.89,
+          "R": 130,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 122.2,
+          "load1": 23.89,
+          "R": 111,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 124.2,
+          "load1": 23.89,
+          "R": 55,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 126.2,
+          "load1": 34.47,
+          "R": 117,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 128.2,
+          "load1": 34.47,
+          "R": 36,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 130.2,
+          "load1": 39.96,
+          "R": 115,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 132.2,
+          "load1": 39.96,
+          "R": 39,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 134.3,
+          "load1": 39.96,
+          "R": 71,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 136.3,
+          "load1": 44.6,
+          "R": 65,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 138.3,
+          "load1": 44.6,
+          "R": 73,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 140.3,
+          "load1": 45.12,
+          "R": 55,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 142.3,
+          "load1": 45.12,
+          "R": 64,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 144.3,
+          "load1": 43.83,
+          "R": 116,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 146.3,
+          "load1": 43.83,
+          "R": 68,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 148.3,
+          "load1": 43.83,
+          "R": 51,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 150.4,
+          "load1": 43.6,
+          "R": 24,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 152.4,
+          "load1": 43.6,
+          "R": 58,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 154.4,
+          "load1": 42.83,
+          "R": 62,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 156.4,
+          "load1": 42.83,
+          "R": 156,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 158.4,
+          "load1": 42.83,
+          "R": 111,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 160.4,
+          "load1": 46.37,
+          "R": 100,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 162.5,
+          "load1": 46.37,
+          "R": 49,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 164.5,
+          "load1": 47.78,
+          "R": 61,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 166.5,
+          "load1": 47.78,
+          "R": 95,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 168.5,
+          "load1": 47.78,
+          "R": 68,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 170.5,
+          "load1": 53.16,
+          "R": 60,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 172.5,
+          "load1": 53.16,
+          "R": 27,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 174.6,
+          "load1": 57.23,
+          "R": 36,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 176.6,
+          "load1": 57.23,
+          "R": 61,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 178.6,
+          "load1": 57.23,
+          "R": 61,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 180.6,
+          "load1": 66.5,
+          "R": 142,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 182.6,
+          "load1": 66.5,
+          "R": 99,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 184.6,
+          "load1": 70.71,
+          "R": 89,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 186.6,
+          "load1": 70.71,
+          "R": 36,
+          "D": 2,
+          "threads": 288
+        },
+        {
+          "t": 188.7,
+          "load1": 70.71,
+          "R": 17,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 190.7,
+          "load1": 66.65,
+          "R": 9,
+          "D": 5,
+          "threads": 288
+        },
+        {
+          "t": 192.7,
+          "load1": 66.65,
+          "R": 4,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 194.7,
+          "load1": 61.95,
+          "R": 4,
+          "D": 5,
+          "threads": 288
+        },
+        {
+          "t": 196.7,
+          "load1": 61.95,
+          "R": 5,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 198.7,
+          "load1": 61.95,
+          "R": 6,
+          "D": 4,
+          "threads": 288
+        },
+        {
+          "t": 200.7,
+          "load1": 57.63,
+          "R": 7,
+          "D": 6,
+          "threads": 288
+        },
+        {
+          "t": 202.7,
+          "load1": 57.63,
+          "R": 3,
+          "D": 5,
+          "threads": 288
+        },
+        {
+          "t": 204.7,
+          "load1": 53.66,
+          "R": 3,
+          "D": 5,
+          "threads": 288
+        },
+        {
+          "t": 206.7,
+          "load1": 53.66,
+          "R": 5,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 208.7,
+          "load1": 53.66,
+          "R": 0,
+          "D": 8,
+          "threads": 288
+        },
+        {
+          "t": 210.8,
+          "load1": 50.0,
+          "R": 2,
+          "D": 6,
+          "threads": 288
+        },
+        {
+          "t": 212.8,
+          "load1": 50.0,
+          "R": 5,
+          "D": 3,
+          "threads": 288
+        },
+        {
+          "t": 214.8,
+          "load1": 46.64,
+          "R": 0,
+          "D": 8,
+          "threads": 288
+        },
+        {
+          "t": 216.8,
+          "load1": 46.64,
+          "R": 0,
+          "D": 8,
+          "threads": 288
+        },
+        {
+          "t": 218.8,
+          "load1": 46.64,
+          "R": 1,
+          "D": 7,
+          "threads": 288
+        },
+        {
+          "t": 220.8,
+          "load1": 43.54,
+          "R": 0,
+          "D": 8,
+          "threads": 288
+        },
+        {
+          "t": 222.8,
+          "load1": 43.54,
+          "R": 7,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 224.8,
+          "load1": 40.7,
+          "R": 3,
+          "D": 5,
+          "threads": 288
+        },
+        {
+          "t": 226.8,
+          "load1": 40.7,
+          "R": 2,
+          "D": 6,
+          "threads": 288
+        },
+        {
+          "t": 228.8,
+          "load1": 40.7,
+          "R": 7,
+          "D": 1,
+          "threads": 288
+        },
+        {
+          "t": 230.8,
+          "load1": 38.0,
+          "R": 4,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 232.9,
+          "load1": 38.0,
+          "R": 2,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 234.9,
+          "load1": 35.03,
+          "R": 1,
+          "D": 0,
+          "threads": 288
+        },
+        {
+          "t": 235.8,
+          "load1": 35.03,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        }
+      ]
+    }
+  ],
+  "worst_gap": 0.0,
+  "reproduced": true,
+  "lookahead_passed_all": true,
+  "answers": {
+    "i_more_than_one_core": true,
+    "i_cpu_over_wall_range": [
+      1.7588378334681385,
+      4.243159345387675
+    ],
+    "ii_threads_with_cpu_besides_main": [
+      {
+        "batch": "S",
+        "group": "python3",
+        "cpu_seconds": 2396.6400000000012,
+        "threads_per_process_max": 34,
+        "share_R": 0.19196896624030196,
+        "share_D": 0.0,
+        "library": null
+      },
+      {
+        "batch": "P",
+        "group": "python3",
+        "cpu_seconds": 1642.43,
+        "threads_per_process_max": 34,
+        "share_R": 0.16196297989031078,
+        "share_D": 0.0,
+        "library": null
+      }
+    ],
+    "ii_cpu_main_seconds": 1085.86,
+    "ii_cpu_other_threads_seconds": 4039.0700000000015,
+    "iii_mean_threads_R": {
+      "S": 5.54093567251462,
+      "P": 28.218487394957982
+    },
+    "iii_mean_threads_D": {
+      "S": 0.2222222222222222,
+      "P": 2.2521008403361344
+    },
+    "iii_workers": {
+      "S": 1,
+      "P": 8
+    },
+    "iv_serial_seconds": [
+      320.05490827560425,
+      260.1357090473175
+    ],
+    "iv_task102_serial_seconds": 255.6,
+    "iv_task103_parallel_seconds": 139.6
+  },
+  "seconds": 917.9282071590424
+}

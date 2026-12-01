@@ -43,6 +43,13 @@ processes (spawn context), keyed and resumable.
 - `--part report`: from the run files and task 99's recorded live and twin net IRs for seeds 5
   to 14, the gate's decision per IC 0 run, `measure.md` and `measure.json`; it refuses while
   any key is missing. No reading against (b1)'s 10% (the owner's).
+
+Part 3 (HANDOFF task 105, decisions/0048): `--part thread-probe`, what a "one-thread" worker
+runs. Batch S (1 worker: seed 0's twin, then seed 5's) and batch P (8 workers: seed 0's draws 0
+to 7) through the same runner; the parent reads every worker's threads from `/proc` every 2 s
+(name, state, CPU), each run records its process's CPU seconds, and each worker its pool
+variables and `threadpoolctl.threadpool_info()` if it imports. Every net IR must equal its
+reference (`probe.json`, `parallel_probe.json`) to 1e-9. Writes `thread_probe.md` and `.json`.
 """
 
 from __future__ import annotations
@@ -54,6 +61,7 @@ import json
 import math
 import multiprocessing as mp
 import os
+import re
 import resource
 import sys
 import tempfile
@@ -698,18 +706,23 @@ def run_keys(
     mode: str,
     sampler: Sampler | None = None,
     on_result: Callable[[dict[str, Any]], None] | None = None,
+    run_fn: Callable[[tuple, str | None], dict[str, Any]] | None = None,
+    on_pool: Callable[[cf.ProcessPoolExecutor], None] | None = None,
 ) -> list[dict[str, Any]]:
     """Run `keys` on `workers` spawned one-thread processes (0: a serial loop in this process,
     through the same initializer and run function). Results come back in key order. Stops
-    (MemoryFloor) if the sampler trips; files already written are complete and kept."""
+    (MemoryFloor) if the sampler trips; files already written are complete and kept.
+    `run_fn` replaces `worker_run` (it must call it); `on_pool` is handed the pool once it
+    exists (task 105's thread probe reads its worker pids)."""
     out = None if out_dir is None else str(out_dir)
+    fn = worker_run if run_fn is None else run_fn
     results: dict[RunKey, dict[str, Any]] = {}
     if workers <= 0:
         worker_init(mode)
         for key in keys:
             if sampler is not None and sampler.tripped.is_set():
                 raise MemoryFloor("MemAvailable fell under the floor")
-            doc = worker_run(tuple(key), out)
+            doc = fn(tuple(key), out)
             results[key] = doc
             if on_result:
                 on_result(doc)
@@ -718,8 +731,10 @@ def run_keys(
     ex = cf.ProcessPoolExecutor(
         max_workers=workers, mp_context=ctx, initializer=worker_init, initargs=(mode,)
     )
+    if on_pool is not None:
+        on_pool(ex)
     try:
-        futures = {ex.submit(worker_run, tuple(k), out): k for k in keys}
+        futures = {ex.submit(fn, tuple(k), out): k for k in keys}
         pending = set(futures)
         while pending:
             done, pending = cf.wait(pending, timeout=5, return_when=cf.FIRST_COMPLETED)
@@ -978,6 +993,558 @@ def _parallel_md(doc: dict[str, Any]) -> str:
     return "\n".join(md)
 
 
+# -- the thread probe (HANDOFF task 105; decisions/0048, 0076) -------------------------------
+
+POOL_VARS = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "RAYON_NUM_THREADS",
+    "POLARS_MAX_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "NUMBA_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+)
+THREAD_SAMPLE_SECONDS = 2.0
+CPU_ONE_CORE = 1.2  # task 105 (i): CPU over wall above this is more than one core
+TASK103_PARALLEL_SECONDS = 139.6  # task 103's mean run at 8 workers (parallel_probe.json)
+# Thread-name patterns a library gives its own pool's threads (evidence for answer (ii)).
+KNOWN_POOLS = (
+    ("rayon", "a Rust rayon pool (RAYON_NUM_THREADS)"),
+    ("polars", "polars (POLARS_MAX_THREADS)"),
+    ("openblas", "OpenBLAS (OPENBLAS_NUM_THREADS)"),
+    ("gomp", "GNU OpenMP (OMP_NUM_THREADS)"),
+    ("omp", "OpenMP (OMP_NUM_THREADS)"),
+    ("mkl", "MKL (MKL_NUM_THREADS)"),
+    ("numba", "numba (NUMBA_NUM_THREADS)"),
+    ("tokio", "a Rust tokio runtime"),
+    ("jemalloc", "jemalloc's background thread"),
+)
+
+
+class ProcStat(NamedTuple):
+    comm: str
+    state: str
+    utime: int  # clock ticks
+    stime: int
+
+
+def parse_proc_stat(line: str) -> ProcStat:
+    """A `/proc/<pid>[/task/<tid>]/stat` line. `comm` sits in parentheses and may itself hold
+    spaces or parentheses, so it ends at the last `)`; the fields after it are split on spaces
+    (state is field 3, utime 14, stime 15, as proc(5) numbers them)."""
+    left, right = line.index("("), line.rindex(")")
+    rest = line[right + 1 :].split()
+    if len(rest) < 13:
+        raise ValueError(f"not a /proc stat line: {line[:80]!r}")
+    return ProcStat(line[left + 1 : right], rest[0], int(rest[11]), int(rest[12]))
+
+
+_NUMBERED = re.compile(r"^(.*?[-_ .:#/])(\d+)$")
+
+
+def thread_group(name: str, main: bool = False) -> str:
+    """A thread name grouped: a number appended after a separator becomes `#`
+    (`rayon-worker-3` -> `rayon-worker-#`); a bare trailing digit is kept (`python3`). The
+    process's main thread (tid == pid) is marked `(main)`."""
+    m = _NUMBERED.match(name)
+    group = f"{m.group(1)}#" if m and m.group(1).strip("-_ .:#/") else name
+    return f"{group} (main)" if main else group
+
+
+def pool_of(group: str) -> str | None:
+    g = group.lower()
+    for pattern, library in KNOWN_POOLS:
+        if pattern in g:
+            return library
+    return None
+
+
+def _clk_tck() -> int:
+    return int(os.sysconf("SC_CLK_TCK"))
+
+
+def _process_age_seconds() -> float | None:
+    """Seconds since this process started (/proc/uptime less its stat starttime)."""
+    try:
+        uptime = float(Path("/proc/uptime").read_text().split()[0])
+        line = Path("/proc/self/stat").read_text()
+        start = int(line[line.rindex(")") + 1 :].split()[19])
+    except (OSError, ValueError, IndexError):
+        return None
+    return uptime - start / _clk_tck()
+
+
+def _cpu_self() -> float:
+    ru = resource.getrusage(resource.RUSAGE_SELF)  # every thread of this process
+    return ru.ru_utime + ru.ru_stime
+
+
+def _threadpool_info() -> Any:
+    try:
+        import threadpoolctl
+    except ImportError:
+        return "threadpoolctl does not import"
+    try:
+        info = threadpoolctl.threadpool_info()
+    except Exception as exc:  # report, do not fail a run on a diagnostic
+        return f"threadpool_info() raised {type(exc).__name__}: {exc}"
+    # a library's path from `site-packages/` on: no home directory in a committed report
+    return [
+        {k: (str(v).split("site-packages/")[-1] if k == "filepath" else v) for k, v in d.items()}
+        for d in info
+    ]
+
+
+POOL_MARKERS = (*POOL_VARS, "rayon-core", "faer")
+
+
+def pool_libraries(maps_text: str, read: Callable[[str], bytes] | None = None) -> dict[str, list]:
+    """For each shared object mapped in a process (`/proc/<pid>/maps` text), the pool markers
+    (pool variable names, `rayon-core`, `faer`) its bytes contain. Library code, not data."""
+    paths = sorted(
+        {
+            line.split(None, 5)[5].strip()
+            for line in maps_text.splitlines()
+            if len(line.split(None, 5)) == 6 and ".so" in line.rsplit("/", 1)[-1]
+        }
+    )
+    read = read or (lambda p: Path(p).read_bytes())
+    found = {}
+    for p in paths:
+        try:
+            blob = read(p)
+        except OSError:
+            continue
+        hits = [m for m in POOL_MARKERS if m.encode() in blob]
+        if hits:
+            found[p.split("site-packages/")[-1]] = hits
+    return found
+
+
+def thread_probe_run(key: tuple, out_dir: str | None) -> dict[str, Any]:
+    """`worker_run` with the process's CPU seconds around it; the first run in a worker also
+    records its pool variables, its thread count before any solve and what it spent before
+    (imports and inputs), and after it the pool markers of its mapped libraries."""
+    first = "probe_init" not in _WORKER
+    cpu0 = _cpu_self()
+    if first:
+        _WORKER["probe_init"] = {
+            "init_cpu_seconds": cpu0,
+            "init_wall_seconds": _process_age_seconds(),
+            "threads_before_first_run": len(os.listdir("/proc/self/task")),
+            "pool_vars": {v: os.environ.get(v, "unset") for v in POOL_VARS},
+        }
+    doc = worker_run(key, out_dir)
+    doc.update(
+        cpu_seconds=_cpu_self() - cpu0,
+        first_run_in_worker=first,
+        threads_at_end=len(os.listdir("/proc/self/task")),
+        threadpools=_threadpool_info(),
+        **_WORKER["probe_init"],
+    )
+    if first:  # after the run's timing, so the scan costs it nothing
+        doc["pool_libraries"] = pool_libraries(Path("/proc/self/maps").read_text())
+    return doc
+
+
+class ThreadSampler(Sampler):
+    """`Sampler` every 2 s, plus, for each worker pid `pids()` returns: every thread's `comm`,
+    state and utime + stime, the process's total CPU, and the load."""
+
+    def __init__(self, pids: Callable[[], list[int]], every: float = THREAD_SAMPLE_SECONDS):
+        super().__init__(every=every)
+        self.pids = pids
+        self.tick = 1.0 / _clk_tck()
+        self.threads: dict[tuple[int, int], dict[str, Any]] = {}
+        self.procs: dict[int, dict[str, Any]] = {}
+        self.states: list[dict[str, Any]] = []
+
+    def sample(self) -> dict[str, Any]:
+        s = super().sample()
+        try:
+            pids = list(self.pids())
+        except RuntimeError:  # the pool's dict changed under us: next tick
+            pids = []
+        count = {"R": 0, "D": 0, "threads": 0}
+        for pid in pids:
+            base = Path(f"/proc/{pid}")
+            try:
+                proc = parse_proc_stat((base / "stat").read_text())
+                tids = [int(t) for t in os.listdir(base / "task")]
+            except (OSError, ValueError):
+                continue
+            p = self.procs.setdefault(pid, {"max_threads": 0})
+            p["cpu_seconds"] = (proc.utime + proc.stime) * self.tick
+            p["max_threads"] = max(p["max_threads"], len(tids))
+            for tid in tids:
+                try:
+                    comm = (base / "task" / str(tid) / "comm").read_text().strip()
+                    st = parse_proc_stat((base / "task" / str(tid) / "stat").read_text())
+                except (OSError, ValueError):
+                    continue
+                t = self.threads.setdefault(
+                    (pid, tid), {"name": comm, "main": tid == pid, "n": 0, "R": 0, "D": 0}
+                )
+                t["name"] = comm
+                t["cpu_seconds"] = (st.utime + st.stime) * self.tick
+                t["n"] += 1
+                if st.state in ("R", "D"):
+                    t[st.state] += 1
+                    count[st.state] += 1
+                count["threads"] += 1
+        self.states.append({"t": s["t"], "load1": s["load1"], **count})
+        return s
+
+
+def thread_table(threads: dict[tuple[int, int], dict[str, Any]]) -> list[dict[str, Any]]:
+    """Per thread-name group: threads per process, CPU seconds, the share of samples in R and
+    in D. Sorted by CPU seconds."""
+    groups: dict[str, dict[str, Any]] = {}
+    for (pid, _tid), t in threads.items():
+        g = groups.setdefault(
+            thread_group(t["name"], t["main"]),
+            {"per_pid": {}, "cpu_seconds": 0.0, "n": 0, "R": 0, "D": 0},
+        )
+        g["per_pid"][pid] = g["per_pid"].get(pid, 0) + 1
+        g["cpu_seconds"] += float(t.get("cpu_seconds", 0.0))
+        for c in ("n", "R", "D"):
+            g[c] += int(t[c])
+    rows = []
+    for name, g in groups.items():
+        per = list(g["per_pid"].values())
+        rows.append(
+            {
+                "group": name,
+                "processes": len(per),
+                "threads_per_process_mean": float(np.mean(per)),
+                "threads_per_process_max": int(max(per)),
+                "cpu_seconds": g["cpu_seconds"],
+                "share_R": g["R"] / g["n"] if g["n"] else 0.0,
+                "share_D": g["D"] / g["n"] if g["n"] else 0.0,
+                "library": pool_of(name),
+            }
+        )
+    return sorted(rows, key=lambda r: -r["cpu_seconds"])
+
+
+def _thread_batch(label: str, workers: int, keys: list[RunKey], refs) -> dict[str, Any]:
+    box: dict[str, Any] = {}
+
+    def pids() -> list[int]:
+        ex = box.get("ex")
+        procs = getattr(ex, "_processes", None) if ex is not None else None
+        return list(procs or {})
+
+    print(
+        f"pilot-bar2: thread probe, batch {label}: {len(keys)} runs on {workers} workers "
+        f"(load {loadavg()})",
+        flush=True,
+    )
+    load_before = loadavg()
+    started = time.time()
+    stop = None
+    with ThreadSampler(pids) as sampler:
+        try:
+            docs = run_keys(
+                keys,
+                None,
+                workers,
+                "pilot",
+                sampler,
+                on_result=lambda r: print(
+                    f"  {r['file']}: net IR {r['net_ir']:+.12f}, {r['seconds']:.0f} s, CPU "
+                    f"{r['cpu_seconds']:.0f} s, pid {r['pid']}",
+                    flush=True,
+                ),
+                run_fn=thread_probe_run,
+                on_pool=lambda ex: box.__setitem__("ex", ex),
+            )
+        except MemoryFloor:
+            docs, stop = [], "memory"
+    wall = time.time() - started
+    load_after = loadavg()
+    runs = []
+    for d in docs:
+        key = RunKey(**d["key"])
+        ref, src = refs[key]
+        runs.append(
+            {
+                "file": d["file"],
+                "pid": d["pid"],
+                "net_ir": d["net_ir"],
+                "reference": ref,
+                "reference_source": src,
+                "gap": abs(float(d["net_ir"]) - ref),
+                "seconds": d["seconds"],
+                "cpu_seconds": d["cpu_seconds"],
+                "cpu_over_wall": d["cpu_seconds"] / d["seconds"],
+                "solve_seconds": d["solve_seconds"],
+                "lookahead_passed": d["lookahead_passed"],
+                "threads_at_end": d["threads_at_end"],
+                "threads": d["threads"],
+            }
+        )
+    per_worker = []
+    for pid in sorted({d["pid"] for d in docs}):
+        mine = [d for d in docs if d["pid"] == pid]
+        init_cpu = float(mine[0]["init_cpu_seconds"])
+        init_wall = mine[0]["init_wall_seconds"]
+        run_cpu = sum(d["cpu_seconds"] for d in mine)
+        run_wall = sum(d["seconds"] for d in mine)
+        per_worker.append(
+            {
+                "pid": pid,
+                "runs": len(mine),
+                "run_cpu_seconds": run_cpu,
+                "run_wall_seconds": run_wall,
+                "cpu_over_wall_runs": run_cpu / run_wall,
+                "init_cpu_seconds": init_cpu,
+                "init_wall_seconds": init_wall,
+                "cpu_over_wall_with_inputs": (
+                    (init_cpu + run_cpu) / (init_wall + run_wall) if init_wall else None
+                ),
+                "proc_cpu_seconds_sampled": sampler.procs.get(pid, {}).get("cpu_seconds"),
+                "max_threads": sampler.procs.get(pid, {}).get("max_threads"),
+                "threads_before_first_run": mine[0]["threads_before_first_run"],
+                "pool_libraries": mine[0].get("pool_libraries"),
+                "pool_vars": mine[0]["pool_vars"],
+                "threadpools": mine[0]["threadpools"],
+            }
+        )
+    loads = [s["load1"] for s in sampler.samples if s["load1"] is not None]
+    states = sampler.states
+    return {
+        "label": label,
+        "workers": workers,
+        "stopped": stop,
+        "wall_seconds": wall,
+        "load_before": load_before,
+        "load_peak": max(loads) if loads else None,
+        "load_after": load_after,
+        "mem_available_lowest_gb": sampler.lowest_gb(),
+        "runs": runs,
+        "per_worker": per_worker,
+        "thread_table": thread_table(sampler.threads),
+        "threads_seen": len(sampler.threads),
+        "mean_threads_R": float(np.mean([s["R"] for s in states])) if states else None,
+        "mean_threads_D": float(np.mean([s["D"] for s in states])) if states else None,
+        "max_threads_R": max((s["R"] for s in states), default=None),
+        "state_samples": states,
+    }
+
+
+def thread_probe_refs(out: Path) -> dict[RunKey, tuple[float, str]]:
+    """The reference net IRs: task 102's six (`probe.json`), then the draws task 103's batches
+    ran (`parallel_probe.json`)."""
+    refs = {k: (v, "probe.json") for k, v in _serial_reference(out).items()}
+    doc = json.loads((out / "parallel_probe.json").read_text(encoding="utf-8"))
+    for n in sorted(doc["batches"], key=int):
+        for r in doc["batches"][n].get("runs", []):
+            refs.setdefault(RunKey(**r["key"]), (float(r["net_ir"]), f"parallel_probe.json, {n}w"))
+    return refs
+
+
+def thread_probe_batches() -> list[tuple[str, int, list[RunKey]]]:
+    return [
+        ("S", 1, [_key(PROBE_SEED, "twin"), _key(REF_SEED, "twin")]),
+        ("P", 8, [_key(PROBE_SEED, "draw", d) for d in range(8)]),
+    ]
+
+
+def thread_answers(batches: list[dict[str, Any]]) -> dict[str, Any]:
+    """Answers (i) to (iv) of task 105, as measurements."""
+    ratios = [w["cpu_over_wall_runs"] for b in batches for w in b["per_worker"]]
+    multi = bool(ratios) and max(ratios) > CPU_ONE_CORE
+    fields = ("group", "cpu_seconds", "threads_per_process_max", "share_R", "share_D", "library")
+    extra = [
+        {"batch": b["label"], **{k: r[k] for k in fields}}
+        for b in batches
+        for r in b["thread_table"]
+        if not r["group"].endswith("(main)") and r["cpu_seconds"] > 0
+    ]
+    main_cpu = sum(
+        r["cpu_seconds"]
+        for b in batches
+        for r in b["thread_table"]
+        if r["group"].endswith("(main)")
+    )
+    other_cpu = sum(e["cpu_seconds"] for e in extra)
+    serial = next((b for b in batches if b["label"] == "S"), None)
+    return {
+        "i_more_than_one_core": multi,
+        "i_cpu_over_wall_range": [min(ratios), max(ratios)] if ratios else None,
+        "ii_threads_with_cpu_besides_main": extra,
+        "ii_cpu_main_seconds": main_cpu,
+        "ii_cpu_other_threads_seconds": other_cpu,
+        "iii_mean_threads_R": {b["label"]: b["mean_threads_R"] for b in batches},
+        "iii_mean_threads_D": {b["label"]: b["mean_threads_D"] for b in batches},
+        "iii_workers": {b["label"]: b["workers"] for b in batches},
+        "iv_serial_seconds": [r["seconds"] for r in serial["runs"]] if serial else None,
+        "iv_task102_serial_seconds": SERIAL_SECONDS,
+        "iv_task103_parallel_seconds": TASK103_PARALLEL_SECONDS,
+    }
+
+
+def _thread_md(doc: dict[str, Any]) -> str:
+    md = [
+        "# The thread probe (HANDOFF task 105, decisions/0048, 0076)",
+        "",
+        "Duration directional, planted IC 0, h 13, the 0070 defaults; through `run_pilot_cell` "
+        "unchanged, in spawned one-thread workers (task 103's runner). The parent read "
+        f"`/proc/<pid>/task/*/{{comm,stat}}` and `/proc/loadavg` every {THREAD_SAMPLE_SECONDS:g} "
+        "s; a run's CPU is `getrusage(RUSAGE_SELF)` (all threads of the worker) around it. "
+        "Names, counts, seconds and net IRs only; planted data; nothing in the results store; no "
+        "run file kept.",
+        "",
+    ]
+    for b in doc["batches"]:
+        md += [f"## Batch {b['label']}, {b['workers']} worker(s)", ""]
+        if b["stopped"]:
+            md += [f"Stopped ({b['stopped']}).", ""]
+            continue
+        md += [
+            "| run | pid | seconds | CPU (s) | CPU/wall | net IR | reference | gap | lookahead |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+        for r in b["runs"]:
+            md.append(
+                f"| `{r['file']}` | {r['pid']} | {r['seconds']:.1f} | {r['cpu_seconds']:.1f} | "
+                f"{r['cpu_over_wall']:.3f} | {r['net_ir']:+.12f} | {r['reference']:+.12f} "
+                f"({r['reference_source']}) | {r['gap']:.2e} | "
+                f"{'ok' if r['lookahead_passed'] else 'FAIL'} |"
+            )
+        md += [
+            "",
+            f"- Wall {b['wall_seconds']:.0f} s. Load 1-min before {b['load_before'].split()[0]}, "
+            f"peak {b['load_peak']}, after {b['load_after'].split()[0]}. Lowest MemAvailable "
+            f"{b['mem_available_lowest_gb']:.1f} GB.",
+            f"- Threads of the workers in state R, mean over samples {b['mean_threads_R']:.2f} "
+            f"(max {b['max_threads_R']}); in D {b['mean_threads_D']:.2f}. Threads seen "
+            f"{b['threads_seen']}.",
+            "",
+            "| worker pid | runs | CPU/wall, runs | CPU/wall, with inputs | run CPU (s) | run wall "
+            "(s) | inputs CPU (s) | inputs wall (s) | threads before first run | max threads |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for w in b["per_worker"]:
+            incl = w["cpu_over_wall_with_inputs"]
+            md.append(
+                f"| {w['pid']} | {w['runs']} | {w['cpu_over_wall_runs']:.3f} | "
+                f"{'n/a' if incl is None else f'{incl:.3f}'} | {w['run_cpu_seconds']:.1f} | "
+                f"{w['run_wall_seconds']:.1f} | {w['init_cpu_seconds']:.1f} | "
+                f"{(w['init_wall_seconds'] or 0):.1f} | {w['threads_before_first_run']} | "
+                f"{w['max_threads']} |"
+            )
+        md += [
+            "",
+            "| thread name (grouped) | processes | threads a process (mean, max) | CPU (s) | "
+            "share R | share D | known pool |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for r in b["thread_table"]:
+            md.append(
+                f"| `{r['group']}` | {r['processes']} | {r['threads_per_process_mean']:.1f}, "
+                f"{r['threads_per_process_max']} | {r['cpu_seconds']:.1f} | {r['share_R']:.1%} | "
+                f"{r['share_D']:.1%} | {r['library'] or ''} |"
+            )
+        md.append("")
+    w0 = next((w for b in doc["batches"] for w in b["per_worker"]), None)
+    if w0 is not None:
+        md += [
+            "## A worker's pool variables and `threadpool_info()`",
+            "",
+            "```",
+            json.dumps(w0["pool_vars"], indent=1),
+            json.dumps(w0["threadpools"], indent=1, default=str),
+            "```",
+            "",
+            "Shared objects mapped in that worker whose bytes hold a pool marker "
+            f"({', '.join(f'`{m}`' for m in POOL_MARKERS)}):",
+            "",
+            *[
+                f"- `{lib}`: {', '.join(f'`{m}`' for m in hits)}"
+                for lib, hits in (w0.get("pool_libraries") or {}).items()
+            ],
+            "",
+        ]
+    a = doc["answers"]
+    rng = a["i_cpu_over_wall_range"]
+    md += [
+        "## Answers (measurements only)",
+        "",
+        f"- (i) More than one core a run (CPU/wall above {CPU_ONE_CORE})? "
+        f"**{'yes' if a['i_more_than_one_core'] else 'no'}**; per-worker CPU/wall over its runs "
+        f"from {rng[0]:.3f} to {rng[1]:.3f}."
+        if rng
+        else "- (i) no run completed.",
+        f"- (ii) CPU seconds in main threads {a['ii_cpu_main_seconds']:.1f}; in every other "
+        f"thread {a['ii_cpu_other_threads_seconds']:.1f}. Other threads with CPU: "
+        + (
+            "; ".join(
+                f"batch {e['batch']} `{e['group']}` {e['cpu_seconds']:.1f} s "
+                f"(up to {e['threads_per_process_max']} a process, R {e['share_R']:.0%}"
+                f"{', ' + e['library'] if e['library'] else ''})"
+                for e in a["ii_threads_with_cpu_besides_main"]
+            )
+            or "none"
+        )
+        + ".",
+        "- (iii) Mean threads of the workers in R: "
+        + ", ".join(f"batch {k} {v:.2f}" for k, v in a["iii_mean_threads_R"].items())
+        + "; in D: "
+        + ", ".join(f"batch {k} {v:.2f}" for k, v in a["iii_mean_threads_D"].items())
+        + " (against the load in the batch lines above).",
+        "- (iv) A quiet serial run: "
+        + ", ".join(f"{s:.1f} s" for s in (a["iv_serial_seconds"] or []))
+        + f"; task 102's serial {SERIAL_SECONDS} s; task 103's 8-worker mean "
+        f"{TASK103_PARALLEL_SECONDS} s.",
+        "",
+    ]
+    return "\n".join(md)
+
+
+def thread_probe(out: Path) -> int:
+    refs = thread_probe_refs(out)
+    started = time.time()
+    batches = []
+    for label, workers, keys in thread_probe_batches():
+        missing = [k.name() for k in keys if k not in refs]
+        if missing:
+            raise KeyError(f"no reference net IR for {missing}")
+        b = _thread_batch(label, workers, keys, refs)
+        batches.append(b)
+        if b["stopped"]:
+            break
+    runs = [r for b in batches for r in b["runs"]]
+    worst = max((r["gap"] for r in runs), default=float("nan"))
+    reproduced = bool(runs) and all(r["gap"] <= REPRO_TOL for r in runs)
+    lookahead_all = bool(runs) and all(bool(r["lookahead_passed"]) for r in runs)
+    doc = {
+        "task": "HANDOFF task 105 (decisions/0048, 0076)",
+        "batches": batches,
+        "worst_gap": worst,
+        "reproduced": reproduced,
+        "lookahead_passed_all": lookahead_all,
+        "answers": thread_answers([b for b in batches if not b["stopped"]]),
+        "seconds": time.time() - started,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "thread_probe.json").write_text(
+        json.dumps(doc, indent=2, default=_jsonable), encoding="utf-8"
+    )
+    md = _thread_md(doc)
+    (out / "thread_probe.md").write_text(md, encoding="utf-8")
+    print(md)
+    if any(b["stopped"] == "memory" for b in batches):
+        print("pilot-bar2: STOP, MemAvailable fell under 4 GB", flush=True)
+        return 6
+    if not reproduced:
+        print(f"pilot-bar2: STOP, a run differs from its reference ({worst:.2e})", flush=True)
+        return 4
+    return 0 if lookahead_all else 5
+
+
 # -- the measurement and its report ----------------------------------------------------------
 
 
@@ -1135,7 +1702,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=str(OUT_DIR))
     ap.add_argument(
-        "--part", choices=("probe", "parallel-probe", "measure", "report"), default="probe"
+        "--part",
+        choices=("probe", "parallel-probe", "thread-probe", "measure", "report"),
+        default="probe",
     )
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
@@ -1148,6 +1717,8 @@ def main(argv=None) -> int:
     k = int(params.require("vetoes.multiple_testing")["min_shuffles"])
     if args.part == "probe":
         return probe(params, out)
+    if args.part == "thread-probe":
+        return thread_probe(out)
     if args.part in ("parallel-probe", "measure") and args.workers < 1:
         ap.error(f"--part {args.part} needs --workers N (N >= 1)")
     if args.part == "parallel-probe":
