@@ -19,6 +19,20 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
+### L44. M7's region hypotheses: six points the files do not settle (`decisions/0077` "For the owner", lines 81 to 88)
+Added 2026-12-01 by Cowork (morning review), from HANDOFF task 104's design. Reserved to the owner under `decisions/0069` item 2 (a registered hypothesis's signal; a new data pull). **Not blocking** tasks 105 to 107 or M7-2; it blocks M7-3 clearing `pending_owner` for H-2026-0009 and H-2026-0001, and any design at all for H-2026-0006 and H-2026-0011.
+Open `decisions/0077-the-first-signal-modules-and-the-wiring.md` lines 81 to 88 (options and the worker's recommendations), then the four files in `hypotheses/pending/`.
+**What the owner would be deciding**, with Cowork's recommendation:
+1. UK inside Developed Europe (0001, 0009, 0011): (a) one equal-weighted Developed Europe score; (b) split the label map (a `0054` map change); (c) re-register. Cowork: (a). It keeps the label map as ruled and costs nothing; (b) reopens `0054` for three hypotheses.
+2. H-2026-0009's averaging of 1, 3 and 12 months: (a) plain mean of returns; (b) each vol-scaled, then the mean; (c) mean of signs. Cowork: (b). (a) is in effect a 12-month signal (Moskowitz, Ooi and Pedersen 2012 scale by volatility for this reason).
+3. H-2026-0006 (terms of trade): CTOT held only for AUD, BRL, CAD, ZAR. (a) a three-region cross-section; (b) a new CTOT pull for the other regions; (c) re-register with a stated construction. Cowork: (b) then (c); (a) lets Brazil and South Africa stand for an EM sleeve of commodity importers. A pull is yours.
+4. H-2026-0001's US composite: (a) equal weight of expanding, knowledge-dated standardised components, `D3M3ML3` form; (b) GDP only; (c) your fixed weights. Cowork: (a).
+5. `LUACTRUU` in 0009's `data_required` is unused: drop it at the next edit, or say what it is for. Cowork: drop.
+6. H-2026-0011: `GBP_EQCRR_NSA` not held; only the US real yield named; `EQCRR`'s definition not recorded; EUR and JPY start 2004. Cowork: confirm `EQCRR`'s definition first (if it is already net of a local rate, `DFII10` double-counts), then the pull or `EQCRR` alone, with a 156-week minimum history expanding to 520.
+A short answer ("1a 2b 4a 5 drop; 3 and 6 wait") is enough for 1, 2, 4 and 5; Cowork records it under `0077` and M7-3 builds to it.
+
+---
+
 ### L41. Does "not with scope on the same label" bind the refining label of a two-label `group_by`?
 Added 2026-11-03 by Cowork, out of the L40 ruling (`decisions/0060` addendum). Not blocking today: no registered hypothesis carries both a `scope` and a two-label `group_by`.
 SUBSTRATE §7 says `group_by` is "not with scope on the same label" (`decisions/0057`). With `group_by: [rating, hy_bucket]`, a scope `hy_bucket: [Ba, B, Caa]` still leaves three groups, so the cross-section is real; a scope `rating: [HY]` leaves the same three. Cowork is guessing at the rule's purpose (that a scope on the grouping label leaves one group, which is no cross-section).
