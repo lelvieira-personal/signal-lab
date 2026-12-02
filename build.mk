@@ -76,6 +76,8 @@ export UV_LINK_MODE ?= copy
 export OMP_NUM_THREADS = 1
 export OPENBLAS_NUM_THREADS = 1
 export MKL_NUM_THREADS = 1
+# decisions/0078: the solver's rayon pool at one thread
+export RAYON_NUM_THREADS = 1
 
 PY := uv run --python 3.12
 PYTEST := $(PY) --group dev pytest

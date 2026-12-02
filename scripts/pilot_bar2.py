@@ -50,6 +50,8 @@ to 7) through the same runner; the parent reads every worker's threads from `/pr
 (name, state, CPU), each run records its process's CPU seconds, and each worker its pool
 variables and `threadpoolctl.threadpool_info()` if it imports. Every net IR must equal its
 reference (`probe.json`, `parallel_probe.json`) to 1e-9. Writes `thread_probe.md` and `.json`.
+Task 108 (decisions/0078) adds `--out-name NAME` (the report's stem) and `--workers-p N` (batch
+P's workers and draws 0 to N-1); draws 8 and up have no reference and are unchecked timings.
 """
 
 from __future__ import annotations
@@ -81,6 +83,7 @@ import pandas as pd  # noqa: E402
 from signal_lab.audit import pilot  # noqa: E402
 from signal_lab.portfolio import rebalance as rebalance_mod  # noqa: E402
 from signal_lab.stats.multiple_testing import gate  # noqa: E402
+from signal_lab.threads import THREAD_VARS  # noqa: E402
 
 OUT_DIR = Path("results/pilot_bar2")
 AUDIT_DIR = Path("results/audit")
@@ -628,7 +631,9 @@ def check_run_file(path: Path, key: RunKey) -> dict[str, Any]:
     if RunKey(**doc["key"]).check() != key:
         raise RunFileInvalid(f"{path.name}: its key is {doc['key']}, not {key}")
     bad = {k: v for k, v in doc.get("threads", {}).items() if str(v).strip() != "1"}
-    if bad or len(doc.get("threads", {})) != 3:
+    # decisions/0078: every variable of THREAD_VARS (four since the solver's rayon pool joined the
+    # guard), not a pinned count of three.
+    if bad or len(doc.get("threads", {})) != len(THREAD_VARS):
         raise RunFileInvalid(f"{path.name}: not made at one thread ({doc.get('threads')})")
     if doc.get("lookahead_passed") is not True:
         raise RunFileInvalid(f"{path.name}: lookahead did not pass")
@@ -1267,15 +1272,23 @@ def _thread_batch(label: str, workers: int, keys: list[RunKey], refs) -> dict[st
     runs = []
     for d in docs:
         key = RunKey(**d["key"])
-        ref, src = refs[key]
+        checked = is_checked(key)
+        # An unchecked draw (8 and up, task 108) has no reference; a value an earlier probe
+        # happened to make for it is shown beside it for information, never as a pass.
+        ref, src = refs[key] if checked else (None, None)
+        seen = refs.get(key) if not checked else None
         runs.append(
             {
                 "file": d["file"],
                 "pid": d["pid"],
                 "net_ir": d["net_ir"],
+                "checked": checked,
                 "reference": ref,
                 "reference_source": src,
-                "gap": abs(float(d["net_ir"]) - ref),
+                "gap": abs(float(d["net_ir"]) - ref) if checked else None,
+                "earlier_value": seen[0] if seen else None,
+                "earlier_source": seen[1] if seen else None,
+                "earlier_gap": abs(float(d["net_ir"]) - seen[0]) if seen else None,
                 "seconds": d["seconds"],
                 "cpu_seconds": d["cpu_seconds"],
                 "cpu_over_wall": d["cpu_seconds"] / d["seconds"],
@@ -1345,10 +1358,22 @@ def thread_probe_refs(out: Path) -> dict[RunKey, tuple[float, str]]:
     return refs
 
 
-def thread_probe_batches() -> list[tuple[str, int, list[RunKey]]]:
+CHECKED_DRAWS = 8  # task 108: draws 0 to 7 have a reference; 8 and up are unchecked timings
+
+
+def is_checked(key: RunKey) -> bool:
+    """A run compared with a reference: the twins, and draws 0 to CHECKED_DRAWS - 1 (task 108)."""
+    return key.kind != "draw" or int(key.d) < CHECKED_DRAWS
+
+
+def thread_probe_batches(workers_p: int = 8) -> list[tuple[str, int, list[RunKey]]]:
+    """Batch S (two twins, one worker) and batch P (seed 0's draws 0 to workers_p - 1 on
+    workers_p workers; task 108's `--workers-p`, default 8 as task 105 ran it)."""
+    if workers_p < 1:
+        raise ValueError(f"--workers-p must be >= 1, not {workers_p}")
     return [
         ("S", 1, [_key(PROBE_SEED, "twin"), _key(REF_SEED, "twin")]),
-        ("P", 8, [_key(PROBE_SEED, "draw", d) for d in range(8)]),
+        ("P", int(workers_p), [_key(PROBE_SEED, "draw", d) for d in range(int(workers_p))]),
     ]
 
 
@@ -1408,10 +1433,20 @@ def _thread_md(doc: dict[str, Any]) -> str:
             "|---|---|---|---|---|---|---|---|---|",
         ]
         for r in b["runs"]:
+            if r.get("checked", True):
+                ref = f"{r['reference']:+.12f} ({r['reference_source']})"
+                gap = f"{r['gap']:.2e}"
+            elif r.get("earlier_value") is not None:
+                ref = (
+                    f"unchecked; an earlier value {r['earlier_value']:+.12f} "
+                    f"({r['earlier_source']}), not a reference"
+                )
+                gap = f"({r['earlier_gap']:.2e})"
+            else:
+                ref, gap = "unchecked (no reference)", "n/a"
             md.append(
                 f"| `{r['file']}` | {r['pid']} | {r['seconds']:.1f} | {r['cpu_seconds']:.1f} | "
-                f"{r['cpu_over_wall']:.3f} | {r['net_ir']:+.12f} | {r['reference']:+.12f} "
-                f"({r['reference_source']}) | {r['gap']:.2e} | "
+                f"{r['cpu_over_wall']:.3f} | {r['net_ir']:+.12f} | {ref} | {gap} | "
                 f"{'ok' if r['lookahead_passed'] else 'FAIL'} |"
             )
         md += [
@@ -1504,12 +1539,16 @@ def _thread_md(doc: dict[str, Any]) -> str:
     return "\n".join(md)
 
 
-def thread_probe(out: Path) -> int:
+def thread_probe(out: Path, out_name: str = "thread_probe", workers_p: int = 8) -> int:
+    """Task 105's probe; task 108 adds `out_name` (the report's file stem) and `workers_p`
+    (batch P's worker count and draws). Defaults reproduce task 105's run."""
+    if not out_name or Path(out_name).name != out_name or out_name.startswith("."):
+        raise ValueError(f"--out-name is a plain file stem, not {out_name!r}")
     refs = thread_probe_refs(out)
     started = time.time()
     batches = []
-    for label, workers, keys in thread_probe_batches():
-        missing = [k.name() for k in keys if k not in refs]
+    for label, workers, keys in thread_probe_batches(workers_p):
+        missing = [k.name() for k in keys if is_checked(k) and k not in refs]
         if missing:
             raise KeyError(f"no reference net IR for {missing}")
         b = _thread_batch(label, workers, keys, refs)
@@ -1517,11 +1556,16 @@ def thread_probe(out: Path) -> int:
         if b["stopped"]:
             break
     runs = [r for b in batches for r in b["runs"]]
-    worst = max((r["gap"] for r in runs), default=float("nan"))
-    reproduced = bool(runs) and all(r["gap"] <= REPRO_TOL for r in runs)
+    checked = [r for r in runs if r["checked"]]
+    worst = max((r["gap"] for r in checked), default=float("nan"))
+    reproduced = bool(checked) and all(r["gap"] <= REPRO_TOL for r in checked)
     lookahead_all = bool(runs) and all(bool(r["lookahead_passed"]) for r in runs)
     doc = {
-        "task": "HANDOFF task 105 (decisions/0048, 0076)",
+        "task": "HANDOFF task 105 (decisions/0048, 0076); options of task 108 (decisions/0078)",
+        "out_name": out_name,
+        "workers_p": int(workers_p),
+        "runs_checked": len(checked),
+        "runs_unchecked": len(runs) - len(checked),
         "batches": batches,
         "worst_gap": worst,
         "reproduced": reproduced,
@@ -1530,11 +1574,11 @@ def thread_probe(out: Path) -> int:
         "seconds": time.time() - started,
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "thread_probe.json").write_text(
+    (out / f"{out_name}.json").write_text(
         json.dumps(doc, indent=2, default=_jsonable), encoding="utf-8"
     )
     md = _thread_md(doc)
-    (out / "thread_probe.md").write_text(md, encoding="utf-8")
+    (out / f"{out_name}.md").write_text(md, encoding="utf-8")
     print(md)
     if any(b["stopped"] == "memory" for b in batches):
         print("pilot-bar2: STOP, MemAvailable fell under 4 GB", flush=True)
@@ -1708,7 +1752,14 @@ def main(argv=None) -> int:
     )
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
+    # Task 108: two options of --part thread-probe only; the defaults are task 105's run.
+    ap.add_argument("--out-name", default="thread_probe")
+    ap.add_argument("--workers-p", type=int, default=8)
     args = ap.parse_args(argv)
+    if args.part != "thread-probe" and (args.out_name != "thread_probe" or args.workers_p != 8):
+        ap.error("--out-name and --workers-p belong to --part thread-probe only")
+    if args.workers_p < 1:
+        ap.error("--workers-p needs N >= 1")
 
     from signal_lab.params import get_params
 
@@ -1718,7 +1769,7 @@ def main(argv=None) -> int:
     if args.part == "probe":
         return probe(params, out)
     if args.part == "thread-probe":
-        return thread_probe(out)
+        return thread_probe(out, args.out_name, args.workers_p)
     if args.part in ("parallel-probe", "measure") and args.workers < 1:
         ap.error(f"--part {args.part} needs --workers N (N >= 1)")
     if args.part == "parallel-probe":

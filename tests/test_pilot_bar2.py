@@ -20,6 +20,7 @@ import pytest
 from signal_lab.audit import pilot
 from signal_lab.audit.axis_signals import plant_axis_signal
 from signal_lab.stats.blocks import baseline_rng
+from signal_lab.threads import THREAD_VARS
 
 H = 13
 
@@ -135,7 +136,9 @@ def test_the_design_statistic_through_gate_on_a_synthetic_table(params):
 
 # --- HANDOFF task 103 (decisions/0076): the keyed, resumable, parallel runner ----------------
 
-ONE_THREAD = {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
+# decisions/0078: every variable of THREAD_VARS (four with the solver's rayon pool), not a pinned
+# list of three.
+ONE_THREAD = dict.fromkeys(THREAD_VARS, "1")
 
 
 def _standin_keys(bar2, seeds=(0, 1), draws=3):
@@ -358,3 +361,113 @@ def test_the_thread_table_counts_threads_cpu_and_states_per_group():
     assert pool["share_R"] == 3 / 10 and pool["share_D"] == 1 / 10
     assert rows["python3 (main)"]["cpu_seconds"] == 11.0 and rows["python3 (main)"]["share_R"] == 1
     assert list(rows) == ["python3 (main)", "rayon-#"]  # sorted by CPU seconds
+
+
+# -- task 108 (decisions/0078): the thread probe's two options and the run-file check ----------
+
+
+def test_a_kept_run_file_must_carry_every_thread_variable(tmp_path):
+    bar2 = _bar2()
+    key = bar2._key(0, "draw", 1)
+    doc = {"key": key.as_dict(), "net_ir": 0.1, "lookahead_passed": True}
+    path = tmp_path / key.name()
+    bar2.atomic_write_json(path, {**doc, "threads": dict(ONE_THREAD)})
+    assert bar2.check_run_file(path, key)["net_ir"] == 0.1
+    three = {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
+    bar2.atomic_write_json(path, {**doc, "threads": three})  # made before decisions/0078
+    with pytest.raises(bar2.RunFileInvalid):
+        bar2.check_run_file(path, key)
+
+
+def test_the_thread_probe_options_default_to_task_105s_run():
+    import inspect
+
+    bar2 = _bar2()
+    sig = inspect.signature(bar2.thread_probe)
+    assert sig.parameters["out_name"].default == "thread_probe"
+    assert sig.parameters["workers_p"].default == 8
+    default = bar2.thread_probe_batches()
+    assert [(label, w) for label, w, _ in default] == [("S", 1), ("P", 8)]
+    assert default[0][2] == [bar2._key(0, "twin"), bar2._key(5, "twin")]
+    assert default[1][2] == [bar2._key(0, "draw", d) for d in range(8)]
+    sixteen = bar2.thread_probe_batches(16)
+    assert sixteen[0] == default[0]
+    assert sixteen[1][1] == 16 and sixteen[1][2] == [bar2._key(0, "draw", d) for d in range(16)]
+    with pytest.raises(ValueError):
+        bar2.thread_probe_batches(0)
+
+
+def test_draws_eight_and_up_are_unchecked_and_the_twins_and_draws_0_to_7_checked():
+    bar2 = _bar2()
+    assert bar2.is_checked(bar2._key(0, "twin")) and bar2.is_checked(bar2._key(5, "twin"))
+    assert all(bar2.is_checked(bar2._key(0, "draw", d)) for d in range(8))
+    assert not any(bar2.is_checked(bar2._key(0, "draw", d)) for d in range(8, 16))
+
+
+def test_a_thread_batch_reports_draws_eight_and_up_checked_false(monkeypatch):
+    bar2 = _bar2()
+    keys = [bar2._key(0, "draw", d) for d in (6, 7, 8, 9, 10)]
+    net = {6: 0.1, 7: 0.2, 8: 0.3, 9: 0.4, 10: 0.5}
+    refs = {
+        bar2._key(0, "draw", 6): (0.1, "probe.json"),
+        bar2._key(0, "draw", 7): (0.2 + 1e-6, "parallel_probe.json, 8w"),
+        bar2._key(0, "draw", 8): (0.3, "parallel_probe.json, 12w"),  # earlier, not a reference
+    }
+
+    def fake_run_keys(ks, *_a, **_k):
+        return [
+            {
+                "key": k.as_dict(),
+                "file": k.name(),
+                "pid": 100,
+                "net_ir": net[int(k.d)],
+                "seconds": 10.0,
+                "cpu_seconds": 3.0,
+                "solve_seconds": 1.0,
+                "lookahead_passed": True,
+                "threads_at_end": 5,
+                "threads": dict(ONE_THREAD),
+                "init_cpu_seconds": 1.0,
+                "init_wall_seconds": 2.0,
+                "threads_before_first_run": 4,
+                "pool_vars": {},
+                "threadpools": None,
+            }
+            for k in ks
+        ]
+
+    monkeypatch.setattr(bar2, "run_keys", fake_run_keys)
+    b = bar2._thread_batch("P", 5, keys, refs)
+    runs = {int(bar2.RunKey.from_name(r["file"]).d): r for r in b["runs"]}
+    assert [runs[d]["checked"] for d in (6, 7, 8, 9, 10)] == [True, True, False, False, False]
+    assert runs[6]["gap"] == 0.0 and runs[7]["gap"] == pytest.approx(1e-6)
+    for d in (8, 9, 10):  # an unchecked draw carries no reference and no gap
+        assert runs[d]["reference"] is None and runs[d]["gap"] is None
+    assert runs[8]["earlier_value"] == 0.3 and runs[8]["earlier_gap"] == 0.0
+    assert runs[9]["earlier_value"] is None and runs[10]["earlier_value"] is None
+
+
+@pytest.mark.parametrize("bad", ["", "../thread_probe", "sub/name", ".hidden"])
+def test_the_out_name_is_a_plain_file_stem(tmp_path, bad):
+    bar2 = _bar2()
+    with pytest.raises(ValueError):
+        bar2.thread_probe(tmp_path, out_name=bad)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "extra", [["--out-name", "x"], ["--workers-p", "16"], ["--out-name", "x", "--workers-p", "4"]]
+)
+@pytest.mark.parametrize("part", ["probe", "report"])
+def test_the_two_options_are_refused_with_any_other_part(part, extra):
+    bar2 = _bar2()
+    with pytest.raises(SystemExit) as exc:
+        bar2.main(["--part", part, *extra])
+    assert exc.value.code == 2
+
+
+def test_workers_p_below_one_is_refused():
+    bar2 = _bar2()
+    with pytest.raises(SystemExit) as exc:
+        bar2.main(["--part", "thread-probe", "--workers-p", "0"])
+    assert exc.value.code == 2

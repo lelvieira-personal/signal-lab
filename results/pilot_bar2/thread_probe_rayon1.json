@@ -1,0 +1,4019 @@
+{
+  "task": "HANDOFF task 105 (decisions/0048, 0076); options of task 108 (decisions/0078)",
+  "out_name": "thread_probe_rayon1",
+  "workers_p": 16,
+  "runs_checked": 10,
+  "runs_unchecked": 8,
+  "batches": [
+    {
+      "label": "S",
+      "workers": 1,
+      "stopped": null,
+      "wall_seconds": 274.42100381851196,
+      "load_before": "0.26 0.19 0.13 1/447 9474",
+      "load_peak": 1.14,
+      "load_after": "1.07 0.74 0.39 1/433 9572",
+      "mem_available_lowest_gb": 28.46929931640625,
+      "runs": [
+        {
+          "file": "dir_ic0.00_h13_s0_twin.json",
+          "pid": 9477,
+          "net_ir": 0.4888270347008978,
+          "checked": true,
+          "reference": 0.4888270347008978,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 85.59048295021057,
+          "cpu_seconds": 31.382139000000016,
+          "cpu_over_wall": 0.36665453819504135,
+          "solve_seconds": 76.17094696102868,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s5_twin.json",
+          "pid": 9477,
+          "net_ir": -0.22073725866698912,
+          "checked": true,
+          "reference": -0.22073725866698912,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 83.87416481971741,
+          "cpu_seconds": 28.920778999999996,
+          "cpu_over_wall": 0.3448115288201499,
+          "solve_seconds": 77.03573034393412,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        }
+      ],
+      "per_worker": [
+        {
+          "pid": 9477,
+          "runs": 2,
+          "run_cpu_seconds": 60.30291800000001,
+          "run_wall_seconds": 169.46464776992798,
+          "cpu_over_wall_runs": 0.35584364522959194,
+          "init_cpu_seconds": 60.132045999999995,
+          "init_wall_seconds": 103.27000000000044,
+          "cpu_over_wall_with_inputs": 0.44158292679262257,
+          "proc_cpu_seconds_sampled": 121.78,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        }
+      ],
+      "thread_table": [
+        {
+          "group": "python3 (main)",
+          "processes": 1,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 121.71000000000001,
+          "share_R": 0.5474452554744526,
+          "share_D": 0.45255474452554745,
+          "library": null
+        },
+        {
+          "group": "python3",
+          "processes": 1,
+          "threads_per_process_mean": 3.0,
+          "threads_per_process_max": 3,
+          "cpu_seconds": 0.06,
+          "share_R": 0.0,
+          "share_D": 0.0,
+          "library": null
+        },
+        {
+          "group": "jemalloc_bg_thd",
+          "processes": 1,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 0.0,
+          "share_R": 0.0,
+          "share_D": 0.0,
+          "library": "jemalloc's background thread"
+        }
+      ],
+      "threads_seen": 5,
+      "mean_threads_R": 0.539568345323741,
+      "mean_threads_D": 0.4460431654676259,
+      "max_threads_R": 1,
+      "state_samples": [
+        {
+          "t": 0.0,
+          "load1": 0.26,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        },
+        {
+          "t": 2.0,
+          "load1": 0.26,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 4.0,
+          "load1": 0.32,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 6.0,
+          "load1": 0.32,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 8.0,
+          "load1": 0.32,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 10.0,
+          "load1": 0.37,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 12.0,
+          "load1": 0.37,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 14.0,
+          "load1": 0.5,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 16.0,
+          "load1": 0.5,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 18.0,
+          "load1": 0.5,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 20.0,
+          "load1": 0.54,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 22.0,
+          "load1": 0.54,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 24.0,
+          "load1": 0.58,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 26.0,
+          "load1": 0.58,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 28.0,
+          "load1": 0.58,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 30.0,
+          "load1": 0.61,
+          "R": 0,
+          "D": 1,
+          "threads": 2
+        },
+        {
+          "t": 32.0,
+          "load1": 0.61,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 34.0,
+          "load1": 0.64,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 36.0,
+          "load1": 0.64,
+          "R": 1,
+          "D": 0,
+          "threads": 2
+        },
+        {
+          "t": 38.0,
+          "load1": 0.64,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 40.0,
+          "load1": 0.67,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 42.0,
+          "load1": 0.67,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 44.0,
+          "load1": 0.7,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 46.0,
+          "load1": 0.7,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 48.0,
+          "load1": 0.7,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 50.0,
+          "load1": 0.72,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 52.0,
+          "load1": 0.72,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 54.0,
+          "load1": 0.75,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 56.0,
+          "load1": 0.75,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 58.0,
+          "load1": 0.75,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 60.0,
+          "load1": 0.77,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 62.0,
+          "load1": 0.77,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 64.0,
+          "load1": 0.79,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 66.0,
+          "load1": 0.79,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 68.0,
+          "load1": 0.79,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 70.0,
+          "load1": 0.88,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 72.0,
+          "load1": 0.88,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 74.0,
+          "load1": 0.89,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 76.0,
+          "load1": 0.89,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 78.0,
+          "load1": 0.89,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 80.0,
+          "load1": 0.9,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 82.0,
+          "load1": 0.9,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 84.0,
+          "load1": 0.99,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 86.0,
+          "load1": 0.99,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 88.0,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 90.0,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 92.0,
+          "load1": 0.99,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 94.1,
+          "load1": 0.99,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 96.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 98.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 100.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 102.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 104.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 106.1,
+          "load1": 0.99,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 108.1,
+          "load1": 0.99,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 110.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 112.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 114.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 4
+        },
+        {
+          "t": 116.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 4
+        },
+        {
+          "t": 118.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 120.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 122.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 124.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 126.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 128.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 130.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 132.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 134.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 136.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 138.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 140.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 142.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 144.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 146.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 148.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 150.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 152.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 154.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 156.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 158.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 160.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 162.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 164.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 166.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 168.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 170.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 172.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 174.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 176.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 178.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 180.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 182.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 184.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 186.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 188.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 190.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 192.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 194.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 196.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 198.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 200.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 202.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 204.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 206.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 208.1,
+          "load1": 1.0,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 210.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 212.1,
+          "load1": 1.0,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 214.1,
+          "load1": 1.08,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 216.1,
+          "load1": 1.08,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 218.1,
+          "load1": 1.08,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 220.1,
+          "load1": 1.07,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 222.1,
+          "load1": 1.07,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 224.1,
+          "load1": 1.07,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 226.1,
+          "load1": 1.07,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 228.1,
+          "load1": 1.07,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 230.1,
+          "load1": 1.06,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 232.1,
+          "load1": 1.06,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 234.1,
+          "load1": 1.14,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 236.1,
+          "load1": 1.14,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 238.1,
+          "load1": 1.14,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 240.1,
+          "load1": 1.13,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 242.1,
+          "load1": 1.13,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 244.1,
+          "load1": 1.12,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 246.1,
+          "load1": 1.12,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 248.1,
+          "load1": 1.12,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 250.1,
+          "load1": 1.11,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 252.1,
+          "load1": 1.11,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 254.1,
+          "load1": 1.1,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 256.1,
+          "load1": 1.1,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 258.1,
+          "load1": 1.1,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 260.1,
+          "load1": 1.09,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 262.1,
+          "load1": 1.09,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 264.1,
+          "load1": 1.08,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 266.1,
+          "load1": 1.08,
+          "R": 0,
+          "D": 1,
+          "threads": 5
+        },
+        {
+          "t": 268.1,
+          "load1": 1.08,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 270.1,
+          "load1": 1.08,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 272.1,
+          "load1": 1.08,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 274.1,
+          "load1": 1.07,
+          "R": 1,
+          "D": 0,
+          "threads": 5
+        },
+        {
+          "t": 274.4,
+          "load1": 1.07,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        }
+      ]
+    },
+    {
+      "label": "P",
+      "workers": 16,
+      "stopped": null,
+      "wall_seconds": 300.5295453071594,
+      "load_before": "1.07 0.74 0.39 1/433 9572",
+      "load_peak": 16.64,
+      "load_after": "16.52 10.79 4.87 1/500 9779",
+      "mem_available_lowest_gb": 20.023494720458984,
+      "runs": [
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d0.json",
+          "pid": 9587,
+          "net_ir": 0.41160283253937,
+          "checked": true,
+          "reference": 0.41160283253937,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.17900943756104,
+          "cpu_seconds": 41.535229000000015,
+          "cpu_over_wall": 0.2625836964568644,
+          "solve_seconds": 146.00598201297908,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d1.json",
+          "pid": 9584,
+          "net_ir": 0.3728955974877612,
+          "checked": true,
+          "reference": 0.3728955974877612,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.42142724990845,
+          "cpu_seconds": 40.99823500000001,
+          "cpu_over_wall": 0.2604361789638383,
+          "solve_seconds": 145.51290041202083,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d2.json",
+          "pid": 9586,
+          "net_ir": 0.37713347666421504,
+          "checked": true,
+          "reference": 0.37713347666421504,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.17139315605164,
+          "cpu_seconds": 41.78405599999999,
+          "cpu_over_wall": 0.26416948833962606,
+          "solve_seconds": 145.77462300205298,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d3.json",
+          "pid": 9589,
+          "net_ir": 0.47941675515454807,
+          "checked": true,
+          "reference": 0.47941675515454807,
+          "reference_source": "probe.json",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.59176087379456,
+          "cpu_seconds": 41.18446999999999,
+          "cpu_over_wall": 0.26133644152235896,
+          "solve_seconds": 145.3904000319526,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d4.json",
+          "pid": 9583,
+          "net_ir": 0.4909356991448541,
+          "checked": true,
+          "reference": 0.4909356991448541,
+          "reference_source": "parallel_probe.json, 8w",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.17596006393433,
+          "cpu_seconds": 41.48931900000001,
+          "cpu_over_wall": 0.26229851225957557,
+          "solve_seconds": 145.79989294199913,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d5.json",
+          "pid": 9579,
+          "net_ir": 0.20869247472208194,
+          "checked": true,
+          "reference": 0.20869247472208194,
+          "reference_source": "parallel_probe.json, 8w",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.8450276851654,
+          "cpu_seconds": 41.303810999999996,
+          "cpu_over_wall": 0.26167318417139984,
+          "solve_seconds": 145.6543482010129,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d6.json",
+          "pid": 9582,
+          "net_ir": 0.4579826386505587,
+          "checked": true,
+          "reference": 0.4579826386505587,
+          "reference_source": "parallel_probe.json, 12w",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.29981660842896,
+          "cpu_seconds": 41.442368999999985,
+          "cpu_over_wall": 0.26179669621798735,
+          "solve_seconds": 145.9008293790248,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d7.json",
+          "pid": 9578,
+          "net_ir": 0.41140897420504036,
+          "checked": true,
+          "reference": 0.41140897420504036,
+          "reference_source": "parallel_probe.json, 12w",
+          "gap": 0.0,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.25957226753235,
+          "cpu_seconds": 41.645728000000005,
+          "cpu_over_wall": 0.2631482405980432,
+          "solve_seconds": 145.85979407796185,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d8.json",
+          "pid": 9591,
+          "net_ir": 0.42975087345224505,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": 0.42975087345224505,
+          "earlier_source": "parallel_probe.json, 12w",
+          "earlier_gap": 0.0,
+          "seconds": 158.68681240081787,
+          "cpu_seconds": 41.74899700000002,
+          "cpu_over_wall": 0.2630905263541915,
+          "solve_seconds": 146.1710613360592,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d9.json",
+          "pid": 9585,
+          "net_ir": 0.46889047476093,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": 0.46889047476093,
+          "earlier_source": "parallel_probe.json, 12w",
+          "earlier_gap": 0.0,
+          "seconds": 157.36165118217468,
+          "cpu_seconds": 40.930128999999994,
+          "cpu_over_wall": 0.2601023101404544,
+          "solve_seconds": 145.15981045303488,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d10.json",
+          "pid": 9581,
+          "net_ir": 0.48733071150768037,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.21814012527466,
+          "cpu_seconds": 41.572665,
+          "cpu_over_wall": 0.2627553639998764,
+          "solve_seconds": 145.71325067189173,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d11.json",
+          "pid": 9577,
+          "net_ir": 0.4191025136088113,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.16917610168457,
+          "cpu_seconds": 41.659634999999994,
+          "cpu_over_wall": 0.2633865587895435,
+          "solve_seconds": 145.57882719806366,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d12.json",
+          "pid": 9580,
+          "net_ir": 0.37857252084758075,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.97529649734497,
+          "cpu_seconds": 41.539992,
+          "cpu_over_wall": 0.2629524547257181,
+          "solve_seconds": 145.68158378198495,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d13.json",
+          "pid": 9590,
+          "net_ir": 0.3914667694952215,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 158.49600887298584,
+          "cpu_seconds": 41.72327300000002,
+          "cpu_over_wall": 0.26324494412623256,
+          "solve_seconds": 146.04922956895462,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d14.json",
+          "pid": 9574,
+          "net_ir": 0.45511329995057553,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.9097158908844,
+          "cpu_seconds": 41.71568399999997,
+          "cpu_over_wall": 0.2641742704978679,
+          "solve_seconds": 145.30839380294492,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        },
+        {
+          "file": "dir_ic0.00_h13_s0_draw_d15.json",
+          "pid": 9588,
+          "net_ir": 0.43756566473371017,
+          "checked": false,
+          "reference": null,
+          "reference_source": null,
+          "gap": null,
+          "earlier_value": null,
+          "earlier_source": null,
+          "earlier_gap": null,
+          "seconds": 157.2943139076233,
+          "cpu_seconds": 40.63173400000001,
+          "cpu_over_wall": 0.2583166103757727,
+          "solve_seconds": 145.01429014300084,
+          "lookahead_passed": true,
+          "threads_at_end": 5,
+          "threads": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1"
+          }
+        }
+      ],
+      "per_worker": [
+        {
+          "pid": 9574,
+          "runs": 1,
+          "run_cpu_seconds": 41.71568399999997,
+          "run_wall_seconds": 157.9097158908844,
+          "cpu_over_wall_runs": 0.2641742704978679,
+          "init_cpu_seconds": 114.72054200000001,
+          "init_wall_seconds": 139.65000000000146,
+          "cpu_over_wall_with_inputs": 0.5257305261622329,
+          "proc_cpu_seconds_sampled": 157.27,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9577,
+          "runs": 1,
+          "run_cpu_seconds": 41.659634999999994,
+          "run_wall_seconds": 158.16917610168457,
+          "cpu_over_wall_runs": 0.2633865587895435,
+          "init_cpu_seconds": 114.78374000000001,
+          "init_wall_seconds": 139.4200000000019,
+          "cpu_over_wall_with_inputs": 0.5257025038657427,
+          "proc_cpu_seconds_sampled": 157.28,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9578,
+          "runs": 1,
+          "run_cpu_seconds": 41.645728000000005,
+          "run_wall_seconds": 158.25957226753235,
+          "cpu_over_wall_runs": 0.2631482405980432,
+          "init_cpu_seconds": 114.092618,
+          "init_wall_seconds": 138.78000000000247,
+          "cpu_over_wall_with_inputs": 0.5243016774200411,
+          "proc_cpu_seconds_sampled": 156.65,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9579,
+          "runs": 1,
+          "run_cpu_seconds": 41.303810999999996,
+          "run_wall_seconds": 157.8450276851654,
+          "cpu_over_wall_runs": 0.26167318417139984,
+          "init_cpu_seconds": 113.8323,
+          "init_wall_seconds": 138.5500000000029,
+          "cpu_over_wall_with_inputs": 0.5234099647743957,
+          "proc_cpu_seconds_sampled": 156.14000000000001,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9580,
+          "runs": 1,
+          "run_cpu_seconds": 41.539992,
+          "run_wall_seconds": 157.97529649734497,
+          "cpu_over_wall_runs": 0.2629524547257181,
+          "init_cpu_seconds": 114.782537,
+          "init_wall_seconds": 139.4300000000003,
+          "cpu_over_wall_with_inputs": 0.5256212005672717,
+          "proc_cpu_seconds_sampled": 157.17000000000002,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9581,
+          "runs": 1,
+          "run_cpu_seconds": 41.572665,
+          "run_wall_seconds": 158.21814012527466,
+          "cpu_over_wall_runs": 0.2627553639998764,
+          "init_cpu_seconds": 114.63812899999999,
+          "init_wall_seconds": 139.15999999999985,
+          "cpu_over_wall_with_inputs": 0.5252934662049945,
+          "proc_cpu_seconds_sampled": 157.07,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9582,
+          "runs": 1,
+          "run_cpu_seconds": 41.442368999999985,
+          "run_wall_seconds": 158.29981660842896,
+          "cpu_over_wall_runs": 0.26179669621798735,
+          "init_cpu_seconds": 113.97074,
+          "init_wall_seconds": 138.64000000000306,
+          "cpu_over_wall_with_inputs": 0.5233825182997935,
+          "proc_cpu_seconds_sampled": 156.35,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9583,
+          "runs": 1,
+          "run_cpu_seconds": 41.48931900000001,
+          "run_wall_seconds": 158.17596006393433,
+          "cpu_over_wall_runs": 0.26229851225957557,
+          "init_cpu_seconds": 113.387623,
+          "init_wall_seconds": 138.0,
+          "cpu_over_wall_with_inputs": 0.5229220560864134,
+          "proc_cpu_seconds_sampled": 155.89000000000001,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9584,
+          "runs": 1,
+          "run_cpu_seconds": 40.99823500000001,
+          "run_wall_seconds": 157.42142724990845,
+          "cpu_over_wall_runs": 0.2604361789638383,
+          "init_cpu_seconds": 113.10194,
+          "init_wall_seconds": 137.7400000000016,
+          "cpu_over_wall_with_inputs": 0.522087782390092,
+          "proc_cpu_seconds_sampled": 155.16,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9585,
+          "runs": 1,
+          "run_cpu_seconds": 40.930128999999994,
+          "run_wall_seconds": 157.36165118217468,
+          "cpu_over_wall_runs": 0.2601023101404544,
+          "init_cpu_seconds": 114.05487600000001,
+          "init_wall_seconds": 138.83000000000175,
+          "cpu_over_wall_with_inputs": 0.5232591951238845,
+          "proc_cpu_seconds_sampled": 155.96,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9586,
+          "runs": 1,
+          "run_cpu_seconds": 41.78405599999999,
+          "run_wall_seconds": 158.17139315605164,
+          "cpu_over_wall_runs": 0.26416948833962606,
+          "init_cpu_seconds": 112.943963,
+          "init_wall_seconds": 137.8199999999997,
+          "cpu_over_wall_with_inputs": 0.5227449938668485,
+          "proc_cpu_seconds_sampled": 155.74,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9587,
+          "runs": 1,
+          "run_cpu_seconds": 41.535229000000015,
+          "run_wall_seconds": 158.17900943756104,
+          "cpu_over_wall_runs": 0.2625836964568644,
+          "init_cpu_seconds": 112.624597,
+          "init_wall_seconds": 137.36999999999898,
+          "cpu_over_wall_with_inputs": 0.5216049490180038,
+          "proc_cpu_seconds_sampled": 155.22,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9588,
+          "runs": 1,
+          "run_cpu_seconds": 40.63173400000001,
+          "run_wall_seconds": 157.2943139076233,
+          "cpu_over_wall_runs": 0.2583166103757727,
+          "init_cpu_seconds": 115.163551,
+          "init_wall_seconds": 139.7599999999984,
+          "cpu_over_wall_with_inputs": 0.5244673371363643,
+          "proc_cpu_seconds_sampled": 156.69,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9589,
+          "runs": 1,
+          "run_cpu_seconds": 41.18446999999999,
+          "run_wall_seconds": 157.59176087379456,
+          "cpu_over_wall_runs": 0.26133644152235896,
+          "init_cpu_seconds": 113.23158,
+          "init_wall_seconds": 137.86999999999898,
+          "cpu_over_wall_with_inputs": 0.5226261751887371,
+          "proc_cpu_seconds_sampled": 155.53,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9590,
+          "runs": 1,
+          "run_cpu_seconds": 41.72327300000002,
+          "run_wall_seconds": 158.49600887298584,
+          "cpu_over_wall_runs": 0.26324494412623256,
+          "init_cpu_seconds": 114.82106399999999,
+          "init_wall_seconds": 139.61000000000058,
+          "cpu_over_wall_with_inputs": 0.5251297603554802,
+          "proc_cpu_seconds_sampled": 157.02,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        },
+        {
+          "pid": 9591,
+          "runs": 1,
+          "run_cpu_seconds": 41.74899700000002,
+          "run_wall_seconds": 158.68681240081787,
+          "cpu_over_wall_runs": 0.2630905263541915,
+          "init_cpu_seconds": 114.200103,
+          "init_wall_seconds": 138.8199999999997,
+          "cpu_over_wall_with_inputs": 0.5241866522030991,
+          "proc_cpu_seconds_sampled": 156.79,
+          "max_threads": 5,
+          "threads_before_first_run": 4,
+          "pool_libraries": {
+            "clarabel/clarabel.abi3.so": [
+              "RAYON_NUM_THREADS",
+              "rayon-core",
+              "faer"
+            ],
+            "numpy.libs/libscipy_openblas64_-f48b354e.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "pyarrow/lib.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "pyarrow/libarrow.so.2500": [
+              "OMP_NUM_THREADS"
+            ],
+            "scipy.libs/libscipy_openblas-5f890258.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ],
+            "scipy/fft/_duccfft/pyduccfft.cpython-312-x86_64-linux-gnu.so": [
+              "OMP_NUM_THREADS"
+            ],
+            "scs.libs/libopenblas-r0-11edc3fa.3.15.so": [
+              "OMP_NUM_THREADS",
+              "OPENBLAS_NUM_THREADS"
+            ]
+          },
+          "pool_vars": {
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "RAYON_NUM_THREADS": "1",
+            "POLARS_MAX_THREADS": "unset",
+            "NUMEXPR_NUM_THREADS": "unset",
+            "NUMBA_NUM_THREADS": "unset",
+            "VECLIB_MAXIMUM_THREADS": "unset"
+          },
+          "threadpools": [
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "numpy.libs/libscipy_openblas64_-f48b354e.so",
+              "version": "0.3.34.106.0",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libscipy_openblas",
+              "filepath": "scipy.libs/libscipy_openblas-5f890258.so",
+              "version": "0.3.31.dev",
+              "threading_layer": "pthreads",
+              "architecture": "Haswell"
+            },
+            {
+              "user_api": "blas",
+              "internal_api": "openblas",
+              "num_threads": 1,
+              "prefix": "libopenblas",
+              "filepath": "scs.libs/libopenblas-r0-11edc3fa.3.15.so",
+              "version": "0.3.15",
+              "threading_layer": "disabled",
+              "architecture": "Prescott"
+            }
+          ]
+        }
+      ],
+      "thread_table": [
+        {
+          "group": "python3 (main)",
+          "processes": 16,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 2499.91,
+          "share_R": 0.5297818791946308,
+          "share_D": 0.462248322147651,
+          "library": null
+        },
+        {
+          "group": "python3",
+          "processes": 16,
+          "threads_per_process_mean": 3.0,
+          "threads_per_process_max": 3,
+          "cpu_seconds": 1.7800000000000005,
+          "share_R": 0.0001953125,
+          "share_D": 0.000390625,
+          "library": null
+        },
+        {
+          "group": "jemalloc_bg_thd",
+          "processes": 16,
+          "threads_per_process_mean": 1.0,
+          "threads_per_process_max": 1,
+          "cpu_seconds": 0.0,
+          "share_R": 0.0,
+          "share_D": 0.0,
+          "library": "jemalloc's background thread"
+        }
+      ],
+      "threads_seen": 80,
+      "mean_threads_R": 8.370860927152318,
+      "mean_threads_D": 7.311258278145695,
+      "max_threads_R": 16,
+      "state_samples": [
+        {
+          "t": 0.0,
+          "load1": 1.07,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        },
+        {
+          "t": 2.0,
+          "load1": 1.07,
+          "R": 1,
+          "D": 15,
+          "threads": 32
+        },
+        {
+          "t": 4.0,
+          "load1": 1.07,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 6.0,
+          "load1": 2.26,
+          "R": 14,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 8.0,
+          "load1": 2.26,
+          "R": 11,
+          "D": 5,
+          "threads": 32
+        },
+        {
+          "t": 10.0,
+          "load1": 3.36,
+          "R": 11,
+          "D": 5,
+          "threads": 32
+        },
+        {
+          "t": 12.0,
+          "load1": 3.36,
+          "R": 8,
+          "D": 8,
+          "threads": 32
+        },
+        {
+          "t": 14.0,
+          "load1": 3.36,
+          "R": 13,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 16.0,
+          "load1": 4.38,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 18.0,
+          "load1": 4.38,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 20.0,
+          "load1": 5.39,
+          "R": 13,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 22.0,
+          "load1": 5.39,
+          "R": 14,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 24.0,
+          "load1": 5.39,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 26.0,
+          "load1": 6.24,
+          "R": 14,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 28.0,
+          "load1": 6.24,
+          "R": 13,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 30.0,
+          "load1": 7.18,
+          "R": 5,
+          "D": 11,
+          "threads": 32
+        },
+        {
+          "t": 32.0,
+          "load1": 7.18,
+          "R": 13,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 34.0,
+          "load1": 7.18,
+          "R": 10,
+          "D": 6,
+          "threads": 32
+        },
+        {
+          "t": 36.0,
+          "load1": 7.89,
+          "R": 12,
+          "D": 4,
+          "threads": 32
+        },
+        {
+          "t": 38.0,
+          "load1": 7.89,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 40.0,
+          "load1": 8.7,
+          "R": 14,
+          "D": 2,
+          "threads": 32
+        },
+        {
+          "t": 42.1,
+          "load1": 8.7,
+          "R": 15,
+          "D": 1,
+          "threads": 32
+        },
+        {
+          "t": 44.1,
+          "load1": 8.7,
+          "R": 13,
+          "D": 3,
+          "threads": 32
+        },
+        {
+          "t": 46.1,
+          "load1": 9.36,
+          "R": 7,
+          "D": 9,
+          "threads": 56
+        },
+        {
+          "t": 48.1,
+          "load1": 9.36,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 50.1,
+          "load1": 9.89,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 52.1,
+          "load1": 9.89,
+          "R": 11,
+          "D": 5,
+          "threads": 64
+        },
+        {
+          "t": 54.1,
+          "load1": 9.89,
+          "R": 4,
+          "D": 12,
+          "threads": 64
+        },
+        {
+          "t": 56.1,
+          "load1": 10.46,
+          "R": 10,
+          "D": 6,
+          "threads": 64
+        },
+        {
+          "t": 58.1,
+          "load1": 10.46,
+          "R": 13,
+          "D": 3,
+          "threads": 64
+        },
+        {
+          "t": 60.1,
+          "load1": 10.91,
+          "R": 12,
+          "D": 4,
+          "threads": 64
+        },
+        {
+          "t": 62.1,
+          "load1": 10.91,
+          "R": 14,
+          "D": 2,
+          "threads": 64
+        },
+        {
+          "t": 64.1,
+          "load1": 10.91,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 66.1,
+          "load1": 11.31,
+          "R": 13,
+          "D": 3,
+          "threads": 64
+        },
+        {
+          "t": 68.1,
+          "load1": 11.31,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 70.1,
+          "load1": 11.77,
+          "R": 4,
+          "D": 12,
+          "threads": 64
+        },
+        {
+          "t": 72.1,
+          "load1": 11.77,
+          "R": 10,
+          "D": 6,
+          "threads": 64
+        },
+        {
+          "t": 74.1,
+          "load1": 11.77,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 76.1,
+          "load1": 12.35,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 78.1,
+          "load1": 12.35,
+          "R": 14,
+          "D": 2,
+          "threads": 64
+        },
+        {
+          "t": 80.1,
+          "load1": 12.64,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 82.1,
+          "load1": 12.64,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 84.1,
+          "load1": 12.64,
+          "R": 12,
+          "D": 4,
+          "threads": 64
+        },
+        {
+          "t": 86.2,
+          "load1": 12.91,
+          "R": 14,
+          "D": 2,
+          "threads": 64
+        },
+        {
+          "t": 88.2,
+          "load1": 12.91,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 90.2,
+          "load1": 13.16,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 92.2,
+          "load1": 13.16,
+          "R": 12,
+          "D": 4,
+          "threads": 64
+        },
+        {
+          "t": 94.2,
+          "load1": 13.16,
+          "R": 9,
+          "D": 7,
+          "threads": 64
+        },
+        {
+          "t": 96.2,
+          "load1": 13.55,
+          "R": 11,
+          "D": 5,
+          "threads": 64
+        },
+        {
+          "t": 98.2,
+          "load1": 13.55,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 100.2,
+          "load1": 13.74,
+          "R": 10,
+          "D": 6,
+          "threads": 64
+        },
+        {
+          "t": 102.2,
+          "load1": 13.74,
+          "R": 11,
+          "D": 5,
+          "threads": 64
+        },
+        {
+          "t": 104.2,
+          "load1": 13.74,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 106.2,
+          "load1": 13.92,
+          "R": 11,
+          "D": 5,
+          "threads": 64
+        },
+        {
+          "t": 108.2,
+          "load1": 13.92,
+          "R": 13,
+          "D": 3,
+          "threads": 64
+        },
+        {
+          "t": 110.2,
+          "load1": 14.17,
+          "R": 7,
+          "D": 9,
+          "threads": 64
+        },
+        {
+          "t": 112.2,
+          "load1": 14.17,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 114.2,
+          "load1": 14.17,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 116.2,
+          "load1": 14.32,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 118.2,
+          "load1": 14.32,
+          "R": 13,
+          "D": 3,
+          "threads": 64
+        },
+        {
+          "t": 120.2,
+          "load1": 14.53,
+          "R": 12,
+          "D": 4,
+          "threads": 64
+        },
+        {
+          "t": 122.2,
+          "load1": 14.53,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 124.2,
+          "load1": 14.53,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 126.2,
+          "load1": 14.65,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 128.2,
+          "load1": 14.65,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 130.2,
+          "load1": 14.76,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 132.2,
+          "load1": 14.76,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 134.3,
+          "load1": 14.76,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 136.3,
+          "load1": 14.86,
+          "R": 16,
+          "D": 0,
+          "threads": 64
+        },
+        {
+          "t": 138.3,
+          "load1": 14.86,
+          "R": 15,
+          "D": 1,
+          "threads": 64
+        },
+        {
+          "t": 140.3,
+          "load1": 14.95,
+          "R": 9,
+          "D": 7,
+          "threads": 64
+        },
+        {
+          "t": 142.3,
+          "load1": 14.95,
+          "R": 3,
+          "D": 13,
+          "threads": 64
+        },
+        {
+          "t": 144.3,
+          "load1": 14.95,
+          "R": 1,
+          "D": 15,
+          "threads": 64
+        },
+        {
+          "t": 146.3,
+          "load1": 15.03,
+          "R": 2,
+          "D": 14,
+          "threads": 64
+        },
+        {
+          "t": 148.3,
+          "load1": 15.03,
+          "R": 2,
+          "D": 14,
+          "threads": 64
+        },
+        {
+          "t": 150.3,
+          "load1": 15.11,
+          "R": 3,
+          "D": 13,
+          "threads": 64
+        },
+        {
+          "t": 152.3,
+          "load1": 15.11,
+          "R": 1,
+          "D": 15,
+          "threads": 64
+        },
+        {
+          "t": 154.3,
+          "load1": 15.11,
+          "R": 2,
+          "D": 14,
+          "threads": 64
+        },
+        {
+          "t": 156.3,
+          "load1": 15.18,
+          "R": 2,
+          "D": 14,
+          "threads": 64
+        },
+        {
+          "t": 158.3,
+          "load1": 15.18,
+          "R": 2,
+          "D": 14,
+          "threads": 64
+        },
+        {
+          "t": 160.3,
+          "load1": 15.25,
+          "R": 4,
+          "D": 12,
+          "threads": 64
+        },
+        {
+          "t": 162.3,
+          "load1": 15.25,
+          "R": 3,
+          "D": 13,
+          "threads": 64
+        },
+        {
+          "t": 164.3,
+          "load1": 15.25,
+          "R": 3,
+          "D": 13,
+          "threads": 64
+        },
+        {
+          "t": 166.3,
+          "load1": 15.39,
+          "R": 9,
+          "D": 7,
+          "threads": 72
+        },
+        {
+          "t": 168.3,
+          "load1": 15.39,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 170.3,
+          "load1": 15.6,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 172.3,
+          "load1": 15.6,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 174.3,
+          "load1": 15.6,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 176.3,
+          "load1": 15.79,
+          "R": 8,
+          "D": 8,
+          "threads": 80
+        },
+        {
+          "t": 178.3,
+          "load1": 15.79,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 180.3,
+          "load1": 15.81,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 182.4,
+          "load1": 15.81,
+          "R": 7,
+          "D": 9,
+          "threads": 80
+        },
+        {
+          "t": 184.4,
+          "load1": 15.81,
+          "R": 8,
+          "D": 8,
+          "threads": 80
+        },
+        {
+          "t": 186.4,
+          "load1": 15.82,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 188.4,
+          "load1": 15.82,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 190.4,
+          "load1": 15.84,
+          "R": 7,
+          "D": 9,
+          "threads": 80
+        },
+        {
+          "t": 192.4,
+          "load1": 15.84,
+          "R": 11,
+          "D": 5,
+          "threads": 80
+        },
+        {
+          "t": 194.4,
+          "load1": 15.84,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 196.4,
+          "load1": 15.85,
+          "R": 1,
+          "D": 15,
+          "threads": 80
+        },
+        {
+          "t": 198.4,
+          "load1": 15.85,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 200.4,
+          "load1": 15.86,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 202.4,
+          "load1": 15.86,
+          "R": 7,
+          "D": 9,
+          "threads": 80
+        },
+        {
+          "t": 204.4,
+          "load1": 15.86,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 206.4,
+          "load1": 15.87,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 208.4,
+          "load1": 15.87,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 210.4,
+          "load1": 16.04,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 212.4,
+          "load1": 16.04,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 214.4,
+          "load1": 16.04,
+          "R": 7,
+          "D": 9,
+          "threads": 80
+        },
+        {
+          "t": 216.4,
+          "load1": 16.04,
+          "R": 1,
+          "D": 15,
+          "threads": 80
+        },
+        {
+          "t": 218.4,
+          "load1": 16.04,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 220.4,
+          "load1": 16.04,
+          "R": 8,
+          "D": 8,
+          "threads": 80
+        },
+        {
+          "t": 222.4,
+          "load1": 16.04,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 224.4,
+          "load1": 16.04,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 226.4,
+          "load1": 16.11,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 228.4,
+          "load1": 16.11,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 230.4,
+          "load1": 16.11,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 232.4,
+          "load1": 16.11,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 234.4,
+          "load1": 16.11,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 236.4,
+          "load1": 16.1,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 238.5,
+          "load1": 16.1,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 240.5,
+          "load1": 16.25,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 242.5,
+          "load1": 16.25,
+          "R": 7,
+          "D": 9,
+          "threads": 80
+        },
+        {
+          "t": 244.5,
+          "load1": 16.25,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 246.5,
+          "load1": 16.31,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 248.5,
+          "load1": 16.31,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 250.5,
+          "load1": 16.37,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 252.5,
+          "load1": 16.37,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 254.5,
+          "load1": 16.37,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 256.5,
+          "load1": 16.34,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 258.5,
+          "load1": 16.34,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 260.5,
+          "load1": 16.47,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 262.5,
+          "load1": 16.47,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 264.5,
+          "load1": 16.47,
+          "R": 3,
+          "D": 13,
+          "threads": 80
+        },
+        {
+          "t": 266.5,
+          "load1": 16.51,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 268.5,
+          "load1": 16.51,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 270.5,
+          "load1": 16.47,
+          "R": 1,
+          "D": 15,
+          "threads": 80
+        },
+        {
+          "t": 272.5,
+          "load1": 16.47,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 274.5,
+          "load1": 16.47,
+          "R": 2,
+          "D": 14,
+          "threads": 80
+        },
+        {
+          "t": 276.5,
+          "load1": 16.43,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 278.5,
+          "load1": 16.43,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 280.5,
+          "load1": 16.64,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 282.6,
+          "load1": 16.64,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 284.6,
+          "load1": 16.64,
+          "R": 6,
+          "D": 10,
+          "threads": 80
+        },
+        {
+          "t": 286.6,
+          "load1": 16.59,
+          "R": 5,
+          "D": 11,
+          "threads": 80
+        },
+        {
+          "t": 288.6,
+          "load1": 16.59,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 290.6,
+          "load1": 16.62,
+          "R": 4,
+          "D": 12,
+          "threads": 80
+        },
+        {
+          "t": 292.6,
+          "load1": 16.62,
+          "R": 14,
+          "D": 2,
+          "threads": 80
+        },
+        {
+          "t": 294.6,
+          "load1": 16.62,
+          "R": 16,
+          "D": 0,
+          "threads": 80
+        },
+        {
+          "t": 296.6,
+          "load1": 16.57,
+          "R": 15,
+          "D": 0,
+          "threads": 80
+        },
+        {
+          "t": 298.6,
+          "load1": 16.57,
+          "R": 1,
+          "D": 0,
+          "threads": 80
+        },
+        {
+          "t": 300.5,
+          "load1": 16.52,
+          "R": 0,
+          "D": 0,
+          "threads": 0
+        }
+      ]
+    }
+  ],
+  "worst_gap": 0.0,
+  "reproduced": true,
+  "lookahead_passed_all": true,
+  "answers": {
+    "i_more_than_one_core": false,
+    "i_cpu_over_wall_range": [
+      0.2583166103757727,
+      0.35584364522959194
+    ],
+    "ii_threads_with_cpu_besides_main": [
+      {
+        "batch": "S",
+        "group": "python3",
+        "cpu_seconds": 0.06,
+        "threads_per_process_max": 3,
+        "share_R": 0.0,
+        "share_D": 0.0,
+        "library": null
+      },
+      {
+        "batch": "P",
+        "group": "python3",
+        "cpu_seconds": 1.7800000000000005,
+        "threads_per_process_max": 3,
+        "share_R": 0.0001953125,
+        "share_D": 0.000390625,
+        "library": null
+      }
+    ],
+    "ii_cpu_main_seconds": 2621.62,
+    "ii_cpu_other_threads_seconds": 1.8400000000000005,
+    "iii_mean_threads_R": {
+      "S": 0.539568345323741,
+      "P": 8.370860927152318
+    },
+    "iii_mean_threads_D": {
+      "S": 0.4460431654676259,
+      "P": 7.311258278145695
+    },
+    "iii_workers": {
+      "S": 1,
+      "P": 16
+    },
+    "iv_serial_seconds": [
+      85.59048295021057,
+      83.87416481971741
+    ],
+    "iv_task102_serial_seconds": 255.6,
+    "iv_task103_parallel_seconds": 139.6
+  },
+  "seconds": 574.9513144493103
+}
