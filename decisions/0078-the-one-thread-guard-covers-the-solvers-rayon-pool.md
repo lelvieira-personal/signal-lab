@@ -19,3 +19,21 @@
 *What would reverse it.* Any reference run differing by more than 1e-9, or any golden moving, at `RAYON_NUM_THREADS=1`: then the edit is taken back, the guard stays as `0048` set it, and Cowork rules on the difference (whether to re-record under a new reference configuration, as `0048` item 3 did, is a separate ruling with its own reviewer); a lookahead failure; a serial run more than 1.5x slower than task 105's (260 to 320 s) at one thread with no throughput gain at 8 workers (then (a) on cost); the reviewer disagreeing; the owner striking it.
 
 *What it does not decide.* The solver (`params/constraints.yaml` stays as it is: the owner's file), any constraint level, `min_shuffles`, `g`, `fwer_alpha`, the gate, or the reading of task 106 against (b1) (all `0069` item 2). The nightly wrapper's own exports (`scripts/nightly/run.sh` line 35, protected) are not changed: every number goes through a `make` target, which carries `build.mk`'s exports; the wrapper's line is noted for the owner as tidy-up, not a gap.
+
+**Addendum of 2026-12-02 (Cowork, morning review): task 108's stop on "serial CPU/wall near 1.0".**
+
+**Delegated ruling, 2026-12-02, Cowork review**
+
+*The question.* Task 108 stopped at step 2 because a serial one-thread worker ran at CPU/wall 0.356 (main thread in state D about 45% of samples), not "near 1.0" as the task's text expected. Is that a fault, or a wrong expectation in Cowork's text?
+
+*Options.* (a) A fault: diagnose the wait before the guard is adopted. (b) A wrong expectation: the figure in the text was Cowork's guess and meant "no more than one core's work" (the test of a hidden pool); a figure under 1.0 is the run's own waiting, reported but not a stop; resume task 108 at step 3.
+
+*Choice: (b).*
+
+*Basis.* (1) What `0078` tests is that no second compute pool runs; the evidence for that is the thread count (4 before the first run, at most 5 after, against 36 in task 105) and CPU/wall at most 1.0, both met. A figure below 1.0 cannot come from a hidden pool. (2) The wait was already there: in task 105, with the pool, the main thread had about 125 s of CPU in 580 s of serial runs and 22% D; the pool's CPU hid it. (3) Every condition of `0078` that can move a number held: all ten referenced runs equal their references with a gap of exactly 0, lookahead passed on all 18 runs, and the cost condition is not met in reverse (serial runs were 84 to 86 s, about 3x faster than task 105's 260 to 320 s). (4) A wait in state D changes when a step finishes, not what it computes; reproduction at gap 0 at 1 and 16 workers is the direct test of that.
+
+*Which numbers it can move.* None. It corrects a task's expected figure. The goldens condition of `0078` is still untested and is still tested by task 108's `check-full`.
+
+*What would reverse it.* A golden moving or any reference gap above 1e-9 in the resumed task (then `0078`'s own reversal applies); CPU/wall above about 1.1 on a serial run at one solver thread (a pool the guard misses).
+
+*Reviewer.* Not required under `0069` item 4: it changes no code, golden, store or level, and no number can move by it. The wait itself (I/O or page faults on the `/mnt/c` mount, or WSL accounting) is a throughput question, not a correctness one; it is noted for later and does not block task 106.

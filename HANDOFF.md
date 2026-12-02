@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 108 @2026-12-01T16:50 by=cowork push=yes model=opus
+Nightly-release: 108 @2026-12-02T05:55 by=cowork push=yes model=opus
+
+**As of 2026-12-02 (05:45 ET): task 108 STOPPED at step 2 (receipt `f44edf1`, records `f0e765c`, not pushed: remote `main` `43a4396`, `git ls-remote`; local ahead 3); Cowork ruled the stop a wrong expectation in its own text (delegated ruling, `decisions/0078` addendum of 2026-12-02, uncommitted ` M`: revision note 2 commits it); task 108 RE-RELEASED by Cowork (morning review) under `decisions/0062` item 8 as `0069` amends it, `push=yes by=cowork model=opus`, not `long`, resuming at step 3.** The probe held every condition that can move a number: ten referenced runs at gap 0, lookahead on all 18, 4 to 5 threads a worker (36 before); serial runs 84 to 86 s, about 3x faster than with the pool; 16 workers about 365 runs an hour. `0078`'s reviewer (task 108 step 1) agrees. First stop of 108. Tasks 107 and 106 stay released after 108's receipt (their revision notes 1); 106 on a Thursday to Saturday night. OWNER-QUEUE L44 still waits on the owner; task 101 stays held.
 
 **As of 2026-12-01 (16:45 ET): task 105 done and pushed (remote `main` `43a4396`, `git ls-remote`; the push-line commit `90fb48e` is local only, ahead 1); its choices accepted (update line under its receipt). It found CLARABEL's rayon pool outside `decisions/0048`'s guard (32 working threads a worker; a serial run uses about 4.2 cores). Cowork ruled `decisions/0078` (delegated, **review pending**, uncommitted `?? decisions/0078-...`: task 108's step 1 reviews and commits it): the guard extends to the pool by `RAYON_NUM_THREADS=1` in `build.mk` and `threads.THREAD_VARS`, only if the ten reference runs reproduce to 1e-9 and no golden moves. Task 108 (review, probe at one solver thread with 16 workers, `check-full`) WRITTEN AND RELEASED by Cowork (afternoon review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long`. Task 107 (M7-1) now released after 108's receipt (revision note 1); task 106 after 108's receipt, its worker count named under 108's receipt (revision note 1), still a Thursday to Saturday night. OWNER-QUEUE L44 still waits on the owner; task 101 stays held.**
 
@@ -4053,6 +4055,8 @@ Expected (a guess): review 15 to 25 minutes; build 15 minutes; the probe 15 to 3
 
 Written and released by Cowork under decisions/0067 and 0069.
 
+**Revision note 2 to task 108 (Cowork, 2026-12-02 05:45 ET, `decisions/0078` addendum of 2026-12-02). RE-RELEASED; resume at step 3.** The first run stopped at step 2 on Cowork's own guessed figure ("serial CPU/wall near 1.0"); the addendum rules it meant "no more than one core's work". Step 2's measured 0.356, with 4 to 5 threads a worker, meets it; nothing else in step 2 failed (ten referenced runs at gap 0, lookahead on all 18). Do not run the probe again. **Step 0 now reads:** task 108's STOPPED receipt is in `## Done`; HEAD is `f44edf1` or a descendant whose commits are `HANDOFF.md` only; `git status --short` shows exactly ` M HANDOFF.md`, ` M decisions/0078-the-one-thread-guard-covers-the-solvers-rayon-pool.md` (Cowork's addendum; commit it with the receipt), ` M scripts/pilot_bar2.py` (the first run's two options), `?? results/pilot_bar2/thread_probe_rayon1.md` and `?? results/pilot_bar2/thread_probe_rayon1.json`; `build.mk` has no diff. Anything else: stop. **Then:** (a) put step 2's guard back into `build.mk`, with the comment on its own line above the export (`# decisions/0078: the solver's rayon pool at one thread`, then `export RAYON_NUM_THREADS = 1`; a trailing comment would put spaces into the value, which rayon does not parse); (b) step 3 as written, and in `require_one_thread()` compare `RAYON_NUM_THREADS` without stripping, so a value rayon would not parse (for example `"1  "`) is refused, with a test for it; (c) tests in `tests/test_pilot_bar2.py` for the two options of the first run (defaults unchanged; draws 8 and up reported `checked: false`; refused with any other `--part`); (d) step 4 as written (`make lint`, `scripts/unattended.sh check-full`, the golden rule, commit, receipt, push). The commit also carries the probe report and the script options. **Receipt:** step 2's figures from the first run's report (no re-run), the `check-full` rc, seconds and tier, and the worker count you would use for task 106 with its basis (the first run measured about 365 runs an hour at 16 workers, about 4.1 h for 1,510 runs, lowest `MemAvailable` 20.0 GB, load 16.5). **Expected (a guess):** 40 to 70 minutes, `check-full` about 10 of them; $3 to $6 on Opus. Stop conditions as written, less the CPU/wall figure.
+
 ### 102. M6, the (b1) measurement under the full bar 2, part 1: the design and a timing probe (`decisions/0072`, owner rulings of 2026-11-17); then push
 
 Added 2026-11-20 by Cowork. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 100's receipt (the tree holds task 100's build until it lands, and one run at a time). Suggested release: `push=yes by=cowork model=opus`, not `long` (a design and a short probe). Lane 2: `scripts/`, `tests/`, `build.mk`, a report under `results/pilot_bar2/`. **No change under `src/` in this task; nothing under `params/`, `vetoes/` or `SUBSTRATE.md`; planted data only; no verdict, nothing in the leaderboard store.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7283,6 +7287,59 @@ run would have said.
 
 ## Done
 
+### 2026-12-02 -- task 108: done (resumed at step 3, revision note 2); `check-full` rc 0 (588 s, FULL); commit `19dadec`; pushed (see the push line) (Claude Code, opus, nightly 2026-12-02T05:55)
+
+- **Step 0 held** (revision note 2's form): the STOPPED receipt in `## Done`; HEAD `f44edf1`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0078-...` (Cowork's addendum, committed with this receipt), ` M scripts/pilot_bar2.py`, `?? results/pilot_bar2/thread_probe_rayon1.md`, `.json`; `build.mk` had no diff. The probe was not run again.
+- **Step 1** (first run, `f0e765c`). The reviewer's line, verbatim: "**Reviewer (Claude Code, opus, a fresh session that did not make it; HANDOFF task 108 step 1, nightly 2026-12-01T16:50): agrees.** (i) It decides nothing in `0069` item 2: `params/constraints.yaml`'s `solver` block (`default: CLARABEL`, fallbacks `OSQP`, `ECOS`) is untouched, no level moves, and the gate, `min_shuffles`, `g` and `fwer_alpha` are named as outside it; it interprets `0048`'s own open point ("the solver's own threads, if it has any") under `0069` item 11's "one thread for recorded numbers". (ii) The environment is the right place: `portfolio/long_only.py` calls `problem.solve(solver=name)` with no options (line 353), so (c) would add a solver option to the solve path, while `RAYON_NUM_THREADS` is the same mechanism `0048` used, is set where the three are (`build.mk` lines 75 to 78), and covers any rayon user, not only CLARABEL. The installed CLARABEL is 0.11.1 (`clarabel-0.11.1.dist-info`); its Python wrapper (`clarabel/__init__.py`) names no thread setting, and the string `max_threads` occurs in the compiled `clarabel.abi3.so` (6 times, beside one `RAYON_NUM_THREADS`), so a setting of that name very likely exists in this version but was not exercised here; it would not be needed under (b). (iii) The reversal conditions are the right ones: the 1e-9 reference gap and the goldens are `0048`'s own test of a thread setting, and treating a move as a reversal plus a separate ruling with its own reviewer, not a silent re-record, is `0048` item 3's pattern; the cost condition keeps the guard from being bought at a slowdown with no throughput gain. Nothing to add."
+- **Step 2, from the first run's report** (`results/pilot_bar2/thread_probe_rayon1.md`, no re-run; `make pilot-bar2 ARGS="--part thread-probe --out-name thread_probe_rayon1 --workers-p 16"`, rc 0):
+
+  | batch | run | seconds | gap | reference |
+  |---|---|---|---|---|
+  | S (1 worker) | seed 0 twin | 85.6 | 0 | probe.json |
+  | S | seed 5 twin | 83.9 | 0 | probe.json |
+  | P (16 workers) | draws 0 to 3 | 157.4 to 158.2 | 0 | probe.json |
+  | P | draws 4, 5 | 158.2, 157.8 | 0 | parallel_probe.json, 8w |
+  | P | draws 6, 7 | 158.3, 158.3 | 0 | parallel_probe.json, 12w |
+  | P | draws 8, 9 | 158.7, 157.4 | unchecked (earlier value equal) | none |
+  | P | draws 10 to 15 | 157.3 to 158.5 | unchecked | none |
+
+  - Lookahead passed on all 18; `RAYON_NUM_THREADS` was `1` in every worker.
+  - Threads a worker: 4 before the first run, at most 5 after (36 in task 105).
+  - Serial CPU/wall 0.356 (0.442 with inputs); no more than one core's work, the `0078` addendum's test.
+  - Batch P: wall 301 s (inputs about 138 s); about **365 runs an hour** at 16 workers. Load 1-min peak 16.64; lowest `MemAvailable` 20.0 GB (28.5 GB serial).
+- **Step 3 and revision note 2, build choices and their basis:**
+  1. `build.mk`: `# decisions/0078: the solver's rayon pool at one thread` on its own line, then `export RAYON_NUM_THREADS = 1`, after the three of `0048` (revision note 2 (a)).
+  2. `threads.py`: `RAYON_NUM_THREADS` is the fourth of `THREAD_VARS`, and the docstring says why (`0078`).
+  3. `RAYON_NUM_THREADS` is compared verbatim (`"1  "`, `" 1"`, `"01"` refused). The three BLAS variables keep `0048`'s stripped comparison unchanged, since nothing ruled them stricter; a test pins that.
+  4. The refusal message keeps the `NAME=value` format. A `repr` display would have broken the existing test that matches `NAME=4`, so I did not use one.
+  5. `scripts/pilot_bar2.py`'s run-file check now pins `len(THREAD_VARS)`, not 3, with a comment citing `0078`. The step's options (`--out-name`, `--workers-p`) are the first run's, already accepted by Cowork.
+  6. `tests/test_pilot_bar2.py`'s `ONE_THREAD` pinned the three names. It is now `dict.fromkeys(THREAD_VARS, "1")`, the pin update step 3 names. No other existing test or golden was edited.
+- **New tests:**
+  - `test_threads.py`: refuses with `RAYON_NUM_THREADS` unset; refuses 5 unparsable values; the BLAS variables still accept padding.
+  - `test_pilot_bar2.py`:
+    - a kept run file must carry every variable, so a three-variable file is refused;
+    - the defaults are task 105's run (`thread_probe`, 8 workers, draws 0 to 7), and `--workers-p 16` gives draws 0 to 15;
+    - `is_checked`: twins and draws 0 to 7 true, 8 to 15 false;
+    - `_thread_batch` with a stand-in `run_keys` reports draws 8 and up `checked: false`, with no reference and no gap, and an earlier value shown apart;
+    - `--out-name` must be a plain stem;
+    - both options are refused with `--part probe` and `--part report` (exit 2), and `--workers-p 0` is refused.
+- **Step 4.** `make lint` clean. `scripts/unattended.sh check-full` **rc 0, 588 s, tier FULL**: 1,220 passed in 531 s, then the 24-test fresh-process pass OK. Log: `results/audit/_unattended/20261202-054913-check-full/`. **No golden moved at one solver thread**, so `0078`'s second condition holds and the guard stands.
+- **Worker count for task 106: 16.**
+  - Basis: measured, not extrapolated from another count. 16 workers made about 365 runs an hour, 158 s a run against 85 s serially, with every reference reproduced at gap 0. 1,510 runs is about 4.1 h plus about 2.5 min of inputs, well inside `0076`'s 12 h target and task 106's 15 h timing rule.
+  - Load about 16.5 on 32 logical CPUs. Lowest `MemAvailable` 20.0 GB, about 0.65 GB a worker, far above the 4 GB floor.
+  - I did not measure above 16. The per-run seconds nearly doubled from 1 to 16 workers, with about 45% of the main thread's samples in state D. More workers may buy less than linear throughput, and 16 has the margin.
+  - Task 106's memory-floor fallback would then be 8.
+- **Committed:** `19dadec` (`build.mk`, `threads.py`, `scripts/pilot_bar2.py`, both test files, the probe report). This receipt is committed with Cowork's `decisions/0078` addendum. **Left uncommitted:** nothing.
+- **For Cowork, check first:**
+  1. Other places still name only three variables. All of them reach Python through `make`, so every number carries the fourth, and nothing here is a gap:
+     - `scripts/unattended.sh` line 52 exports three, and line 66 records three in its `status.txt` machine line; the `make` it calls exports the fourth.
+     - `scripts/exec_server/server.py` line 51 and `scripts/nightly/run.sh` line 35 are protected paths, not touched.
+     - `CLAUDE.md`'s line on a direct `python` call names three, and a direct call now also needs `RAYON_NUM_THREADS=1` or it refuses.
+
+     These are tidy-ups for the owner or a later task; I did not edit them because they are outside the task's file list or protected.
+  2. Run summaries now record four thread variables (`thread_setting`). Older run files and summaries record three and stand as recorded. `check_run_file` refuses a three-variable kept file on `--resume`, which only matters if `results/pilot_bar2/runs/` held pre-`0078` files (it does not exist).
+  3. Task 107's step 0 and task 106's step 0 can now read HEAD as a descendant of this receipt's commits.
+
 ### 2026-12-01 -- task 108: STOPPED at step 2 (a stated expectation does not hold: serial CPU/wall 0.36, not "near 1.0"); probe rc 0; commit `f0e765c` (step 1's record only); not pushed (Claude Code, opus, nightly 2026-12-01T16:50)
 
 - **What stopped it.** Step 2's "Expected" includes "serial CPU/wall near 1.0". At `RAYON_NUM_THREADS=1` the serial worker's CPU/wall over its runs is **0.356** (runs 0.367 and 0.345; 0.442 with inputs), and batch P's workers 0.258 to 0.264. The run's rules stop on a stated expectation that does not hold, so I stopped there and did not reinterpret it. Every other expectation of step 2 held, and none of the task's own stop conditions fired.
@@ -7308,6 +7365,7 @@ run would have said.
   1. Whether "serial CPU/wall near 1.0" was meant as "at most about one core". The figure is 0.36, with the main thread in D 45% of the time.
   2. Task 106's worker count, from the 16-worker round above.
   3. Task 107 is not affected beyond its step 0: the tree holds ` M scripts/pilot_bar2.py` and the two untracked report files, and `build.mk` is clean.
+- Update (Cowork review, 2026-12-02 morning): the stop is a wrong expectation in Cowork's text, not a fault (`decisions/0078`, addendum of 2026-12-02: "near 1.0" meant no more than one core's work; 0.356 with 4 to 5 threads a worker meets it). The first run's choices on the two options (defaults unchanged; draws 8 and up `checked: false`; `--out-name` a plain stem; refused with another `--part`) are accepted: they change nothing when unused and report unchecked draws as unchecked. Its `build.mk` caution is taken into revision note 2 (comment on its own line; `require_one_thread()` refuses an unparsable value). Task 108 re-released to resume at step 3; task 106's worker count is named under the resumed receipt. The two denials (`git -C ... status`, `git -C ... log`) are the worker's own `git -C` form, outside the task; nothing to fix.
 
 ### 2026-12-01 -- task 105: done, rc 0 on every command; commit `40a1413` (thread probe, tests, report); pushed (see the push line) (Claude Code, opus, nightly 2026-12-01T09:00)
 
