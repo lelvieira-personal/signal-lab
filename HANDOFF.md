@@ -7339,6 +7339,7 @@ run would have said.
      These are tidy-ups for the owner or a later task; I did not edit them because they are outside the task's file list or protected.
   2. Run summaries now record four thread variables (`thread_setting`). Older run files and summaries record three and stand as recorded. `check_run_file` refuses a three-variable kept file on `--resume`, which only matters if `results/pilot_bar2/runs/` held pre-`0078` files (it does not exist).
   3. Task 107's step 0 and task 106's step 0 can now read HEAD as a descendant of this receipt's commits.
+- **Push:** `git push origin main` printed `43a4396..71aa071  main -> main` (fast-forward; it carries `90fb48e`, `f0e765c`, `f44edf1`, `19dadec` and `71aa071`). This push-line commit is local only.
 
 ### 2026-12-01 -- task 108: STOPPED at step 2 (a stated expectation does not hold: serial CPU/wall 0.36, not "near 1.0"); probe rc 0; commit `f0e765c` (step 1's record only); not pushed (Claude Code, opus, nightly 2026-12-01T16:50)
 
