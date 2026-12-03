@@ -35,7 +35,7 @@ import copy
 import dataclasses
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -44,21 +44,30 @@ import pandas as pd
 from signal_lab.audit.axis_signals import plant_axis_signal, realised_ic
 from signal_lab.audit.ladder import (
     AuditCell,
-    AuditUniverse,
     audit_cost_model,
     resolve_shadow_form,
     resolve_vol_overlay,
     risk_calibration,
     rolling_annual_turnover_quantile,
 )
-from signal_lab.characteristics.exposures import VIEW_REGIONS, ExposureMatrixMissing
 from signal_lab.harness.engine import constant_exposures, run_walk_forward
+
+# decisions/0077 Q2 (HANDOFF task 107): the run inputs live in `harness.phase2_inputs`, so a
+# registered run uses the universe, costs and inputs the pilot accepted; the names stay here.
+from signal_lab.harness.phase2_inputs import (  # noqa: F401  (re-exported for the pilot's callers)
+    BENCHMARK_EQUITY,
+    Phase2Inputs,
+    RowedUniverse,
+    build_inputs,
+    clear_usage,
+    factor_covariance,
+    overlay_scalars,
+)
 from signal_lab.harness.run_context import RunContext
 from signal_lab.loaders.base import ReturnPanel
 from signal_lab.loaders.holdout import enforce_holdout
 from signal_lab.params import Params
 from signal_lab.portfolio import alpha as alpha_mod
-from signal_lab.portfolio.covariance import ledoit_wolf, volatility_scalar
 from signal_lab.portfolio.phase2 import Phase2Rule
 from signal_lab.stats.blocks import BASELINE_STREAM
 
@@ -94,7 +103,7 @@ PRIOR_MULTIPLIERS = (0.5, 2.0)
 SMOKE_ICS = (0.0, 0.35)
 SMOKE_SEEDS = (0,)
 AXIS_OF_EXPRESSION = {"directional": "duration", "cross_sectional": "region"}
-BENCHMARK_EQUITY = "NDUEACWF"
+PilotInputs = Phase2Inputs  # the pilot's name for the moved inputs (HANDOFF task 107)
 
 # Every field a pilot row carries (HANDOFF task 90 step 2); the tests check them.
 ROW_FIELDS = (
@@ -483,173 +492,6 @@ def with_ic_prior(params: Params, value: float) -> Params:
     constraints = copy.deepcopy(params.constraints)
     constraints.setdefault("views", {})["ic_prior"] = float(value)
     return dataclasses.replace(params, constraints=constraints)
-
-
-class RowedUniverse:
-    """
-    The audit universe with decisions/0059 C's holdable set: `holdable` is the audit's, less the
-    instruments with no exposure row at the date of the last `covariance` call (the rebalance
-    step always asks for the covariance before it reads `holdable`). Everything else, the
-    covariance cache included, is the wrapped universe's.
-    """
-
-    def __init__(self, universe: AuditUniverse, rowed: dict[pd.Timestamp, frozenset[str]]):
-        self._u = universe
-        self._rowed = rowed
-        self._date: pd.Timestamp | None = None
-
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._u, name)
-
-    def covariance(self, date, vol_halflife=None, vol_overlay="per_series"):
-        self._date = pd.Timestamp(date)
-        return self._u.covariance(date, vol_halflife, vol_overlay)
-
-    @property
-    def holdable(self) -> list[str]:
-        if self._date is None:
-            return list(self._u.holdable)
-        rows = self._rowed.get(self._date, frozenset())
-        return [h for h in self._u.holdable if h in rows]
-
-
-@dataclass
-class PilotInputs:
-    """Everything a pilot run needs that does not depend on the run."""
-
-    universe: AuditUniverse
-    exposures: Any
-    factors: pd.DataFrame  # the six weekly factors, the store's factor set, full history
-    overlay: pd.Series  # the scalar overlay by universe date (NaN before a full window)
-    rowed: dict[pd.Timestamp, frozenset[str]]
-    duration_factor: pd.DataFrame  # one column, "duration"
-    region_factor: pd.DataFrame  # one column per view region
-    duration_sigma: pd.Series
-    region_sigma: pd.DataFrame
-    notes: dict[str, Any] = field(default_factory=dict)
-
-
-def clear_usage(exposures: Any) -> pd.DataFrame:
-    """The exposure map's usage log so far, then emptied so one run's rows stay one run's."""
-    usage = exposures.usage()
-    log = getattr(exposures, "_usage", None)
-    if isinstance(log, list):
-        log.clear()
-    return usage
-
-
-def overlay_scalars(universe: AuditUniverse, params: Params) -> pd.Series:
-    """
-    The scalar overlay `s(t)` the solver's covariance carries at each universe date
-    (`trailing_covariance`'s `scalar` branch: the window, the live-at-start and 90% rules, the
-    Ledoit-Wolf matrix, `volatility_scalar`), NaN where the window is short. Refused unless
-    params' overlay is the scalar form (decisions/0042).
-    """
-    halflife, form = resolve_vol_overlay(AuditCell(0.0, PILOT_HORIZON, 0), params)
-    if halflife is None or form != "scalar":
-        raise ValueError(f"the pilot expects the scalar overlay of decisions/0042, got {form!r}")
-    weekly = universe.weekly[universe.holdable]
-    out = pd.Series(np.nan, index=weekly.index, dtype=float)
-    for i, date in enumerate(weekly.index):
-        if i + 1 < universe.window:
-            continue
-        history = weekly.iloc[i + 1 - universe.window : i + 1]
-        present = history.notna()
-        keep = history.columns[present.iloc[0] & (present.mean(axis=0) >= 0.9)]
-        if len(keep) == 0:
-            continue
-        block = history[keep].fillna(0.0)
-        out[date] = volatility_scalar(ledoit_wolf(block), block, halflife)
-    return out
-
-
-def build_inputs(
-    universe: AuditUniverse,
-    exposures: Any,
-    factors: pd.DataFrame,
-    params: Params,
-    benchmark_equity: str = BENCHMARK_EQUITY,
-    overlay: pd.Series | None = None,
-) -> PilotInputs:
-    """The truths' factors, their `sigma`, the overlay and the rowed sets, once per universe."""
-    dates = universe.weekly.index
-    rowed: dict[pd.Timestamp, frozenset[str]] = {}
-    cells: dict[pd.Timestamp, pd.DataFrame] = {}
-    for date in dates:
-        try:
-            region_cells = exposures.axis("region", date)
-        except ExposureMatrixMissing:
-            rowed[pd.Timestamp(date)] = frozenset()
-            continue
-        rowed[pd.Timestamp(date)] = frozenset(map(str, exposures.at(date).index))
-        cells[pd.Timestamp(date)] = region_cells
-    clear_usage(exposures)
-
-    if benchmark_equity not in universe.weekly.columns:
-        raise ValueError(f"the universe's weekly frame has no {benchmark_equity!r} column")
-    members = {r: set() for r in VIEW_REGIONS}
-    for frame in cells.values():
-        for region in VIEW_REGIONS:
-            if region in frame.columns:
-                members[region] |= set(frame.index[frame[region] > 0].astype(str))
-    every = sorted(set().union(*members.values()) & set(universe.weekly.columns))
-    presence = pd.DataFrame(
-        {s: [s in rowed.get(pd.Timestamp(d), frozenset()) for d in dates] for s in every},
-        index=dates,
-    )
-    masked = universe.weekly[every].where(presence) if every else pd.DataFrame(index=dates)
-    masked = masked.join(universe.weekly[[benchmark_equity]])
-    region_factor = pd.DataFrame(
-        {
-            r: alpha_mod.relative_factor(masked, sorted(members[r] & set(every)), benchmark_equity)
-            for r in VIEW_REGIONS
-            if members[r] & set(every)
-        },
-        index=dates,
-    )
-
-    if overlay is None:
-        overlay = overlay_scalars(universe, params)
-    overlay = overlay.reindex(dates)
-    duration = (-factors["real_yield"]).rename("duration")
-    duration_factor = duration.reindex(dates).to_frame()
-    unscaled = alpha_mod.factor_sigma(factors, "duration", params).reindex(dates)
-    duration_sigma = (unscaled * overlay).rename("duration")
-    region_sigma = pd.DataFrame(
-        {r: alpha_mod.relative_sigma(region_factor[r], params) * overlay for r in region_factor},
-        index=dates,
-    )
-    notes = {
-        "dates": len(dates),
-        "dates_without_duration_factor": int(duration_factor["duration"].isna().sum()),
-        "region_members": {r: len(members[r] & set(every)) for r in VIEW_REGIONS},
-        "dates_without_rows": int(sum(1 for d in dates if not rowed[pd.Timestamp(d)])),
-    }
-    return PilotInputs(
-        universe=universe,
-        exposures=exposures,
-        factors=factors,
-        overlay=overlay,
-        rowed=rowed,
-        duration_factor=duration_factor,
-        region_factor=region_factor,
-        duration_sigma=duration_sigma,
-        region_sigma=region_sigma,
-        notes=notes,
-    )
-
-
-def factor_covariance(inputs: PilotInputs, date: pd.Timestamp, params: Params) -> pd.DataFrame:
-    """The six factors' trailing covariance at `date`, ddof=0, times the overlay squared."""
-    window = int(params.require("audit.covariance.window_periods"))
-    history = inputs.factors.loc[inputs.factors.index <= pd.Timestamp(date)].tail(window).dropna()
-    if len(history) < 2:
-        raise ValueError(f"no factor history at {pd.Timestamp(date).date()}")
-    x = history.to_numpy(float)
-    x = x - x.mean(axis=0)
-    cov = pd.DataFrame(x.T @ x / len(x), index=history.columns, columns=history.columns)
-    s = float(inputs.overlay.get(pd.Timestamp(date), np.nan))
-    return cov * (s * s if np.isfinite(s) else 1.0)
 
 
 def _clip_panel(panel: ReturnPanel, last: pd.Timestamp) -> ReturnPanel:

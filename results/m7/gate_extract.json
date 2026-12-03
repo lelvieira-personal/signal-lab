@@ -1,0 +1,70 @@
+{
+  "part": "extract",
+  "reference_run": "A-20261120-171852",
+  "tolerance": 1e-09,
+  "passed": true,
+  "cells": [
+    {
+      "key": "region-xs_ic0.35_h13_s15",
+      "net_ir": 0.1868609239112414,
+      "reference": 0.1868609239112414,
+      "gap": 0.0,
+      "lookahead_passed": true,
+      "lookahead_detail": "4932 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "seconds": 95.60247039794922
+    },
+    {
+      "key": "region-xs_ic0.35_h13_s15_baseline",
+      "net_ir": 0.0013497466496314749,
+      "reference": 0.0013497466496314,
+      "gap": 7.48099499014998e-17,
+      "lookahead_passed": true,
+      "lookahead_detail": "4932 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "seconds": 92.99301052093506
+    },
+    {
+      "key": "region-xs_ic0.00_h13_s15",
+      "net_ir": -0.09549241516018778,
+      "reference": -0.0954924151601877,
+      "gap": 8.326672684688674e-17,
+      "lookahead_passed": true,
+      "lookahead_detail": "4932 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "seconds": 93.2917890548706
+    },
+    {
+      "key": "region-xs_ic0.00_h13_s15_baseline",
+      "net_ir": -0.1305580761632058,
+      "reference": -0.1305580761632058,
+      "gap": 0.0,
+      "lookahead_passed": true,
+      "lookahead_detail": "4932 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "seconds": 88.43638253211975
+    }
+  ],
+  "inputs_seconds": 101.84049391746521,
+  "total_seconds": 472.2741765975952,
+  "load_before": "0.18 0.30 0.85 1/457 2926",
+  "load_after": "1.00 0.91 0.95 1/449 3123",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "setup": {
+    "universe": "RowedUniverse",
+    "costs": "CostModel",
+    "spread_multiplier": 1.0,
+    "solver": "auto",
+    "shadow_form": "created",
+    "shadow_coeff": 40.0,
+    "vol_halflife": 26.0,
+    "vol_overlay": "scalar",
+    "per_rebalance_cap": null,
+    "turnover_cap": null,
+    "rebalance_day": "FRI",
+    "cash_instrument": "LD20TRUU",
+    "amortise_costs": true,
+    "free_first_book": false
+  }
+}

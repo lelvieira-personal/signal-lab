@@ -206,6 +206,9 @@ pilot-bar2: ## phase-2 pilot, (b1) under the full bar 2: the timing probe, two I
 pilot-first-dates: ## phase-2 pilot probe: the first 30 rebalance dates of three arms and the timing of eight runs -- results/pilot_first_dates/ (HANDOFF task 95)
 	$(PY) --group dev python scripts/pilot_first_dates_probe.py $(if $(ARGS),$(ARGS))
 
+m7-gate: ## M7's reproduction gate: the four seed-15 region cells of the acceptance run to 1e-9; ARGS="--part extract" -- results/m7/ (HANDOFF task 107, decisions/0077)
+	$(PY) --group dev python scripts/m7_gate.py $(if $(ARGS),$(ARGS))
+
 audit: ## the ruler audit on the Bloomberg snapshot (decisions/0023); hours, not minutes
 	$(PY) --group dev python scripts/run_audit.py --source bloomberg
 
