@@ -7331,7 +7331,7 @@ run would have said.
   2. The reviewer's (ii) is for M7-2. Through `run_experiment` with the `ExposureMap`, an engine date with no store week raises where the pilot ran. With the planted cells it should not occur (the pilot's `notes` count `dates_without_rows`), but it is an exception path, not a number.
   3. A `sed -i` I tried for the block removal was denied (it is not on the allow list), so I made the same removal with the editor. Nothing was worked around.
   4. The new files were written LF, and git converts them on checkout (`core.autocrlf`).
-- **Push:** see the push line below.
+- **Push:** `git push origin main` printed `71aa071..5be6bec  main -> main` (fast-forward; it carries `d34e5fa`, `500c46a`, `781d611` and `5be6bec`). This push-line commit is local only.
 
 ### 2026-12-02 -- task 108: done (resumed at step 3, revision note 2); `check-full` rc 0 (588 s, FULL); commit `19dadec`; pushed (see the push line) (Claude Code, opus, nightly 2026-12-02T05:55)
 
