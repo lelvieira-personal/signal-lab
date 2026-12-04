@@ -1,0 +1,29 @@
+{
+  "key": {
+    "expression": "directional",
+    "ic": 0.0,
+    "h": 13,
+    "seed": 0,
+    "kind": "live",
+    "d": null
+  },
+  "file": "dir_ic0.00_h13_s0_live.json",
+  "net_ir": 0.4759781386915371,
+  "realised_ic": -5.0908896113825e-17,
+  "lookahead_passed": true,
+  "n_solves": 822,
+  "solve_seconds": 201.24401121198025,
+  "cell_key": "duration-dir_ic0.00_h13_s0",
+  "seconds": 215.53290677070618,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "pid": 7192,
+  "init_seconds": 144.22743678092957,
+  "peak_rss_mb": 614.21484375,
+  "load_start": "15.68 6.89 2.67 16/553 7306",
+  "load_end": "16.47 11.72 5.49 12/570 7400"
+}

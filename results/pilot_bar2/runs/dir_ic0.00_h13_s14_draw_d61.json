@@ -1,0 +1,29 @@
+{
+  "key": {
+    "expression": "directional",
+    "ic": 0.0,
+    "h": 13,
+    "seed": 14,
+    "kind": "draw",
+    "d": 61
+  },
+  "file": "dir_ic0.00_h13_s14_draw_d61.json",
+  "net_ir": 0.48291496681278717,
+  "realised_ic": -0.07198439293902133,
+  "lookahead_passed": true,
+  "n_solves": 822,
+  "solve_seconds": 158.61004686399974,
+  "cell_key": "duration-dir_ic0.00_h13_s14_baseline",
+  "seconds": 166.01586318016052,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "pid": 7182,
+  "init_seconds": 146.75198984146118,
+  "peak_rss_mb": 665.21875,
+  "load_start": "16.74 16.49 16.41 4/564 13345",
+  "load_end": "16.33 16.40 16.38 7/571 13404"
+}

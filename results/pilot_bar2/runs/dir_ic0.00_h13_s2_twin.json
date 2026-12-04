@@ -1,0 +1,29 @@
+{
+  "key": {
+    "expression": "directional",
+    "ic": 0.0,
+    "h": 13,
+    "seed": 2,
+    "kind": "twin",
+    "d": null
+  },
+  "file": "dir_ic0.00_h13_s2_twin.json",
+  "net_ir": 0.6049688473632523,
+  "realised_ic": 0.03347302079829349,
+  "lookahead_passed": true,
+  "n_solves": 822,
+  "solve_seconds": 201.05924391013832,
+  "cell_key": "duration-dir_ic0.00_h13_s2_baseline",
+  "seconds": 214.5718171596527,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "pid": 7194,
+  "init_seconds": 144.44043684005737,
+  "peak_rss_mb": 612.6015625,
+  "load_start": "15.68 6.89 2.67 16/553 7306",
+  "load_end": "16.47 11.72 5.49 13/570 7400"
+}
