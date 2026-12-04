@@ -7489,7 +7489,7 @@ run would have said.
   1. **`check-full` took 1123 s, against 588 s on 2026-12-02.** Most of the rise is the new `honest_run` fixture in `tests/test_signals_contract.py` (318 s of setup in the suite, about 60 s when the file runs alone; it is marked slow). If that is too much, a shorter synthetic universe for that fixture is a small test-only change.
   2. **A run through `run_experiment` took 145 to 173 s, against 88 to 96 s through `run_pilot_cell` in task 107.** Probably the `ExposureMap` called at every engine date, plus the reports. It moves no number (gaps at 1e-17), but it matters when M8 is sized.
   3. The missing `OptimiserMissing` test (above) and choice 2 (`Phase2InputsMissing`, and the factor loader still in `scripts/`) for M8.
-- **Push:** see the line below.
+- **Push:** `git push origin main` printed `43f145b..a01f852  main -> main` (fast-forward; it carried `2c70b8c`, `211778f` and the receipt commit `a01f852`). This push line's commit is local only.
 
 ### 2026-12-04 -- task 106: done (the measurement); `make pilot-bar2 ARGS="--part measure --workers 16"` rc 0, 1,510 runs, lookahead on all; `--part report` rc 0; seed 0's twin at gap 0; commit `48226de`; pushed (see below) (Claude Code, opus, nightly 2026-12-03T16:45)
 
