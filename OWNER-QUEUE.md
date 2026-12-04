@@ -19,6 +19,17 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
+### L45. Duration directional: read task 106's measurement against (b1)'s 10%, and decide task 101 (`decisions/0072`, owner rulings of 2026-11-17)
+Added 2026-12-04 by Cowork (morning review). Reserved to the owner under `decisions/0069` item 2 (the planted-signal pilot's acceptance thresholds). **Blocks** task 101 and any directional expression in M7; **does not block** M7 on region (tasks 109, 110).
+Open, in order: `results/pilot_bar2/measure.md` (the table, lines 1 to 25); `decisions/0072-the-pilots-acceptance-thresholds.md` line 107 (your "1 now and 2 next") and line 97 (why duration failed (b1)); `HANDOFF.md` task 101 (`grep -n "^### 101\." HANDOFF.md`).
+**The number:** IC 0 duration directional, 15 seeds, 100 block-shuffle draws each, gate at g 1: **false passes under bar 1 and the full bar 2: 1 of 15** (seed 11, gate p 0.050). Bar 1 with excess > 0 alone (the old (b1)): 6 of 15. A 5% gate on a true null expects 0.75 of 15, so the result is what a working gate gives. With n = 15 the 95% interval on the rate is about 0.2% to 32%: it cannot tell 5% from 10% from 20%. Region was accepted on the same n (1 of 15).
+**Options:**
+- (a) Read (b1) for directional expressions with the full bar 2: 1 of 15 is at most 10%, so duration directional passes (b1); release task 101 (the 20-seed power run for (a2)), with a revision note from Cowork that adds the gate's 100 draws to the five new IC 0 seeds (15 to 19) so (b1) is read on 20.
+- (b) Keep (1): duration directional stays unaccepted on the pilot; task 101 is withdrawn; the lab goes on cross-sectional only.
+- (c) Rule nothing yet: run 15 more IC 0 seeds (15 to 29) under the full bar 2 first (one long night, about 5 h at 16 workers, a guess from task 106), then read (b1) on 30.
+**Cowork's recommendation: (a).** Basis: the live-minus-twin `t` cancels the factor tilt that live and twin share (`0072` line 97), which is the reason bar 1 alone passed 6 of 15; the full bar 2 is what a verdict will use (SUBSTRATE §9); and (a) holds directional to the same n and the same 10% that accepted region. (a) still needs task 101's (a2) power before acceptance. Choose (c) if you want the interval narrower before any directional expression reaches M7.
+A one-word answer ("a", "b" or "c") is enough; Cowork records it under `0072` and writes the revision note.
+
 ### L44. M7's region hypotheses: six points the files do not settle (`decisions/0077` "For the owner", lines 81 to 88)
 Added 2026-12-01 by Cowork (morning review), from HANDOFF task 104's design. Reserved to the owner under `decisions/0069` item 2 (a registered hypothesis's signal; a new data pull). **Not blocking** tasks 105 to 107 or M7-2; it blocks M7-3 clearing `pending_owner` for H-2026-0009 and H-2026-0001, and any design at all for H-2026-0006 and H-2026-0011.
 Open `decisions/0077-the-first-signal-modules-and-the-wiring.md` lines 81 to 88 (options and the worker's recommendations), then the four files in `hypotheses/pending/`.

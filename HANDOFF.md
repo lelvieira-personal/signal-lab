@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 106 @2026-12-03T16:45 by=cowork push=yes model=opus long
+Nightly-release: 109 @2026-12-04T05:45 by=cowork push=yes model=opus
+
+**As of 2026-12-04 (05:45 ET): task 106 (the (b1) measurement under the full bar 2) done and pushed (remote `main` `43f145b`, `git ls-remote`; the push-line commit `2c70b8c` is local only, ahead 1): 1,510 runs at 16 workers, wall 4 h 41 m, lookahead on all, seed 0's twin at gap 0; false passes under bar 1 and the full bar 2: 1 of 15 (seed 11), bar 1 alone 6 of 15; receipt accepted (update line under it). The reading against (b1)'s 10%, and so task 101, waits on the owner (OWNER-QUEUE L45). Task 109 (M7-2) RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1); task 110 stays NOT released (after 109's receipt).** The night run's wrapper wrote no end lines and no `result.json`; commits and push verified from git and the remote; the gate counts the run at its $12 cap. Written and released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-03 (16:45 ET): task 107 (M7-1) done and pushed (remote `main` `5be6bec`, `git ls-remote`; the push-line commit `7b959cf` is local only, ahead 1); the reviewer agrees with `decisions/0077` (`500c46a`); the four cells reproduce through the moved code at gaps of 8.3e-17 or less; `check-scoped` rc 0 (366 s); its choices (1) to (6) accepted (update line under its receipt). Task 106 RELEASED by Cowork (afternoon review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus long`, for the night of Thursday 2026-12-03 (revision note 3; N = 16, fallback 8; about 4.5 to 6 h, a guess). Tasks 109 (M7-2, the module contract and the wiring) and 110 (M7-3, the trend and growth modules behind `pending_owner`) WRITTEN, NOT released: 109 after 106's receipt (it edits `harness/phase2_inputs.py`, which 106's runs import), 110 after 109's. OWNER-QUEUE L44 still waits on the owner; task 101 stays held.**
 
@@ -4153,6 +4155,9 @@ Expected (a guess): build 45 to 75 minutes; the gate about 10 minutes (4 runs at
 
 Written by Cowork under decisions/0067 and 0069.
 
+**Revision note 1 to task 109 (Cowork, 2026-12-04 05:45 ET). RELEASED.** Task 106 landed with no stop (`48226de`, receipt `43f145b`, push line `2c70b8c`, local only, ahead 1: this task's push carries it). Step 0 reads: HEAD is `2c70b8c` or a descendant whose commits are `HANDOFF.md` only; `git status --short` shows ` M HANDOFF.md` and ` M OWNER-QUEUE.md` at most (Cowork's release edits and OWNER-QUEUE L45); commit both with the receipt. Task 106's run left no end record in `results/audit/_nightly/` (its status has no end lines): not this task's concern, no action. Everything else is unchanged.
+
+
 ### 110. M7, step 4 (M7-3): the modules for H-2026-0009 (trend) and H-2026-0001 (growth surprise), behind `pending_owner`; synthetic tests only; then push
 
 Added 2026-12-03 by Cowork (afternoon review), transcribed from `results/m7/design.md` M7-3 (task 104). **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 109's receipt (it registers into 109's `REGISTRY`). Suggested release: `push=yes by=cowork`, Sonnet (the design's choice: two modules and synthetic tests, no gate run). Lane 2: `src/signal_lab/signals/trend.py`, `src/signal_lab/signals/growth.py`, `src/signal_lab/signals/__init__.py` (two registry entries), `tests/test_signals_trend.py`, `tests/test_signals_growth.py`. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No run on real data. Nothing in the store. Never open, print or summarise anything under `data/raw/` or `data/snapshots/`.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7450,6 +7455,42 @@ run would have said.
 
 ## Done
 
+### 2026-12-04 -- task 109: done (M7-2); gate `make m7-gate ARGS="--part wiring"` rc 0, four cells at gap <= 8.3e-17 through `run_experiment`, lookahead on all four; `check-full` rc 0 (1123 s, FULL); commit `211778f`; pushed (see below) (Claude Code, opus, nightly 2026-12-04T05:45)
+
+- **Step 0 held** (revision note 1's form): HEAD `2c70b8c`; `git status --short` exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md` (committed with this receipt); task 106's and 107's receipts in `## Done` with no stop; `decisions/0077`'s reviewer line agrees.
+- **Step 2, the gate** (`results/m7/gate_wiring.md`, `.json`), at one thread (four variables `1`); the planted module handed through `modules=`, stand-in `H-TEST-0000`; `REGISTRY` still empty after:
+
+  | cell | net IR | reference | gap | lookahead | module obs rows | seconds |
+  |---|---|---|---|---|---|---|
+  | `region-xs_ic0.35_h13_s15` | 0.186860923911 | 0.186860923911 | 0 | passed | 5862 | 172.5 |
+  | `region-xs_ic0.35_h13_s15_baseline` | 0.001349746650 | 0.001349746650 | 7.48e-17 | passed | 5862 | 144.8 |
+  | `region-xs_ic0.00_h13_s15` | -0.095492415160 | -0.095492415160 | 8.33e-17 | passed | 5862 | 171.6 |
+  | `region-xs_ic0.00_h13_s15_baseline` | -0.130558076163 | -0.130558076163 | 0 | passed | 5862 | 155.8 |
+
+  The three artifacts and two metrics present on all four. No `ExposureMatrixMissing` or `NoExposureRow` on any cell. Inputs 129.8 s, total 774.5 s; load before `0.34 0.22 0.14`, after `1.01 0.98 0.68`.
+- **Step 3:** `make lint` clean; `scripts/unattended.sh check-full` rc 0, 1123 s, tier FULL (1239 passed in the main run, 24 in the holdout run), log `results/audit/_unattended/20261204-060740-check-full/`, load 0.91 at the start and 1.15 at the end. No golden and no test outside the two named moved.
+- **The two named tests in `tests/test_experiment.py`:**
+  1. `test_no_signal_module_is_registered_yet` now asserts `SIGNAL_MODULES is signals.REGISTRY` and that it is still `{}` (it was `SIGNAL_MODULES == {}` alone).
+  2. **There was no test that `build_weight_rule` raises `OptimiserMissing`.** The file has none, and `0059`'s 2026-11-05 addendum item 3 says only that `tests/test_experiment.py` "is not edited". The nearest test, `test_every_blocked_status_is_distinct_and_specific`, names the `OptimiserMissing` class but never calls `build_weight_rule`. It is unchanged and still passes: the class stays, for a measurement hypothesis or an axis with no `sigma`. So only one test in that file was edited. The new behaviour (the rule is returned, no `OptimiserMissing`) is covered in `tests/test_signals_contract.py` (`test_the_wired_rule_is_on_the_0070_defaults_with_the_hypothesis`).
+- **Choices the text does not settle, and their basis:**
+  1. `resolve_signal_module(hypothesis, modules=None)` and `build_weight_rule(..., inputs=None, modules=None, signal_inputs=None)`; `run_experiment` gets the same keywords plus `run_id`. They are keyword-only after `seed`, so the cycle's positional call is unchanged. Basis: the task's signature, with the module's `SignalInputs` passed through as well.
+  2. **`inputs=None` raises a new `Phase2InputsMissing` (`blocked:no_phase2_inputs`).** `build_inputs` needs the six factors, and their loader is in `scripts/run_measurement.py` (task 107's receipt, choice 2). Moving it is outside this task's lane. So for now a registered run must be handed its `Phase2Inputs`; building them for M8 is a later task. The check comes after `resolve_signal_module`, so a real hypothesis still blocks on `SignalModuleMissing` first (`test_a_real_hypothesis_blocks_on_the_first_missing_link` still passes).
+  3. `sigma` is provided for `target_axis` region (`region_sigma`, reindexed to the scores' index and columns) and duration (`duration_sigma` on the scores' dates), as `run_pilot_cell` does. Any other axis raises `OptimiserMissing`, and so does a measurement hypothesis. Basis: `Phase2Inputs` holds only these two.
+  4. The module is called on `universe.dates`, the rebalance dates the panel supports. `enforce_holdout` runs on those dates and on the returned index, and the direction is applied as `scores * ±1.0`, which is exact for +1. Without a caller's `SignalInputs` the module gets `SignalInputs(params=params)`; `macro`, `prices` and `fred` are None until M8 hands them in.
+  5. `both` is refused before the module is called, with a `ValueError` that says it is two tests. `Phase2Rule` raises the same kind.
+  6. With `scope`, `presence` is built from `inputs.rowed` over the scores' dates and the universe's holdable ids. The gate does not use it, and a scoped hypothesis has not run yet.
+  7. `run_experiment`'s benchmark is `setup.benchmark` (`universe.benchmark_weekly`); a caller's `benchmark` is not read. The engine's exposure rule is `inputs.exposures` (the `ExposureMap`), with `cost_model=setup.costs`, the rebalance day and the cash instrument from `phase2_run_setup`, and the multi-cash `cash_weights` line copied from the pilot. A caller panel with another `snapshot_id` raises a `ValueError`.
+  8. Q3: `parameter_usage` is the rule's rows, then the map's `loadings` filtered to the solved dates (as the pilot filters them), then the module's rows. `observation_usage` is the score rows (`_observations`, copied from the pilot into `experiment.py` so `harness` does not import `audit.pilot`), then the module's rows. With `hypothesis_id` set, the rule's score rows are named `zscore_H-TEST-0000`.
+  9. **`transfer_by_view` for a cross-sectional rule.** `portfolio.reports` gives such a rule one transfer and no per-view series, so the artifact is a one-row frame, index `cross_section`, column `transfer`. A directional rule gets its per-view series as the column `transfer`.
+  10. `clip_panel` was added to `harness/phase2_inputs.py`, a copy of the pilot's `_clip_panel`, so `harness` does not import `audit.pilot`. The pilot keeps its own.
+  11. The gate's planted module calls `plant_axis_signal(inputs.region_factor, ic, 13, seed, "cross_sectional", params, baseline)`, as `run_pilot_cell` does. It returns one observation row per score (`series_id` `planted:<region>`, all three dates equal to the score's date), so the "module's observation rows" can be counted and are not empty.
+- **Left uncommitted:** nothing.
+- **For Cowork, check first:**
+  1. **`check-full` took 1123 s, against 588 s on 2026-12-02.** Most of the rise is the new `honest_run` fixture in `tests/test_signals_contract.py` (318 s of setup in the suite, about 60 s when the file runs alone; it is marked slow). If that is too much, a shorter synthetic universe for that fixture is a small test-only change.
+  2. **A run through `run_experiment` took 145 to 173 s, against 88 to 96 s through `run_pilot_cell` in task 107.** Probably the `ExposureMap` called at every engine date, plus the reports. It moves no number (gaps at 1e-17), but it matters when M8 is sized.
+  3. The missing `OptimiserMissing` test (above) and choice 2 (`Phase2InputsMissing`, and the factor loader still in `scripts/`) for M8.
+- **Push:** see the line below.
+
 ### 2026-12-04 -- task 106: done (the measurement); `make pilot-bar2 ARGS="--part measure --workers 16"` rc 0, 1,510 runs, lookahead on all; `--part report` rc 0; seed 0's twin at gap 0; commit `48226de`; pushed (see below) (Claude Code, opus, nightly 2026-12-03T16:45)
 
 - **Step 0 held** (revision note 3's form): HEAD `7b959cf`; `git status --short` exactly ` M HANDOFF.md`; `results/pilot_bar2/runs/` did not exist.
@@ -7467,6 +7508,7 @@ run would have said.
   1. The hourly load and memory record is missing (above). If a later measurement needs it, `--part measure` could write the sampler's samples to a file, which is a code change for a task.
   2. Wall 4.68 h against the 4.1 h guess. The first round was slower than task 108's (209 to 216 s against about 158 s), probably while workers were still building their inputs at the same time; the rest went faster.
 - **Push:** `git push origin main` printed `5be6bec..43f145b  main -> main` (fast-forward; it carried `7b959cf`, `48226de` and the receipt commit `43f145b`). This push line's commit is local only.
+- Update (Cowork review, 2026-12-04 morning): no "Choices the text does not settle" section; the two "For Cowork" items are accepted. (1) The missing hourly load and memory record moves no number (lookahead on all 1,510, the four thread variables at `1` in every run file, the 4 GB floor never tripped); no task is written for it until a measurement needs it. (2) The wall (4.68 h against 4.1 h) is within the release's 4.5 to 6 h guess. Seed 0's twin at gap 0 also confirms task 107's move neutral for this runner. 1 of 15 false passes is what a 5% gate gives on a true null (expected 0.75 of 15). The reading against (b1)'s 10% is the owner's (`decisions/0072`, `0069` item 2): OWNER-QUEUE L45. Wrapper note: `results/audit/_nightly/20261203-220003-night/status.txt` ends after its three start lines and there is no `result.json` (the lock released between 02:32 and 02:47 ET, after the push-line commit at 02:45:40), so this run's rc, cost, turns and denials are unrecorded; `nightly_gate.month_spend` counts it at its cap ($12). Remote `main` is `43f145b` (`git ls-remote`), as the receipt says.
 
 ### 2026-12-03 -- task 107: done (M7-1); gate `make m7-gate ARGS="--part extract"` rc 0, four cells at gap <= 8.3e-17; `check-scoped` rc 0 (366 s, SCOPED); commits `500c46a`, `781d611`; pushed (see below) (Claude Code, opus, nightly 2026-12-03T09:50)
 
