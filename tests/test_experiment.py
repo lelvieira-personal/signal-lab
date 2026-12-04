@@ -34,9 +34,13 @@ def a_hypothesis(params):
 
 def test_no_signal_module_is_registered_yet():
     """
-    Empty by design. SUBSTRATE section 5.6 keeps the search shut until the macro
-    block lands, so a module registered now could not be run anyway.
+    `SIGNAL_MODULES` is `signals.REGISTRY` (decisions/0077 Q1, HANDOFF task 109), and still
+    empty: no real module lands before M7-3, and SUBSTRATE section 5.6 keeps the search shut
+    until the macro block lands.
     """
+    from signal_lab.signals import REGISTRY
+
+    assert SIGNAL_MODULES is REGISTRY
     assert SIGNAL_MODULES == {}
 
 

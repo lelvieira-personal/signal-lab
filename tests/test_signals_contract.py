@@ -1,0 +1,273 @@
+"""
+The module contract and the wiring (decisions/0077 Q1 to Q3 and Q5, HANDOFF task 109): what
+`build_weight_rule` and `run_experiment` do with a signal module's output.
+
+Synthetic universe (`audit.universe.synthetic_universe`, through `test_phase2_rule`'s
+`small_universe`) and the pilot tests' hand-built exposure stub. The planted module is handed
+through `modules=`, never registered in `REGISTRY`. No vendor data, no store.
+"""
+
+# ruff: noqa: F811  (the fixtures of test_phase2_rule are imported by name, as test_phase2_pilot does)
+from __future__ import annotations
+
+import copy
+import dataclasses
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_phase2_pilot import PilotStub  # noqa: E402
+from test_phase2_rule import small_universe  # noqa: E402, F401
+
+from signal_lab.audit import pilot  # noqa: E402
+from signal_lab.audit.axis_signals import plant_axis_signal  # noqa: E402
+from signal_lab.harness import experiment as ex  # noqa: E402
+from signal_lab.harness.hypotheses import Hypothesis  # noqa: E402
+from signal_lab.loaders.base import ReturnPanel  # noqa: E402
+from signal_lab.loaders.holdout import HoldoutViolation  # noqa: E402
+from signal_lab.measurement.factors import FACTOR_NAMES  # noqa: E402
+from signal_lab.signals import REGISTRY, SignalScores, SignalSpec  # noqa: E402
+from vetoes.rules import veto_lookahead  # noqa: E402
+
+SIGNAL = "planted_test_signal"
+
+
+class EngineStub(PilotStub):
+    """`PilotStub`, callable as the engine's exposure rule (the six factor columns at `t`)."""
+
+    def __call__(self, date):
+        return self.at(date)[list(FACTOR_NAMES)]
+
+
+def hypothesis(**overrides) -> Hypothesis:
+    base = Hypothesis(
+        id="H-TEST-0000",
+        family="test",
+        signal=SIGNAL,
+        direction="positive",
+        target_axis="region",
+        rationale="a planted test signal",
+        horizon_weeks="13",
+        expected_expression="cross_sectional",
+        proposed_by="agent",
+        provenance="novel",
+        data_required=[],
+    )
+    return dataclasses.replace(base, **overrides)
+
+
+@pytest.fixture(scope="module")
+def wired_inputs(small_universe):
+    universe, params = small_universe
+    stub = EngineStub(universe.holdable, set(universe.cash))
+    index = universe.weekly.index
+    rng = np.random.default_rng(11)
+    factors = pd.DataFrame(
+        rng.normal(scale=0.002, size=(len(index), len(FACTOR_NAMES))),
+        index=index,
+        columns=list(FACTOR_NAMES),
+    )
+    overlay = pd.Series(1.0, index=index)
+    inputs = pilot.build_inputs(
+        universe, stub, factors, params, benchmark_equity="SYN_EQ", overlay=overlay
+    )
+    return inputs, params
+
+
+def planted_scores(inputs, params, ic=0.35, seed=0) -> pd.DataFrame:
+    return plant_axis_signal(inputs.region_factor, ic, 13, seed, "cross_sectional", params).score
+
+
+def module_of(scores: pd.DataFrame, observations: pd.DataFrame | None = None, pending=None):
+    def build(_hypothesis, _inputs, dates):
+        obs = observations
+        if obs is None:
+            stacked = scores.stack().index.to_frame(index=False)
+            stacked.columns = ["date", "series_id"]
+            obs = pd.DataFrame(
+                {
+                    "series_id": "planted:" + stacked["series_id"].astype(str),
+                    "period_end": stacked["date"].to_numpy(),
+                    "knowledge_date": stacked["date"].to_numpy(),
+                    "used_on_date": stacked["date"].to_numpy(),
+                }
+            )
+        return SignalScores(scores=scores, observation_usage=obs)
+
+    return {SIGNAL: SignalSpec(build=build, pending_owner=pending)}
+
+
+def a_view_date(rule) -> pd.Timestamp:
+    nonzero = rule.views.abs().sum(axis=1)
+    return pd.Timestamp(nonzero[nonzero > 0].index[-1])
+
+
+# --- the contract ------------------------------------------------------------------------------
+
+
+def test_the_registry_is_the_experiments_and_empty():
+    assert ex.SIGNAL_MODULES is REGISTRY
+    assert REGISTRY == {}
+
+
+def test_a_module_returning_a_holdout_date_is_refused(wired_inputs):
+    inputs, params = wired_inputs
+    scores = planted_scores(inputs, params)
+    late = scores.iloc[[-1]].copy()
+    late.index = pd.DatetimeIndex([pd.Timestamp("2020-01-03")])
+    with pytest.raises(HoldoutViolation):
+        ex.build_weight_rule(
+            hypothesis(), None, params, inputs=inputs, modules=module_of(pd.concat([scores, late]))
+        )
+
+
+def test_the_rule_not_the_module_standardises(wired_inputs):
+    """A module's own scaling cannot reach the alpha: the views of s and of 7.5 s are equal."""
+    inputs, params = wired_inputs
+    scores = planted_scores(inputs, params)
+    plain = ex.build_weight_rule(
+        hypothesis(), None, params, inputs=inputs, modules=module_of(scores)
+    )
+    scaled = ex.build_weight_rule(
+        hypothesis(), None, params, inputs=inputs, modules=module_of(scores * 7.5)
+    )
+    assert np.nansum(plain.views.abs().to_numpy()) > 0
+    pd.testing.assert_frame_equal(plain.views, scaled.views, rtol=1e-12, atol=1e-15)
+
+
+def test_a_negative_hypothesis_reverses_the_alpha(wired_inputs):
+    inputs, params = wired_inputs
+    modules = module_of(planted_scores(inputs, params))
+    pos = ex.build_weight_rule(hypothesis(), None, params, inputs=inputs, modules=modules)
+    neg = ex.build_weight_rule(
+        hypothesis(direction="negative"), None, params, inputs=inputs, modules=modules
+    )
+    date = a_view_date(pos)
+    a_pos, a_neg = pos.alpha_at(date), neg.alpha_at(date)
+    assert a_pos.abs().sum() > 0
+    np.testing.assert_allclose(a_neg.to_numpy(), -a_pos.to_numpy(), rtol=1e-12, atol=1e-15)
+
+
+def test_pending_owner_is_refused_with_its_text(wired_inputs):
+    inputs, params = wired_inputs
+    text = "decisions/0077 For the owner items 1 and 2"
+    modules = module_of(planted_scores(inputs, params), pending=text)
+    with pytest.raises(ex.SignalModuleMissing, match=text):
+        ex.resolve_signal_module(hypothesis(), modules)
+    with pytest.raises(ex.SignalModuleMissing, match=text):
+        ex.build_weight_rule(hypothesis(), None, params, inputs=inputs, modules=modules)
+
+
+def test_both_is_refused_as_two_tests(wired_inputs):
+    inputs, params = wired_inputs
+    modules = module_of(planted_scores(inputs, params))
+    with pytest.raises(ValueError, match="two tests"):
+        ex.build_weight_rule(
+            hypothesis(expected_expression="both"), None, params, inputs=inputs, modules=modules
+        )
+
+
+def test_the_wired_rule_is_on_the_0070_defaults_with_the_hypothesis(wired_inputs):
+    inputs, params = wired_inputs
+    rule = ex.build_weight_rule(
+        hypothesis(), None, params, inputs=inputs, modules=module_of(planted_scores(inputs, params))
+    )
+    assert rule.hypothesis_id == "H-TEST-0000"
+    assert rule.cost_horizon == rule.h  # amortise_costs=True (decisions/0070)
+    assert rule.first_book_from_no_view  # free_first_book=False (decisions/0070)
+    assert list(rule.sigma.columns) == list(rule.scores.columns)
+
+
+def test_no_inputs_blocks_rather_than_guessing(wired_inputs):
+    _, params = wired_inputs
+    with pytest.raises(ex.Phase2InputsMissing):
+        ex.build_weight_rule(hypothesis(), None, params, modules=module_of(pd.DataFrame()))
+
+
+def test_a_caller_panel_from_another_snapshot_is_refused(wired_inputs):
+    inputs, params = wired_inputs
+    own = inputs.universe.panel
+    other = ReturnPanel(
+        levels=own.levels,
+        returns=own.returns,
+        meta=own.meta,
+        snapshot_id=f"{own.snapshot_id}-other",
+        source=own.source,
+    )
+    with pytest.raises(ValueError, match="snapshot"):
+        ex.run_experiment(
+            hypothesis(),
+            None,
+            other,
+            None,
+            params,
+            inputs=inputs,
+            modules=module_of(planted_scores(inputs, params)),
+        )
+
+
+# --- an honest planted run through run_experiment ----------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def honest_run(wired_inputs):
+    inputs, params = wired_inputs
+    result = ex.run_experiment(
+        hypothesis(),
+        None,
+        None,
+        None,
+        params,
+        inputs=inputs,
+        modules=module_of(planted_scores(inputs, params)),
+        run_id="R-test-wiring",
+    )
+    return result, params
+
+
+@pytest.mark.slow
+def test_lookahead_passes_on_an_honest_planted_run(honest_run):
+    result, params = honest_run
+    obs = result.run_context.observation_usage
+    assert obs["series_id"].astype(str).str.startswith("planted:").any()
+    assert (
+        result.run_context.parameter_usage["parameter"]
+        .astype(str)
+        .str.startswith("zscore_H-TEST-0000")
+        .any()
+    )
+    verdict = veto_lookahead(result.run_context, params)
+    assert verdict.passed, verdict.detail
+
+
+@pytest.mark.slow
+def test_lookahead_fails_on_one_observation_read_early(honest_run):
+    result, params = honest_run
+    ctx = copy.copy(result.run_context)
+    used = pd.Timestamp(result.run_context.observation_usage["used_on_date"].iloc[0])
+    early = pd.DataFrame(
+        {
+            "series_id": ["planted:early"],
+            "period_end": [used],
+            "knowledge_date": [used + pd.Timedelta(days=7)],
+            "used_on_date": [used],
+        }
+    )
+    ctx.observation_usage = pd.concat(
+        [result.run_context.observation_usage, early], ignore_index=True
+    )
+    assert not veto_lookahead(ctx, params).passed
+
+
+@pytest.mark.slow
+def test_the_reports_are_artifacts_and_metrics(honest_run):
+    result, _ = honest_run
+    for name in ("active_exposure", "tracking_variance", "transfer_by_view"):
+        assert isinstance(result.artifacts[name], pd.DataFrame) and len(result.artifacts[name])
+    for name in ("transfer", "equity_tracking_variance_share"):
+        assert name in result.metrics
+    assert np.isfinite(result.path.information_ratio())

@@ -8,7 +8,13 @@ the run inputs moved into `harness.phase2_inputs`. Planted data only; nothing is
 leaderboard store. Writes `results/m7/gate_extract.md` and `.json`: the four values, their gaps,
 the seconds, the load before and after, and the settings `phase2_run_setup` resolves.
 
-Run through `make m7-gate ARGS="--part extract"` (one thread, decisions/0048 and 0078).
+`--part wiring` (HANDOFF task 109, M7-2): the same four cells through `harness.experiment.
+run_experiment`, a planted module (defined here, handed through `modules=`, never in `REGISTRY`)
+returning `plant_axis_signal`'s score under a stand-in hypothesis `H-TEST-0000` (region,
+cross-sectional, 13 weeks, positive). Writes `results/m7/gate_wiring.md` and `.json`.
+
+Run through `make m7-gate ARGS="--part extract"` or `ARGS="--part wiring"` (one thread,
+decisions/0048 and 0078).
 """
 
 from __future__ import annotations
@@ -190,14 +196,206 @@ def extract(params, out: Path) -> int:
     return 0 if doc["passed"] else 1
 
 
+# --- --part wiring (HANDOFF task 109, M7-2) ----------------------------------------------------
+
+WIRING_ARTIFACTS = ("active_exposure", "tracking_variance", "transfer_by_view")
+WIRING_METRICS = ("transfer", "equity_tracking_variance_share")
+PLANTED_SIGNAL = "planted_axis_signal_m7_gate"
+
+
+def stand_in_hypothesis():
+    """`H-TEST-0000`: region, cross-sectional, 13 weeks, positive. Never registered or stored."""
+    from signal_lab.harness.hypotheses import Hypothesis
+
+    return Hypothesis(
+        id="H-TEST-0000",
+        family="test",
+        signal=PLANTED_SIGNAL,
+        direction="positive",
+        target_axis="region",
+        rationale="M7-2's reproduction gate: the pilot's planted region score (decisions/0077 Q5).",
+        horizon_weeks="13",
+        expected_expression="cross_sectional",
+        proposed_by="agent",
+        provenance="novel",
+        data_required=[],
+    )
+
+
+def planted_modules(inputs, cell, params) -> dict[str, Any]:
+    """
+    The planted module for one cell, keyed by the stand-in's `signal`, for `modules=` only (never
+    `REGISTRY`): `plant_axis_signal`'s score on the region factor, as `run_pilot_cell` plants it,
+    returned as the module's raw `scores`, with one observation row per score (known on its date).
+    """
+    from signal_lab.audit.axis_signals import plant_axis_signal
+    from signal_lab.signals import SignalScores, SignalSpec
+
+    def build(hypothesis, signal_inputs, dates):
+        plant = plant_axis_signal(
+            inputs.region_factor,
+            cell.ic,
+            cell.horizon,
+            cell.seed,
+            cell.expression,
+            params,
+            cell.baseline,
+        )
+        scores = plant.score
+        stacked = scores.stack().index.to_frame(index=False)
+        stacked.columns = ["date", "series_id"]
+        observations = pd.DataFrame(
+            {
+                "series_id": "planted:" + stacked["series_id"].astype(str),
+                "period_end": stacked["date"].to_numpy(),
+                "knowledge_date": stacked["date"].to_numpy(),
+                "used_on_date": stacked["date"].to_numpy(),
+            }
+        )
+        return SignalScores(
+            scores=scores,
+            observation_usage=observations,
+            groups={str(c): str(c) for c in scores.columns},
+            notes={"score_rows": int(len(scores)), "observation_rows": int(len(observations))},
+        )
+
+    return {PLANTED_SIGNAL: SignalSpec(build=build, groups=tuple(map(str, inputs.region_factor)))}
+
+
+def wiring(params, out: Path) -> int:
+    refs = reference_net_irs()
+    from signal_lab.harness.experiment import SIGNAL_MODULES, run_experiment
+    from vetoes.rules import veto_lookahead
+
+    started = time.time()
+    load_before = loadavg()
+    print(f"m7-gate: building the inputs (load {load_before})", flush=True)
+    inputs = _inputs(params)
+    inputs_seconds = time.time() - started
+    hypothesis = stand_in_hypothesis()
+    rows: list[dict[str, Any]] = []
+    for cell in gate_cells():
+        t0 = time.time()
+        result = run_experiment(
+            hypothesis,
+            None,
+            None,
+            None,
+            params,
+            seed=cell.seed,
+            inputs=inputs,
+            modules=planted_modules(inputs, cell, params),
+            run_id=cell.key(),
+        )
+        verdict_ = veto_lookahead(result.run_context, params)
+        obs = result.run_context.observation_usage
+        planted_rows = int(obs["series_id"].astype(str).str.startswith("planted:").sum())
+        net_ir = float(result.path.information_ratio())
+        ref = refs[cell.key()]
+        gap = abs(net_ir - ref)
+        row = {
+            "key": cell.key(),
+            "net_ir": net_ir,
+            "reference": ref,
+            "gap": gap,
+            "lookahead_passed": bool(verdict_.passed) and planted_rows > 0,
+            "lookahead_detail": str(verdict_.detail),
+            "module_observation_rows": planted_rows,
+            "artifacts_present": all(
+                a in result.artifacts and len(result.artifacts[a]) for a in WIRING_ARTIFACTS
+            ),
+            "metrics_present": all(m in result.metrics for m in WIRING_METRICS),
+            "transfer": float(result.metrics.get("transfer", float("nan"))),
+            "equity_tracking_variance_share": float(
+                result.metrics.get("equity_tracking_variance_share", float("nan"))
+            ),
+            "seconds": time.time() - t0,
+        }
+        rows.append(row)
+        print(
+            f"m7-gate: {cell.key()} net_ir {net_ir:.12f} ref {ref:.12f} gap {gap:.3g} "
+            f"lookahead {verdict_.passed} module rows {planted_rows} "
+            f"artifacts {row['artifacts_present']} metrics {row['metrics_present']} "
+            f"{row['seconds']:.1f}s",
+            flush=True,
+        )
+    passed = (
+        verdict(rows)
+        and all(r["artifacts_present"] and r["metrics_present"] for r in rows)
+        and SIGNAL_MODULES == {}
+    )
+    doc = {
+        "part": "wiring",
+        "reference_run": REFERENCE_RUN,
+        "tolerance": TOL,
+        "passed": passed,
+        "hypothesis": {
+            "id": hypothesis.id,
+            "signal": hypothesis.signal,
+            "target_axis": hypothesis.target_axis,
+            "expected_expression": hypothesis.expected_expression,
+            "horizon_weeks": hypothesis.horizon_weeks,
+            "direction": hypothesis.direction,
+        },
+        "registry_empty_after": SIGNAL_MODULES == {},
+        "cells": rows,
+        "inputs_seconds": inputs_seconds,
+        "total_seconds": time.time() - started,
+        "load_before": load_before,
+        "load_after": loadavg(),
+        "threads": THREADS,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "gate_wiring.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (out / "gate_wiring.md").write_text(_wiring_markdown(doc))
+    print(f"m7-gate: {'PASS' if passed else 'FAIL'}; wrote {out}/gate_wiring.md", flush=True)
+    return 0 if passed else 1
+
+
+def _wiring_markdown(doc: dict[str, Any]) -> str:
+    lines = [
+        "# M7-2 gate: the wiring (HANDOFF task 109, decisions/0077 Q1 to Q3 and Q5)",
+        "",
+        f"The four cells of `{REFERENCE_RUN}` (decisions/0074) through `run_experiment`, the "
+        f"planted module registered through `modules=` (never `REGISTRY`) under the stand-in "
+        f"`{doc['hypothesis']['id']}` (region, cross-sectional, 13 weeks, positive). Planted data "
+        "only; nothing in the leaderboard store.",
+        "",
+        f"**Verdict: {'PASS' if doc['passed'] else 'FAIL'}** (tolerance {doc['tolerance']:g} on "
+        "net IR; `veto_lookahead` on every cell with the module's observation rows present; the "
+        "three artifacts and two metrics present; `REGISTRY` still empty).",
+        "",
+        "| cell | net IR | reference | gap | lookahead | module rows | artifacts | metrics | "
+        "transfer | equity TV share | seconds |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in doc["cells"]:
+        lines.append(
+            f"| `{r['key']}` | {r['net_ir']:.12f} | {r['reference']:.12f} | {r['gap']:.3g} | "
+            f"{'passed' if r['lookahead_passed'] else 'FAILED'} | {r['module_observation_rows']} | "
+            f"{r['artifacts_present']} | {r['metrics_present']} | {r['transfer']:.4f} | "
+            f"{r['equity_tracking_variance_share']:.4f} | {r['seconds']:.1f} |"
+        )
+    lines += [
+        "",
+        f"- Inputs built in {doc['inputs_seconds']:.1f} s; total {doc['total_seconds']:.1f} s.",
+        f"- Load before: `{doc['load_before']}`; after: `{doc['load_after']}`.",
+        f"- Thread settings: `{doc['threads']}`.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--part", choices=("extract",), required=True)
+    ap.add_argument("--part", choices=("extract", "wiring"), required=True)
     ap.add_argument("--out", default=str(OUT_DIR))
     args = ap.parse_args(argv)
 
     from signal_lab.params import get_params
 
+    if args.part == "wiring":
+        return wiring(get_params(), Path(args.out))
     return extract(get_params(), Path(args.out))
 
 

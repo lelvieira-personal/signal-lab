@@ -1,0 +1,83 @@
+{
+  "part": "wiring",
+  "reference_run": "A-20261120-171852",
+  "tolerance": 1e-09,
+  "passed": true,
+  "hypothesis": {
+    "id": "H-TEST-0000",
+    "signal": "planted_axis_signal_m7_gate",
+    "target_axis": "region",
+    "expected_expression": "cross_sectional",
+    "horizon_weeks": "13",
+    "direction": "positive"
+  },
+  "registry_empty_after": true,
+  "cells": [
+    {
+      "key": "region-xs_ic0.35_h13_s15",
+      "net_ir": 0.1868609239112414,
+      "reference": 0.1868609239112414,
+      "gap": 0.0,
+      "lookahead_passed": true,
+      "lookahead_detail": "10794 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "module_observation_rows": 5862,
+      "artifacts_present": true,
+      "metrics_present": true,
+      "transfer": 0.19467897159726846,
+      "equity_tracking_variance_share": 0.2265593689806344,
+      "seconds": 172.50778579711914
+    },
+    {
+      "key": "region-xs_ic0.35_h13_s15_baseline",
+      "net_ir": 0.0013497466496314749,
+      "reference": 0.0013497466496314,
+      "gap": 7.48099499014998e-17,
+      "lookahead_passed": true,
+      "lookahead_detail": "10794 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "module_observation_rows": 5862,
+      "artifacts_present": true,
+      "metrics_present": true,
+      "transfer": 0.20466736982788802,
+      "equity_tracking_variance_share": 0.2073427544264169,
+      "seconds": 144.82190775871277
+    },
+    {
+      "key": "region-xs_ic0.00_h13_s15",
+      "net_ir": -0.09549241516018778,
+      "reference": -0.0954924151601877,
+      "gap": 8.326672684688674e-17,
+      "lookahead_passed": true,
+      "lookahead_detail": "10794 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "module_observation_rows": 5862,
+      "artifacts_present": true,
+      "metrics_present": true,
+      "transfer": 0.25630664889983273,
+      "equity_tracking_variance_share": 0.19008710171142693,
+      "seconds": 171.55265617370605
+    },
+    {
+      "key": "region-xs_ic0.00_h13_s15_baseline",
+      "net_ir": -0.1305580761632058,
+      "reference": -0.1305580761632058,
+      "gap": 0.0,
+      "lookahead_passed": true,
+      "lookahead_detail": "10794 observations, none used before its knowledge date; 86974 estimated parameters, none fitted past the date it was used",
+      "module_observation_rows": 5862,
+      "artifacts_present": true,
+      "metrics_present": true,
+      "transfer": 0.2790064006514104,
+      "equity_tracking_variance_share": 0.24095168989565297,
+      "seconds": 155.75145530700684
+    }
+  ],
+  "inputs_seconds": 129.81768035888672,
+  "total_seconds": 774.4517529010773,
+  "load_before": "0.34 0.22 0.14 1/452 15059",
+  "load_after": "1.01 0.98 0.68 1/427 15347",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  }
+}

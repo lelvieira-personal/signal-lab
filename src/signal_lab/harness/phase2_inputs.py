@@ -16,6 +16,8 @@ four reference cells of `A-20261120-171852` reproduce through it (`scripts/m7_ga
   (`audit_cost_model`, multiplier 1) and the settings `run_pilot_cell` resolves for a default cell:
   the shadow form and coefficient, the overlay, the per-session cap, the rebalance day, the cash
   instrument and the solver, on the decisions/0070 defaults.
+* **`clip_panel`**: the engine's panel to the last score date (HANDOFF task 109: what
+  `harness.experiment.run_experiment` runs a phase-2 hypothesis on).
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ from signal_lab.audit.ladder import (
 )
 from signal_lab.characteristics.exposures import VIEW_REGIONS, ExposureMatrixMissing
 from signal_lab.harness.costs import CostModel
+from signal_lab.loaders.base import ReturnPanel
 from signal_lab.params import Params
 from signal_lab.portfolio import alpha as alpha_mod
 from signal_lab.portfolio.covariance import ledoit_wolf, volatility_scalar
@@ -221,6 +224,19 @@ def factor_covariance(inputs: Phase2Inputs, date: pd.Timestamp, params: Params) 
     cov = pd.DataFrame(x.T @ x / len(x), index=history.columns, columns=history.columns)
     s = float(inputs.overlay.get(pd.Timestamp(date), np.nan))
     return cov * (s * s if np.isfinite(s) else 1.0)
+
+
+def clip_panel(panel: ReturnPanel, last: pd.Timestamp) -> ReturnPanel:
+    """The panel to `last` inclusive (`audit.pilot._clip_panel`: the rule refuses a date with no
+    score, so the engine's panel ends at the last score date)."""
+    return ReturnPanel(
+        levels=panel.levels.loc[panel.levels.index <= last],
+        returns=panel.returns.loc[panel.returns.index <= last],
+        meta=panel.meta,
+        splices=panel.splices,
+        snapshot_id=panel.snapshot_id,
+        source=panel.source,
+    )
 
 
 @dataclass(frozen=True)
