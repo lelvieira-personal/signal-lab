@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 109 @2026-12-04T05:45 by=cowork push=yes model=opus
+Nightly-release: 110 @2026-12-04T16:45 by=cowork push=yes model=opus
+
+**As of 2026-12-04 (16:45 ET): task 109 (M7-2) done and pushed (remote `main` `a01f852`, `git ls-remote`; the push-line commit `e44d191` is local only, ahead 1): the module contract and the wiring; the four cells reproduce through `run_experiment` at gaps of 8.3e-17 or less, lookahead on all four; `check-full` rc 0 (1123 s, FULL; 588 s on 2026-12-02, the rise is the new slow `honest_run` fixture); run rc 0, $5.73, 95 turns, 2 denials (neither a task-named command). Its choices (1) and (3) to (11) accepted; choice (2) (`Phase2InputsMissing`: a registered run must be handed its inputs) accepted as interim by a delegated ruling, `decisions/0077` addendum of 2026-12-04 (**review pending**: task 111's step 1). Task 110 (M7-3) RELEASED by Cowork (afternoon review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1: Opus, not the suggested Sonnet, because its $3 to $6 guess sits at Sonnet's $6 run cap). Task 111 (the review of that addendum; the factor loader moved into `harness/` so `run_experiment` builds its own inputs; the four cells again; a timing diagnostic of `run_experiment`) WRITTEN, NOT released: after 110's receipt.** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-04 (05:45 ET): task 106 (the (b1) measurement under the full bar 2) done and pushed (remote `main` `43f145b`, `git ls-remote`; the push-line commit `2c70b8c` is local only, ahead 1): 1,510 runs at 16 workers, wall 4 h 41 m, lookahead on all, seed 0's twin at gap 0; false passes under bar 1 and the full bar 2: 1 of 15 (seed 11), bar 1 alone 6 of 15; receipt accepted (update line under it). The reading against (b1)'s 10%, and so task 101, waits on the owner (OWNER-QUEUE L45). Task 109 (M7-2) RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1); task 110 stays NOT released (after 109's receipt).** The night run's wrapper wrote no end lines and no `result.json`; commits and push verified from git and the remote; the gate counts the run at its $12 cap. Written and released by Cowork under decisions/0067 and 0069.
 
@@ -4162,6 +4164,8 @@ Written by Cowork under decisions/0067 and 0069.
 
 Added 2026-12-03 by Cowork (afternoon review), transcribed from `results/m7/design.md` M7-3 (task 104). **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 109's receipt (it registers into 109's `REGISTRY`). Suggested release: `push=yes by=cowork`, Sonnet (the design's choice: two modules and synthetic tests, no gate run). Lane 2: `src/signal_lab/signals/trend.py`, `src/signal_lab/signals/growth.py`, `src/signal_lab/signals/__init__.py` (two registry entries), `tests/test_signals_trend.py`, `tests/test_signals_growth.py`. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No run on real data. Nothing in the store. Never open, print or summarise anything under `data/raw/` or `data/snapshots/`.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
 
+**Revision note 1 (Cowork, 2026-12-04 afternoon review): RELEASED** on `Nightly-release: 110 @2026-12-04T16:45 by=cowork push=yes model=opus`. **Opus, not Sonnet:** the guess of $3 to $6 sits at Sonnet's $6 run cap, and a budget stop is a chain stop. **Step 0 reads:** HEAD `e44d191`; `git status --short` exactly ` M HANDOFF.md` and ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` (Cowork's edits: commit both with this task's receipt). The owner has not ruled `0077`'s items 1, 2 or 4 (OWNER-QUEUE L44 open): build on the defaults, both modules behind `pending_owner`. Read task 109's receipt first: the modules take `SignalInputs` as 109 built it (`macro`, `prices` and `fred` are None until M8 hands them in), so the tests hand synthetic ones. The `0077` addendum of 2026-12-04 (task 111's review) does not touch this task's files. Expected (a guess): 60 to 90 minutes, $4 to $8 on Opus.
+
 **Why.** `decisions/0077` Q1 and Q4 rule the first two modules. Their open choices are the owner's ("For the owner" items 1, 2 and 4), so each module is built on the record's default and stays behind `pending_owner` until he rules. Nothing can run them on real data until then, and M8 is his in any case.
 
 **0. Check.**
@@ -4222,6 +4226,56 @@ Then `make lint` clean and `scripts/unattended.sh check-scoped` rc 0.
 - M8.
 
 Expected (a guess): 60 to 90 minutes, $3 to $6 on Sonnet.
+
+Written by Cowork under decisions/0067 and 0069.
+
+### 111. M7, step 5 (M7-2b): review the `decisions/0077` addendum of 2026-12-04; move the six-factor loader into `harness/` so `run_experiment` builds its own `Phase2Inputs`; the four cells through that path; a timing diagnostic of `run_experiment`; then push
+
+Added 2026-12-04 by Cowork (afternoon review), from task 109's receipt (choice 2 and "For Cowork" item 2). **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 110's receipt (one task at a time on the line). Suggested release: `push=yes by=cowork model=opus` (a review step and a move on a number-making path). Lane: `src/signal_lab/harness/` (`phase2_inputs.py`, `experiment.py`, or a new module there), `scripts/run_measurement.py` (it imports the moved code), `scripts/m7_gate.py`, `build.mk` (the `m7-gate` target's help text only), `tests/test_experiment.py`, `tests/test_signals_contract.py`, `results/m7/`, and the reviewer's line under `decisions/0077`. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No signal module registered. Nothing in the store. Never open, print or summarise anything under `data/raw/` or `data/snapshots/`.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** `decisions/0077` Q2 rules one path for a registered run: `run_experiment` builds the universe and its inputs from params. Task 109 had the six-factor loader (`load_inputs`) out of its lane in `scripts/run_measurement.py`, so a registered run must for now be handed its `Phase2Inputs` (`Phase2InputsMissing` otherwise). The `0077` addendum of 2026-12-04 (delegated, review pending) rules that this is interim and the loader moves before M8. Task 109 also measured a run through `run_experiment` at 145 to 173 s against 88 to 96 s through `run_pilot_cell`; M8's size depends on why.
+
+**0. Check.**
+- Task 110's receipt is in `## Done` with no stop.
+- `git status --short` shows ` M HANDOFF.md` (and ` M OWNER-QUEUE.md`) at most.
+- The `0077` addendum of 2026-12-04 has no reviewer line yet.
+
+Anything else: stop.
+
+**1. Review** (you are a fresh session that did not make the ruling). Read `decisions/0077` Q2 and its addendum of 2026-12-04, task 109's receipt (choice 2), and `git show 211778f -- src/signal_lab/harness/experiment.py`. Check: (i) the basis holds (Q2 and `0059` C say one path, built from params); (ii) nothing in it decides an item of `0069` item 2 (no universe membership, cost level, constraint, veto, signal, pull or threshold); (iii) the tests that pin `Phase2InputsMissing` today. Write one line under the addendum: `**Reviewer (Claude Code, opus, a fresh session that did not make it; HANDOFF task 111 step 1, <stamp>): agrees.**` with (i) to (iii), or `disagrees` with the reason. If you disagree: commit the line only (citing `HANDOFF task 111, decisions/0077`), write the receipt, push, and stop.
+
+**2. Build**, as the addendum rules:
+- move `load_inputs` and what only it needs from `scripts/run_measurement.py` into `src/signal_lab/harness/`; `scripts/run_measurement.py` imports it from there, unchanged in behaviour;
+- `run_experiment(..., inputs=None)` for a phase-2 hypothesis builds its `Phase2Inputs` from params through that code, as `scripts/m7_gate.py` builds them now, instead of raising `Phase2InputsMissing`;
+- a caller may still hand `inputs` (the cycle may reuse one build), but they are refused with a `ValueError` unless they match what `run_experiment` would build: the same `snapshot_id` and the same params hash (add the fields to `Phase2Inputs` if absent);
+- `scripts/m7_gate.py --part wiring` gets an option (your name for it) under which `run_experiment` builds its own inputs.
+Command: `make m7-gate ARGS="--part wiring <your option>"`. Expected: rc 0; the four seed-15 cells reproduce their references to 1e-9 through the self-built path, lookahead passed on all four; `REGISTRY` still empty after.
+
+**3. Diagnostic (no fix).** For one cell, `region-xs_ic0.35_h13_s15`, time the run through `run_experiment` and through `run_pilot_cell` in one process at one thread, split into: inputs, the rule (scores and solves), the engine, the `ExposureMap` calls, the reports and artifacts. Add a `cProfile` of the `run_experiment` run, top 25 by cumulative time. Write `results/m7/timing.md` and `.json`: the split, the profile, and one paragraph on where the 50 to 80 extra seconds go. If the cause is fixable without moving a number, say how in the receipt; do not fix it here.
+
+**4.** `make lint` clean and `scripts/unattended.sh check-scoped` rc 0.
+
+**5. Commit, receipt, push.** Commit citing `HANDOFF task 111, decisions/0077`, with Cowork's ` M` edits. Receipt: the reviewer's line, the four gaps, the timing split, the choices you made. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Use plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:**
+- step 0 differs;
+- the reviewer disagrees (step 1 says what to do);
+- a cell's gap above 1e-9, or lookahead failing on any cell;
+- an existing golden moves, or a test outside the two named test files moves;
+- `scripts/run_measurement.py`'s behaviour changes (its tests fail);
+- the check fails twice on the same cause;
+- a task-named command is denied;
+- the push is rejected.
+
+**Not in this task:**
+- any fix of the slowness found in step 3;
+- shortening `tests/test_signals_contract.py`'s `honest_run` fixture;
+- the modules (task 110) and any `pending_owner`;
+- any real-data audit or M8.
+
+Expected (a guess): 1.5 to 2.5 hours (the gate about 13 minutes, the diagnostic about 6, the check 10 to 20), $6 to $11 on Opus.
 
 Written by Cowork under decisions/0067 and 0069.
 
@@ -7455,6 +7509,18 @@ run would have said.
 
 ## Done
 
+### 2026-12-04 -- task 110: STOPPED before step 1 (no code written); the build as specified must move two existing tests, which is a stop condition; no command run beyond step 0's `git status --short` and `git log`, so no rc; not pushed (Claude Code, opus, nightly 2026-12-04T16:45)
+
+- **Step 0 held** (revision note 1's form): HEAD `e44d191`. `git status --short` showed exactly ` M HANDOFF.md` and ` M decisions/0077-the-first-signal-modules-and-the-wiring.md`. Task 109's receipt is in `## Done` with no stop. No owner ruling on `0077` "For the owner" items 1, 2 or 4 is recorded under the record.
+- **What stops it.** Step 1 puts two registry entries in `src/signal_lab/signals/__init__.py` (the task's lane: "two registry entries"). Two existing tests then fail, because each asserts that the registry is empty:
+  - `tests/test_experiment.py::test_no_signal_module_is_registered_yet`, line 44: `assert SIGNAL_MODULES == {}`. Its docstring says "no real module lands before M7-3".
+  - `tests/test_signals_contract.py::test_the_registry_is_the_experiments_and_empty`, line 114: `assert REGISTRY == {}`.
+  Neither file is in task 110's lane. The task's stop conditions include "an existing test or golden moves", and no registration that adds an entry keeps either test passing. It is a contradiction in the task text, so I stopped before writing any code rather than edit tests the lane does not name.
+- **Also for Cowork.** `scripts/m7_gate.py` (lines 325 and 340) makes `SIGNAL_MODULES == {}` part of the wiring gate's pass and of `registry_empty_after`. Task 111's step 2 expects "`REGISTRY` still empty after". Both stop holding once 110 registers its two specs.
+- **A possible revision (Cowork's to rule; I did not apply it):** add the two tests to 110's lane. Each would assert that every `REGISTRY` entry has `pending_owner` set (so no real module can run before the owner's ruling), instead of asserting that the registry is empty. Make the matching change in `m7_gate.py`'s check and in 111's expectation.
+- **Classification under `decisions/0062` item 8 (my reading): Cowork alone, row "A test fix that changes no expectation's meaning"**. The intent of the two tests (no runnable real module before M7-3 / the owner) is kept by a `pending_owner` assertion. Once that is ruled, the task can be re-released under the row "Re-releasing a stopped task once its cause is fixed".
+- **Left uncommitted:** ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` (Cowork's 2026-12-04 addendum, untouched). Under the nightly stop rule, only `HANDOFF.md` is committed with this receipt. Nothing else was edited.
+
 ### 2026-12-04 -- task 109: done (M7-2); gate `make m7-gate ARGS="--part wiring"` rc 0, four cells at gap <= 8.3e-17 through `run_experiment`, lookahead on all four; `check-full` rc 0 (1123 s, FULL); commit `211778f`; pushed (see below) (Claude Code, opus, nightly 2026-12-04T05:45)
 
 - **Step 0 held** (revision note 1's form): HEAD `2c70b8c`; `git status --short` exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md` (committed with this receipt); task 106's and 107's receipts in `## Done` with no stop; `decisions/0077`'s reviewer line agrees.
@@ -7490,6 +7556,8 @@ run would have said.
   2. **A run through `run_experiment` took 145 to 173 s, against 88 to 96 s through `run_pilot_cell` in task 107.** Probably the `ExposureMap` called at every engine date, plus the reports. It moves no number (gaps at 1e-17), but it matters when M8 is sized.
   3. The missing `OptimiserMissing` test (above) and choice 2 (`Phase2InputsMissing`, and the factor loader still in `scripts/`) for M8.
 - **Push:** `git push origin main` printed `43f145b..a01f852  main -> main` (fast-forward; it carried `2c70b8c`, `211778f` and the receipt commit `a01f852`). This push line's commit is local only.
+
+Update (Cowork review, 2026-12-04 afternoon): choices (1) and (3) to (11) accepted: they implement `decisions/0077` Q1 to Q3 as written ((3) and (7) are Q2's `sigma`, benchmark and snapshot refusal; (8) and (9) are Q3's usage rows and artifacts; (10) keeps `harness` from importing `audit.pilot`, as Q2 intends), and the four cells at gaps of 8.3e-17 or less show that no number moved. Choice (2) departs from Q2 ("`run_experiment` builds the universe from params"): accepted as interim by a delegated ruling, `decisions/0077` addendum of 2026-12-04, review pending (task 111 step 1), and task 111 moves the loader. The missing `OptimiserMissing` test was the task text's error; the worker's handling (the class kept, the new behaviour tested in `tests/test_signals_contract.py`) is accepted. "For Cowork" item 1 (`check-full` 1123 s) is accepted for now: only `check-full` pays it; item 2 (145 to 173 s a run against 88 to 96 s) is task 111's step 3 diagnostic, before M8 is sized. Verified: `_nightly/20261204-054702-poll/status.txt` and `result.json` (rc 0, $5.73, 95 turns, 2 denials, head `2c70b8c` to `e44d191`, no owner-only path, tree clean, ahead 1), `_unattended/20261204-060740-check-full/status.txt` (rc 0, 1123 s, start head `2c70b8c`, files 06:07 to 06:26 ET, the build committed 06:27), `git show --stat 211778f` (only `results/m7/`, `scripts/m7_gate.py`, `src/signal_lab/harness/`, `src/signal_lab/signals/__init__.py`, the two tests), `git ls-remote` (`main` `a01f852`).
 
 ### 2026-12-04 -- task 106: done (the measurement); `make pilot-bar2 ARGS="--part measure --workers 16"` rc 0, 1,510 runs, lookahead on all; `--part report` rc 0; seed 0's twin at gap 0; commit `48226de`; pushed (see below) (Claude Code, opus, nightly 2026-12-03T16:45)
 
