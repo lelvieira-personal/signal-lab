@@ -7466,6 +7466,7 @@ run would have said.
 - **For Cowork, check first:**
   1. The hourly load and memory record is missing (above). If a later measurement needs it, `--part measure` could write the sampler's samples to a file, which is a code change for a task.
   2. Wall 4.68 h against the 4.1 h guess. The first round was slower than task 108's (209 to 216 s against about 158 s), probably while workers were still building their inputs at the same time; the rest went faster.
+- **Push:** `git push origin main` printed `5be6bec..43f145b  main -> main` (fast-forward; it carried `7b959cf`, `48226de` and the receipt commit `43f145b`). This push line's commit is local only.
 
 ### 2026-12-03 -- task 107: done (M7-1); gate `make m7-gate ARGS="--part extract"` rc 0, four cells at gap <= 8.3e-17; `check-scoped` rc 0 (366 s, SCOPED); commits `500c46a`, `781d611`; pushed (see below) (Claude Code, opus, nightly 2026-12-03T09:50)
 
