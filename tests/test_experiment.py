@@ -32,16 +32,19 @@ def a_hypothesis(params):
 # --- the missing links name themselves ---------------------------------------
 
 
-def test_no_signal_module_is_registered_yet():
+def test_every_registered_module_waits_on_the_owner():
     """
-    `SIGNAL_MODULES` is `signals.REGISTRY` (decisions/0077 Q1, HANDOFF task 109), and still
-    empty: no real module lands before M7-3, and SUBSTRATE section 5.6 keeps the search shut
-    until the macro block lands.
+    `SIGNAL_MODULES` is `signals.REGISTRY` (decisions/0077 Q1, HANDOFF task 109). The modules
+    of M7-3 (HANDOFF task 110) are registered, and every entry carries a non-empty
+    `pending_owner`, so none runs before the owner's ruling (decisions/0077, addendum of
+    2026-12-05; SUBSTRATE section 5.6 keeps the search shut until the macro block lands).
     """
     from signal_lab.signals import REGISTRY
 
     assert SIGNAL_MODULES is REGISTRY
-    assert SIGNAL_MODULES == {}
+    assert REGISTRY
+    for spec in REGISTRY.values():
+        assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip()
 
 
 def test_a_missing_signal_module_names_the_signal(a_hypothesis):

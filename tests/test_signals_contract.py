@@ -109,9 +109,12 @@ def a_view_date(rule) -> pd.Timestamp:
 # --- the contract ------------------------------------------------------------------------------
 
 
-def test_the_registry_is_the_experiments_and_empty():
+def test_the_registry_is_the_experiments_and_every_entry_is_pending():
+    """Every `REGISTRY` entry waits on the owner (decisions/0077, addendum of 2026-12-05)."""
     assert ex.SIGNAL_MODULES is REGISTRY
-    assert REGISTRY == {}
+    assert REGISTRY
+    for spec in REGISTRY.values():
+        assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip()
 
 
 def test_a_module_returning_a_holdout_date_is_refused(wired_inputs):
