@@ -92,3 +92,21 @@ Facts the rulings rest on, from the code:
 ## What this record does not decide
 
 Any hypothesis's signal, direction or data; any pull; the measurement (tasks 105, 106); aggregation across hypotheses (`0059`); M8 and the search's opening (`0069` item 1).
+
+**Delegated ruling, 2026-12-04, Cowork review -- where a registered run's `Phase2Inputs` come from (HANDOFF task 109, choice 2).**
+*Question:* Q2 above rules that `run_experiment` builds the universe from params and runs on the universe's panel and benchmark. Task 109 (`211778f`) instead makes a phase-2 run take its `Phase2Inputs` from the caller and raise `Phase2InputsMissing` (`blocked:no_phase2_inputs`) when none is given, because the six-factor loader (`load_inputs`) is in `scripts/run_measurement.py`, outside 109's lane.
+*Options:* (a) accept it as final: callers always build and hand the inputs; (b) accept it as interim, and before M8 move the loader into `src/signal_lab/harness/` so that `run_experiment` builds its own `Phase2Inputs` when none is handed, as Q2 rules, and refuses handed inputs whose `snapshot_id` or params hash differ from what it would build; (c) revert 109's choice now.
+*Choice: (b).*
+*Basis:* Q2 of this record and `0059` C (one path for the phase-2 rule, whose numbers are the ones reproduced): handed inputs are a place where a registered run can drift from the accepted path without any check failing. Task 109's gate shows nothing is wrong today (four cells at gaps of 8.3e-17 or less with caller-built inputs), so the interim is safe; (c) would undo a reproduced build for no gain. Allowing matching handed inputs keeps the cycle free to build once and reuse (about 130 s an input build, task 109's receipt).
+*Numbers it can move:* none, if the move is exact; the four cells to 1e-9 through the self-built path tell.
+*What reverses it:* the reviewer finding a reason a caller must build the inputs that a hash check does not meet, or the four cells failing through the moved loader for a reason that is not a bug in the move (then the owner is told before M8).
+Review pending: HANDOFF task 111 step 1 (Claude Code, opus, a fresh session that did not make it).
+
+**Delegated ruling, 2026-12-05, Cowork review -- what the registry tests assert once modules land behind `pending_owner` (HANDOFF task 110, STOPPED 2026-12-04, receipt `ec4c14d`).**
+*Question:* `tests/test_experiment.py::test_no_signal_module_is_registered_yet` (l. 44) and `tests/test_signals_contract.py::test_the_registry_is_the_experiments_and_empty` (l. 114) assert `REGISTRY == {}`, and `scripts/m7_gate.py`'s wiring pass and its `registry_empty_after` field (l. 325, 340) require `SIGNAL_MODULES == {}`. Task 110 registers the trend and growth specs behind `pending_owner`, as Q1 and Q4 rule, so the build as ruled cannot pass them. What do they assert instead?
+*Options:* (a) every `REGISTRY` entry has a non-empty `pending_owner` string, the identity `SIGNAL_MODULES is REGISTRY` kept; (b) keep `== {}` and hold the modules outside `REGISTRY` until the owner rules; (c) drop the assertions.
+*Choice: (a).*
+*Basis:* the tests' docstrings say what they guard: no real module runs before M7-3 and the owner's ruling (`0069` item 2: a hypothesis's signal is his). Q1 and Q5 of this record put the modules in `REGISTRY` behind `pending_owner`, and `resolve_signal_module` refuses a pending spec, quoting its text (`src/signal_lab/harness/experiment.py` l. 129). (a) keeps that guarantee exactly; (b) contradicts Q1; (c) drops it. It is the worker's own suggestion in its STOPPED receipt. `decisions/0062` item 8, row "a test fix that changes no expectation's meaning".
+*Numbers it can move:* none. Two tests and a gate's pass condition; no golden, store or number in `src/`. So no second reviewer under `0069` item 4.
+*What reverses it:* a path by which a spec in `REGISTRY` runs with `pending_owner` set (the assertion would then be too weak, and the owner is told), or the owner striking it in the Friday digest.
+*Applied by:* HANDOFF task 110 revision note 2 (the two tests) and task 111 revision note 1 (`scripts/m7_gate.py`'s pass condition and its registry field).
