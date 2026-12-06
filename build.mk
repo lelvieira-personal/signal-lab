@@ -209,6 +209,9 @@ pilot-first-dates: ## phase-2 pilot probe: the first 30 rebalance dates of three
 m7-gate: ## M7's reproduction gate: the four seed-15 region cells of the acceptance run to 1e-9; ARGS="--part extract" | "--part wiring [--self-built-inputs]" -- results/m7/ (HANDOFF tasks 107, 109, 111, decisions/0077)
 	$(PY) --group dev python scripts/m7_gate.py $(if $(ARGS),$(ARGS))
 
+m7-data-check: ## pre-M8 availability counts of the growth (H-2026-0001) and trend (H-2026-0009) inputs on the real panels: release gaps, ages, the share of dates each rule leaves live; counts only, no score -- results/m7/data_check.* (HANDOFF task 112, decisions/0077)
+	$(PY) --group dev python scripts/m7_data_check.py $(if $(ARGS),$(ARGS))
+
 audit: ## the ruler audit on the Bloomberg snapshot (decisions/0023); hours, not minutes
 	$(PY) --group dev python scripts/run_audit.py --source bloomberg
 

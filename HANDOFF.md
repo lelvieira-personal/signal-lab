@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 111 @2026-12-06T05:45 by=cowork push=yes model=opus
+Nightly-release: 112 @2026-12-06T16:50 by=cowork push=yes model=opus
+
+**As of 2026-12-06 (16:50 ET): task 111 (M7-2b) done and pushed (the push printed `02dfd90..af61eb9`; local `origin/main` `af61eb9`, the push-line commit `e75b811` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): `run_experiment` builds its own `Phase2Inputs`; the four cells reproduce through it at gaps of 8.33e-17 or less; both `0077` addenda (2026-12-04 and 2026-12-06) reviewed, both agree; `check-scoped` rc 0 (1002 s, SCOPED); run rc 0, $6.85, 106 turns, 1 denial (the worker's own reordering of a `Review pending` line, not a task-named command). Its choices (1) to (5) accepted. The timing found ~142 s of each ~190 s phase-2 run in `cvxpy.installed_solvers()`: ruled by Cowork as `decisions/0079` (cache it once per process; review pending: task 113's step 1). Task 112 RELEASED by Cowork (afternoon review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1). Task 113 (review `0079`; the cache; `check-full`; the timing again) WRITTEN, NOT released: after 112's receipt (one Opus run at a time under the $12 cap).** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-06 (05:45 ET): task 110 (M7-3) done and pushed (`689d31f`; the push printed `a01f852..02dfd90`; local `origin/main` `02dfd90`, the push-line commit `54b788d` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): the trend and growth modules registered behind `pending_owner`, 17 synthetic tests, the two registry tests renamed as ruled; `check-scoped` rc 0 (890 s, SCOPED); run rc 0, $3.97, 70 turns, 1 denial (a grep of the worker's own tool output, not a task-named command). Its choices (1), (2), (5), (6) accepted; (3) and (4) recorded as a delegated ruling, `decisions/0077` addendum of 2026-12-06 (uncommitted ` M`; **review pending**: task 111's step 1). Task 111 RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 2). Task 112 (pre-M8 availability counts for the two built modules; counts only) WRITTEN, NOT released: after 111's receipt (one Opus run at a time under the $12 cap).** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
@@ -4303,6 +4305,12 @@ Written by Cowork under decisions/0067 and 0069.
 
 Added 2026-12-06 by Cowork (morning review), from the reviewer of `decisions/0077` ((iii), task 107: the 100-day limit is a default "to be checked against each series' `notes` count before any real-data run"), task 110's receipt ("For Cowork" item 1, choice 3) and the `0077` addendum of 2026-12-06. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 111's receipt (one run at a time; each is an Opus run under the $12 cap). Suggested release: `push=yes by=cowork model=opus` (a diagnostic). Lane: a new `scripts/m7_data_check.py`, one new `build.mk` target `m7-data-check` (with its `##` help text), a new `tests/test_m7_data_check.py` (synthetic only), `results/m7/data_check.md` and `.json`. **No change under `src/`. Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No module is run on real data and no score is computed: this counts availability, it does not measure a signal. Nothing in the store. No new pull. Read the panels only through the lab's loaders (`src/signal_lab/loaders/jpmaqs.py`, `bloomberg.py`) and never past 2019-12-31 (`enforce_holdout`). The report holds counts, shares, dates and day-gaps only: no vendor value, level or return, in the report, the receipt or the log. Never open, print or summarise anything under `data/raw/` or `data/snapshots/` yourself.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
 
+**Revision note 1 (Cowork, 2026-12-06 afternoon review): RELEASED** on `Nightly-release: 112 @2026-12-06T16:50 by=cowork push=yes model=opus`. Task 111 is done (receipt and build `af61eb9`, push line `e75b811`). Changes; nothing else moves:
+- (a) **Step 0 reads:** HEAD `e75b811`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` and `?? decisions/0079-installed-solvers-is-read-once-per-process.md` (Cowork's edits: commit all three with this task's receipt; `0079` is a record for task 113, nothing in this task reads it).
+- (b) The two `0077` addenda now carry reviewer lines (task 111 step 1, both agree); the 2026-12-06 one names this task as the place to read whether the 52-value burn-in costs live dates inside the development window: say so in the paragraph for rule (iv).
+- (c) The push will also carry `e75b811`; report the range it prints.
+- Expected (a guess, unchanged): 45 to 90 minutes, $3 to $6 on Opus.
+
 **Why.** The two modules carry availability rules set on synthetic data: growth's 100-day staleness rule (Q1/Q4), its six consecutive months for the `D3M3ML3` form (task 110 choice 3) and its 52-value minimum before a US component is standardised (choice 4); trend's 6-day level rule (choice 1). About half of `USD_MBCSCORE_SA`'s rows are grade-excluded (`decisions/0006` addendum). If these rules leave a component NaN on most dates, H-2026-0001's US composite is not what the owner registered, and that is his (L44 item 4) before M8, not something to find in the first audit.
 
 **0. Check.**
@@ -4341,6 +4349,49 @@ Command: `make m7-data-check`. Expected: rc 0; both files written; no line holds
 - any pull.
 
 Expected (a guess): 45 to 90 minutes, $3 to $6 on Opus.
+
+Written by Cowork under decisions/0067 and 0069.
+
+### 113. Review `decisions/0079`; read `cp.installed_solvers()` once per process in `portfolio/long_only.py`; `check-full`; the timing of task 111 again; then push
+
+Added 2026-12-06 by Cowork (afternoon review), from task 111's receipt ("For Cowork, check first": about 142 s of each ~190 s phase-2 run is `cvxpy.installed_solvers()`, re-probed before each of 824 solves) and `decisions/0079`. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 112's receipt (one run at a time; each is an Opus run under the $12 cap). Suggested release: `push=yes by=cowork model=opus` (its step 1 is the review of a ruling on a number-making path). Lane: `src/signal_lab/portfolio/long_only.py` (the cache and its use at l. 347 only), `tests/test_long_only.py` (new tests only), the reviewer line under `decisions/0079`, and `results/m7/timing.md` and `.json` rewritten by the gate. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. The solver chain, its order, any solver option and any thread setting stay as they are. No golden is edited or re-recorded.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** Every phase-2 run, the pilot's runs and M8's audit pay that probe; a cache that moves no number cuts roughly three quarters of a run (task 111's estimate, a guess until step 4 measures it).
+
+**0. Check.**
+- Task 112's receipt is in `## Done` (done or stopped; this task does not use its results).
+- `git status --short` shows ` M HANDOFF.md` (and ` M OWNER-QUEUE.md`, ` M decisions/...`, `?? decisions/...`) at most; commit any such Cowork edit with this task's receipt.
+- `decisions/0079` has no reviewer line; `portfolio/long_only.py` l. 347 still reads `if name not in cp.installed_solvers():`.
+
+Anything else: stop.
+
+**1. Review `decisions/0079`** as a fresh Opus session that did not make it: (i) does its basis hold (read `_solver_chain` and `_solve_with_chain`, and cvxpy's `installed_solvers` in the installed version); (ii) does it decide anything in `0069` item 2; (iii) which tests or goldens would show a fault. Write the reviewer line under the ruling (`**Reviewer (Claude Code, opus, a fresh session that did not make it; HANDOFF task 113 step 1, nightly <stamp>): agrees.**` or `disagrees.` with the reasons) and replace the words `Review pending:` in its Status line with `Review done:`. **If you disagree, stop after writing the line**: the thread goes to the owner with both positions; do not build.
+
+**2. Build** option (a) of `0079`: a module-level helper (e.g. `_installed_solvers()`, `functools.lru_cache(maxsize=1)`, returning a `frozenset`) used at l. 347; cvxpy's import stays inside the function; the error text stays `"<name>: not installed"`. Tests in `tests/test_long_only.py` (fast tier): within one process, two solves call `cp.installed_solvers` once (monkeypatch a counter; clear the cache in the fixture); an absent solver still yields the same error text and the chain falls through as before.
+
+**3. Check.** `make lint` clean; then `scripts/unattended.sh check-full` rc 0 (the goldens and the slow files are the test of `0079`: none may move). Expected: rc 0, tier FULL, about 20 to 25 minutes.
+
+**4. The timing again.** `make m7-gate ARGS="--part timing"` (rewrites `results/m7/timing.*`; task 111's values stay in `af61eb9` and its receipt). Expected: rc 0; every gap 0, as in task 111; report the three totals and the `installed_solvers` share beside task 111's (188.8, 180.1, 192.6 s; ~142 s).
+
+**5. Commit, receipt, push.** Commit citing `HANDOFF task 113, decisions/0079`, with Cowork's ` M` and `??` edits. Receipt: the reviewer's verdict, the check's rc, tier and duration, the timing table before and after, and the choices you made. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Use plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:**
+- step 0 differs;
+- the reviewer disagrees (step 1);
+- any golden, reference gap or existing test moves (`0079`: revert, do not re-record);
+- a timing gap other than 0;
+- the check fails twice on the same cause;
+- a task-named command is denied;
+- the push is rejected.
+
+**Not in this task:**
+- the solver chain or any solver option (`params/constraints.yaml`, the owner's);
+- any other speed-up found on the way (report it in the receipt);
+- any real-data module run, audit or M8; any pull.
+
+Expected (a guess): 45 to 75 minutes, $3 to $6 on Opus.
 
 Written by Cowork under decisions/0067 and 0069.
 
@@ -7574,6 +7625,33 @@ run would have said.
 
 ## Done
 
+### 2026-12-06 -- task 112: done (pre-M8 data check, released under revision note 1); `make m7-data-check` rc 0, both files written, no vendor value in them; new tests 6 passed; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (499 s, SCOPED); no rule crosses the 20% line; pushed (see below) (Claude Code, opus, nightly 2026-12-06T16:50)
+
+- **Step 0 held** (revision note 1 (a)): HEAD `e75b811`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0077-...`, `?? decisions/0079-...`; task 111's receipt done; no `results/m7/data_check.*`. The three Cowork edits are committed with this receipt.
+- **Build:** `scripts/m7_data_check.py`, target `make m7-data-check` (with `##` help), `tests/test_m7_data_check.py` (fast tier, synthetic), `results/m7/data_check.md` and `.json`. Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/`. Dates: `bloomberg_universe(params).dates` (the universe `build_phase2_inputs` builds), 991 dates, 2001-01-05 to 2019-12-27. JPMaQS: `JPMaQSLoader(params).load_macro_with_counts()`, newest pull `P-20261002T032635Z`, read with `macro.as_of(t)` per date and `macro.usage_log(2019-12-31)`. 48 s a run.
+- **H-2026-0001** (share of dates live, from the series' first knowable value; gaps and ages in days, median / p95 / max):
+
+  | series | first knowable | periods | release gap | gaps > 100 d | age | (i) | (ii) | (iii) | (iv) |
+  |---|---|---|---|---|---|---|---|---|---|
+  | USD GDP | 2001-01-05 | 252 | 30 / 33 / 34 | 0 | 16 / 30 / 32 | 100% | n/a | 100% | 94.9% |
+  | EUR GDP | 2001-05-04 | 225 | 31 / 33 / 33 | 0 | 12 / 25 / 27 | 100% | n/a | 100% | n/a |
+  | GBP GDP | 2001-01-05 | 252 | 31 / 34 / 53 | 0 | 23 / 42 / 51 | 100% | n/a | 100% | n/a |
+  | JPY GDP | 2001-01-05 | 252 | 30 / 33 / 33 | 0 | 0 / 46 / 58 | 100% | n/a | 100% | n/a |
+  | `USD_MBCSCORE_SA` | 2001-01-05 | 359 | 30 / 35 / 35 | 0 | 1 / 14 / 16 | 100% | 100% | 100% | 94.9% |
+  | `USD_UNEMPLRATE_SA_3MMAV5YMA` | 2001-01-05 | 361 | 28 / 35 / 46 | 0 | 17 / 30 / 48 | 100% | 100% | 100% | 94.9% |
+
+  - US composite under (iv): 0 live components on 5.1% of dates (2001-01-05 to 2001-12-21), 3 live on 94.9%, never 1 or 2. From 2001-12-28 on, all three are live on every date.
+  - `USD_MBCSCORE_SA`: 3,806 rows excluded at grade 3 by the loader (the other five: 0). Even so, a vintage within 100 days and six consecutive months is knowable on every date.
+- **Rule (iv), as revision note 1 (b) asks:** the 52-value burn-in costs live dates inside the development window. Each US component loses 51 dates (2001-01-05 to 2001-12-21) and goes live on 2001-12-28. That is the whole 5.1% and nothing after it. No rule crosses the 20% line.
+- **H-2026-0009** (the five indices alike): level 6 days old or less on 100% of dates, 0 dates older, ages median / p95 / max 0 / 0 / 0 (SPXT max 1). First date with 53 weekly levels: 2002-01-04 for all five. That date comes from the panel's clip at DEV_START, not from the indices' own history. The 6-day rule does not cross the 20% line.
+- **Choices** (none is in `0069` item 2):
+  1. **Trend's weekly levels.** No code under `src/` builds `SignalInputs.prices`. So the weekly levels are the Bloomberg loader's daily levels from `bloomberg_universe(params).panel.levels` (development window, no fill), read at each rebalance date as the index's last level on or before it. They are live when `trend.MAX_LEVEL_AGE` old or less. "53 levels" means 53 consecutive live weekly levels. It is a script-side reading of a loader frame, so not the "skip" case.
+  2. **Release dates.** A release date is a knowledge date on which the latest knowable `period_end` advances. JPMaQS's first information state carries back-history, so "first knowledge date of each period" would count many periods at gap 0.
+  3. **Rules (ii) and (iii)** use the module's own readers (`growth._d3m3ml3`, `growth._latest`). Only the reason they give for a NaN is used; their value is discarded. Rule (ii) alone is `_d3m3ml3(col, last)`, where staleness cannot apply. The script asserts that (iii) = (i) and (ii) on every date. The window length 6 is a literal in `growth.py`, so it is recorded as 6 in the JSON.
+  4. **Rule (iv)** counts as the module does: cumulative live values on the rebalance dates, at least 52. The `std > 0` part is not evaluated, because it needs values.
+  5. **The composite's 0 to 3 shares** are given over all 991 dates and also from its first live date.
+- **For Cowork, check first:** nothing crosses the line. The only cost is the 52-value burn-in, the first 51 weeks of the window, the same for all three US components. Trend's 53-level start (2002-01-04) depends on M8 handing levels clipped at DEV_START. If M8 hands pre-window levels, it moves earlier.
+
 ### 2026-12-06 -- task 111: done (M7-2b, released under revision note 2); both reviewers agree; gate `make m7-gate ARGS="--part wiring --self-built-inputs"` rc 0, four cells at gap <= 8.33e-17, lookahead on all four; timing `make m7-gate ARGS="--part timing"` rc 0; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (1002 s, SCOPED); pushed (see below) (Claude Code, opus, nightly 2026-12-06T05:45)
 
 - **Step 0 held** (revision note 2 (a)): HEAD `54b788d`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0077-...`; task 110's 2026-12-05 receipt done, its 2026-12-04 STOPPED receipt below it; neither the 2026-12-04 nor the 2026-12-06 addendum of `0077` had a reviewer line.
@@ -7627,6 +7705,7 @@ run would have said.
 - **Left uncommitted:** nothing. This receipt is committed with the build and Cowork's two ` M` edits.
 - **Push:** `git push origin main` printed `02dfd90..af61eb9  main -> main` (build, records and receipt `af61eb9`; it also carried `54b788d`). This push line is committed locally after it and not pushed.
 - **For Cowork, check first:** the `installed_solvers` finding (step 3). It is the single largest cost in every phase-2 run, it affects tasks 103, 106 and M8, and a fix that moves no number is available (a task, not done here).
+- **Update (Cowork review, 2026-12-06 afternoon):** verified against `status.txt` (`20261206-054703-poll`: rc 0, $6.85, 106 turns, 1 denial, start head `54b788d`, end head `e75b811`, no owner-only path, uncommitted 0, local `origin/main` `af61eb9`, ahead 1), `git log` and `git show --stat af61eb9` (task 111's lane: `harness/factor_inputs.py`, `phase2_inputs.py`, `experiment.py`, `scripts/m7_gate.py`, `scripts/run_measurement.py`, `build.mk` help text, `tests/test_signals_contract.py`, `results/m7/*`, the `0077` reviewer lines, nothing else), and `results/audit/_unattended/20261206-063136-check-scoped/status.txt` (rc 0, 1002 s, SCOPED, start head `54b788d`, files written 06:31 to 06:48 ET, inside the run). The denial was the worker's own script reordering the `Review pending` lines in `0077`; Cowork has since marked both `Review done`. Choices (1) to (5) accepted: (1) the constant `bloomberg-v1` is the loader's own default, pinned by a test, and the reviewer's caveat (a label, not a content hash) is recorded under the 2026-12-04 addendum; (2) to (4) keep one build path and keep synthetic universes out of the production check (`0059` C, Q2); (5) is a measurement method with no number of its own. The `installed_solvers` finding is ruled as `decisions/0079` (review pending: task 113 step 1).
 
 ### 2026-12-05 -- task 110: done (M7-3, resumed under revision note 2); `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (890 s, SCOPED); commit `689d31f`; pushed (see below) (Claude Code, opus, nightly 2026-12-05T16:45)
 

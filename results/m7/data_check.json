@@ -1,0 +1,340 @@
+{
+  "task": "HANDOFF task 112",
+  "dates": {
+    "n": 991,
+    "first": "2001-01-05",
+    "last": "2019-12-27"
+  },
+  "jpmaqs_pull_id": "P-20261002T032635Z",
+  "growth": {
+    "rules": {
+      "stale_after_days": 100,
+      "min_component_history": 52,
+      "six_month_window": 6
+    },
+    "series": {
+      "USD_INTRGDP_NSA_P1M1ML12_D3M3ML3": {
+        "series": "USD_INTRGDP_NSA_P1M1ML12_D3M3ML3",
+        "dates_total": 991,
+        "first_knowledge_date": "1999-01-29",
+        "period_ends_knowable_by_2019_12_31": 252,
+        "release_gap_days": {
+          "n": 251,
+          "median": 30.0,
+          "p95": 33.0,
+          "max": 34,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-01-05",
+        "dates_from_first": 991,
+        "age_days": {
+          "n": 991,
+          "median": 16.0,
+          "p95": 30.0,
+          "max": 32
+        },
+        "first_live_iv_date": "2001-12-28",
+        "dates_lost_to_52_minimum": 51,
+        "live_count": {
+          "i_100_day": 991,
+          "ii_six_month": null,
+          "iii_both": 991,
+          "iv_both_and_52": 940
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": null,
+          "iii_both": 1.0,
+          "iv_both_and_52": 0.9485368314833501
+        }
+      },
+      "EUR_INTRGDP_NSA_P1M1ML12_D3M3ML3": {
+        "series": "EUR_INTRGDP_NSA_P1M1ML12_D3M3ML3",
+        "dates_total": 991,
+        "first_knowledge_date": "2001-05-01",
+        "period_ends_knowable_by_2019_12_31": 225,
+        "release_gap_days": {
+          "n": 224,
+          "median": 31.0,
+          "p95": 33.0,
+          "max": 33,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-05-04",
+        "dates_from_first": 974,
+        "age_days": {
+          "n": 974,
+          "median": 12.0,
+          "p95": 25.0,
+          "max": 27
+        },
+        "live_count": {
+          "i_100_day": 974,
+          "ii_six_month": null,
+          "iii_both": 974,
+          "iv_both_and_52": null
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": null,
+          "iii_both": 1.0,
+          "iv_both_and_52": null
+        }
+      },
+      "GBP_INTRGDP_NSA_P1M1ML12_D3M3ML3": {
+        "series": "GBP_INTRGDP_NSA_P1M1ML12_D3M3ML3",
+        "dates_total": 991,
+        "first_knowledge_date": "1999-02-24",
+        "period_ends_knowable_by_2019_12_31": 252,
+        "release_gap_days": {
+          "n": 251,
+          "median": 31.0,
+          "p95": 34.0,
+          "max": 53,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-01-05",
+        "dates_from_first": 991,
+        "age_days": {
+          "n": 991,
+          "median": 23.0,
+          "p95": 42.0,
+          "max": 51
+        },
+        "live_count": {
+          "i_100_day": 991,
+          "ii_six_month": null,
+          "iii_both": 991,
+          "iv_both_and_52": null
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": null,
+          "iii_both": 1.0,
+          "iv_both_and_52": null
+        }
+      },
+      "JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3": {
+        "series": "JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3",
+        "dates_total": 991,
+        "first_knowledge_date": "1999-02-15",
+        "period_ends_knowable_by_2019_12_31": 252,
+        "release_gap_days": {
+          "n": 251,
+          "median": 30.0,
+          "p95": 33.0,
+          "max": 33,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-01-05",
+        "dates_from_first": 991,
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 46.0,
+          "max": 58
+        },
+        "live_count": {
+          "i_100_day": 991,
+          "ii_six_month": null,
+          "iii_both": 991,
+          "iv_both_and_52": null
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": null,
+          "iii_both": 1.0,
+          "iv_both_and_52": null
+        }
+      },
+      "USD_MBCSCORE_SA": {
+        "series": "USD_MBCSCORE_SA",
+        "dates_total": 991,
+        "first_knowledge_date": "1990-02-16",
+        "period_ends_knowable_by_2019_12_31": 359,
+        "release_gap_days": {
+          "n": 358,
+          "median": 30.0,
+          "p95": 35.0,
+          "max": 35,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-01-05",
+        "dates_from_first": 991,
+        "age_days": {
+          "n": 991,
+          "median": 1.0,
+          "p95": 14.0,
+          "max": 16
+        },
+        "first_live_iv_date": "2001-12-28",
+        "dates_lost_to_52_minimum": 51,
+        "live_count": {
+          "i_100_day": 991,
+          "ii_six_month": 991,
+          "iii_both": 991,
+          "iv_both_and_52": 940
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": 1.0,
+          "iii_both": 1.0,
+          "iv_both_and_52": 0.9485368314833501
+        }
+      },
+      "USD_UNEMPLRATE_SA_3MMAV5YMA": {
+        "series": "USD_UNEMPLRATE_SA_3MMAV5YMA",
+        "dates_total": 991,
+        "first_knowledge_date": "1990-01-01",
+        "period_ends_knowable_by_2019_12_31": 361,
+        "release_gap_days": {
+          "n": 360,
+          "median": 28.0,
+          "p95": 35.0,
+          "max": 46,
+          "above_limit": 0
+        },
+        "first_knowable_date": "2001-01-05",
+        "dates_from_first": 991,
+        "age_days": {
+          "n": 991,
+          "median": 17.0,
+          "p95": 30.0,
+          "max": 48
+        },
+        "first_live_iv_date": "2001-12-28",
+        "dates_lost_to_52_minimum": 51,
+        "live_count": {
+          "i_100_day": 991,
+          "ii_six_month": 991,
+          "iii_both": 991,
+          "iv_both_and_52": 940
+        },
+        "live_share": {
+          "i_100_day": 1.0,
+          "ii_six_month": 1.0,
+          "iii_both": 1.0,
+          "iv_both_and_52": 0.9485368314833501
+        }
+      }
+    },
+    "us_composite": {
+      "dates": 991,
+      "share_by_live_components": {
+        "0": 0.05146316851664985,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.9485368314833501
+      },
+      "first_date_with_a_live_component": "2001-12-28",
+      "share_by_live_components_from_first": {
+        "0": 0.0,
+        "1": 0.0,
+        "2": 0.0,
+        "3": 1.0
+      }
+    },
+    "grade_excluded_rows": {
+      "USD_INTRGDP_NSA_P1M1ML12_D3M3ML3": 0,
+      "EUR_INTRGDP_NSA_P1M1ML12_D3M3ML3": 0,
+      "GBP_INTRGDP_NSA_P1M1ML12_D3M3ML3": 0,
+      "JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3": 0,
+      "USD_MBCSCORE_SA": 3806,
+      "USD_UNEMPLRATE_SA_3MMAV5YMA": 0
+    }
+  },
+  "trend": {
+    "source": "No loader builds `SignalInputs.prices` yet (nothing under `src/` constructs it); the weekly levels are taken as M8 would see them from the Bloomberg loader's daily levels on the development window (`bloomberg_universe(params).panel.levels`, the panel `run_experiment` uses): at each rebalance date, the index's last daily level on or before it, live when 6 days old or less (`trend.MAX_LEVEL_AGE`), no fill. 53 levels means 53 consecutive live weekly levels (52 returns). The panel is clipped at DEV_START, so a first level on the window's first day is the clip, not the index's history.",
+    "indices": {
+      "SPXT": {
+        "first_daily_level": "2001-01-05",
+        "dates_total": 991,
+        "share_level_within_6_days": 1.0,
+        "dates_level_older_than_6_days": 0,
+        "dates_without_any_level": 0,
+        "first_date_with_53_levels": "2002-01-04",
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 1
+        }
+      },
+      "MXEUG": {
+        "first_daily_level": "2001-01-05",
+        "dates_total": 991,
+        "share_level_within_6_days": 1.0,
+        "dates_level_older_than_6_days": 0,
+        "dates_without_any_level": 0,
+        "first_date_with_53_levels": "2002-01-04",
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0
+        }
+      },
+      "NDDUUK": {
+        "first_daily_level": "2001-01-05",
+        "dates_total": 991,
+        "share_level_within_6_days": 1.0,
+        "dates_level_older_than_6_days": 0,
+        "dates_without_any_level": 0,
+        "first_date_with_53_levels": "2002-01-04",
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0
+        }
+      },
+      "NDDUJN": {
+        "first_daily_level": "2001-01-05",
+        "dates_total": 991,
+        "share_level_within_6_days": 1.0,
+        "dates_level_older_than_6_days": 0,
+        "dates_without_any_level": 0,
+        "first_date_with_53_levels": "2002-01-04",
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0
+        }
+      },
+      "M1EF": {
+        "first_daily_level": "2001-01-05",
+        "dates_total": 991,
+        "share_level_within_6_days": 1.0,
+        "dates_level_older_than_6_days": 0,
+        "dates_without_any_level": 0,
+        "first_date_with_53_levels": "2002-01-04",
+        "age_days": {
+          "n": 991,
+          "median": 0.0,
+          "p95": 0.0,
+          "max": 0
+        }
+      }
+    }
+  },
+  "growth_paragraphs": [
+    "(i) the 100-day rule alone: NaN share at or below 20% for every series it applies to (`USD_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `EUR_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `GBP_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `USD_MBCSCORE_SA` 0.0%, `USD_UNEMPLRATE_SA_3MMAV5YMA` 0.0%).",
+    "(ii) the six-month rule alone: NaN share at or below 20% for every series it applies to (`USD_MBCSCORE_SA` 0.0%, `USD_UNEMPLRATE_SA_3MMAV5YMA` 0.0%).",
+    "(iii) both: NaN share at or below 20% for every series it applies to (`USD_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `EUR_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `GBP_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3` 0.0%, `USD_MBCSCORE_SA` 0.0%, `USD_UNEMPLRATE_SA_3MMAV5YMA` 0.0%).",
+    "(iv) both plus the 52-value minimum: NaN share at or below 20% for every series it applies to (`USD_INTRGDP_NSA_P1M1ML12_D3M3ML3` 5.1%, `USD_MBCSCORE_SA` 5.1%, `USD_UNEMPLRATE_SA_3MMAV5YMA` 5.1%). The 52-value burn-in costs live dates inside the development window (the 0077 addendum of 2026-12-06 asks): `USD_INTRGDP_NSA_P1M1ML12_D3M3ML3` 51 dates, live from 2001-12-28, `USD_MBCSCORE_SA` 51 dates, live from 2001-12-28, `USD_UNEMPLRATE_SA_3MMAV5YMA` 51 dates, live from 2001-12-28."
+  ],
+  "trend_paragraphs": [
+    "The 6-day level rule: dates without a level 6 days old or less, at or below 20% for every index (`SPXT` 0.0%, `MXEUG` 0.0%, `NDDUUK` 0.0%, `NDDUJN` 0.0%, `M1EF` 0.0%).",
+    "The 53-level requirement (52 returns): first date with 53 weekly levels: `SPXT` 2002-01-04, `MXEUG` 2002-01-04, `NDDUUK` 2002-01-04, `NDDUJN` 2002-01-04, `M1EF` 2002-01-04."
+  ],
+  "seconds": 46.106613874435425,
+  "load_before": "0.35 0.41 0.26 2/442 38578",
+  "load_after": "0.79 0.52 0.30 1/441 38613",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  }
+}
