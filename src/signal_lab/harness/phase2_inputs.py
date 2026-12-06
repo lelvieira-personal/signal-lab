@@ -90,6 +90,10 @@ class Phase2Inputs:
     duration_sigma: pd.Series
     region_sigma: pd.DataFrame
     notes: dict[str, Any] = field(default_factory=dict)
+    # what the inputs were built from (HANDOFF task 111, decisions/0077 addendum of 2026-12-04):
+    # `run_experiment` refuses handed inputs unless both equal what it would build itself
+    snapshot_id: str | None = None
+    params_hash: str | None = None
 
 
 def clear_usage(exposures: Any) -> pd.DataFrame:
@@ -210,7 +214,63 @@ def build_inputs(
         duration_sigma=duration_sigma,
         region_sigma=region_sigma,
         notes=notes,
+        snapshot_id=str(universe.panel.snapshot_id),
+        params_hash=str(params.params_hash),
     )
+
+
+# --- a registered run builds its own inputs (HANDOFF task 111, decisions/0077 addendum of
+# 2026-12-04) ------------------------------------------------------------------------------------
+
+# The snapshot a phase-2 run's universe is built from: `bloomberg_universe` calls
+# `BloombergLoader.load_returns()` with its default id (a label, not a content hash). A test pins
+# this constant to that default.
+PHASE2_SNAPSHOT_ID = "bloomberg-v1"
+
+
+def expected_identity(params: Params) -> tuple[str, str]:
+    """The `(snapshot_id, params_hash)` that `build_phase2_inputs(params)` would carry, read
+    without building them."""
+    return PHASE2_SNAPSHOT_ID, str(params.params_hash)
+
+
+def build_phase2_inputs(params: Params) -> Phase2Inputs:
+    """
+    A phase-2 run's inputs from params, as `scripts/m7_gate.py` built them for task 109's gate:
+    `bloomberg_universe`, the `ExposureMap` of the store `params/` names, and the six weekly
+    factors of `harness.factor_inputs.load_inputs` on that store's factor set and estimation
+    start (its manifest), then `build_inputs`.
+    """
+    from signal_lab.audit.universe import bloomberg_universe
+    from signal_lab.characteristics.exposures import ExposureMap
+    from signal_lab.harness.factor_inputs import load_inputs
+
+    universe = bloomberg_universe(params)
+    exposures = ExposureMap.from_params(params)
+    manifest = exposures.store.manifest
+    factor_set = str(manifest.get("factor_set", "huber6"))
+    estimation_start = str(manifest.get("estimation_start", "dev_start"))
+    _, _, ff, _, _ = load_inputs(params, factor_set, estimation_start)
+    inputs = build_inputs(universe, exposures, ff.frame, params)
+    if (inputs.snapshot_id, inputs.params_hash) != expected_identity(params):
+        raise ValueError(
+            f"the built inputs are ({inputs.snapshot_id!r}, {inputs.params_hash!r}); "
+            f"expected_identity says {expected_identity(params)!r}"
+        )
+    return inputs
+
+
+def check_handed_inputs(inputs: Phase2Inputs, params: Params) -> None:
+    """Refuse handed inputs whose snapshot or params hash is not what the run would build."""
+    want_snapshot, want_hash = expected_identity(params)
+    got_snapshot = getattr(inputs, "snapshot_id", None)
+    got_hash = getattr(inputs, "params_hash", None)
+    if got_snapshot != want_snapshot or got_hash != want_hash:
+        raise ValueError(
+            "the handed phase-2 inputs do not match what run_experiment would build: snapshot "
+            f"{got_snapshot!r} (want {want_snapshot!r}), params hash "
+            f"{str(got_hash)[:16]!r} (want {want_hash[:16]!r})"
+        )
 
 
 def factor_covariance(inputs: Phase2Inputs, date: pd.Timestamp, params: Params) -> pd.DataFrame:

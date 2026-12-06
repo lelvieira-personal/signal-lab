@@ -78,12 +78,6 @@ class OptimiserMissing(ExperimentBlocked):
     status = "blocked:no_optimiser"
 
 
-class Phase2InputsMissing(ExperimentBlocked):
-    """No `Phase2Inputs` handed to the run (the factor loader lives in `scripts/`; M8 builds it)."""
-
-    status = "blocked:no_phase2_inputs"
-
-
 # decisions/0077 Q1 (HANDOFF task 109): the registry of `signals/`, keyed by the hypothesis
 # `signal` field. Empty until a real module is registered (M7-3); SUBSTRATE section 5.6 keeps the
 # search shut until the macro block lands in any case.
@@ -158,6 +152,22 @@ class _Phase2Build:
     setup: Any  # harness.phase2_inputs.Phase2RunSetup
     signal: SignalScores
     scores: pd.DataFrame  # the module's scores times the direction sign
+    inputs: Any  # harness.phase2_inputs.Phase2Inputs, handed and checked, or built here
+
+
+def resolve_phase2_inputs(inputs: Any, params: Params):
+    """
+    The run's `Phase2Inputs` (decisions/0077 Q2 and its addendum of 2026-12-04, HANDOFF task
+    111): built from params (`harness.phase2_inputs.build_phase2_inputs`) when none are handed;
+    handed inputs are refused with a `ValueError` unless their `snapshot_id` and params hash are
+    the ones the run would build (`check_handed_inputs`), so the cycle may build once and reuse.
+    """
+    from signal_lab.harness import phase2_inputs as p2
+
+    if inputs is None:
+        return p2.build_phase2_inputs(params)
+    p2.check_handed_inputs(inputs, params)
+    return inputs
 
 
 def _sigma_for(hypothesis: Hypothesis, inputs: Any, scores: pd.DataFrame):
@@ -192,11 +202,8 @@ def _phase2_build(
             f"{hypothesis.id}: direction must be one of {tuple(DIRECTION_SIGN)}, "
             f"got {hypothesis.direction!r}"
         )
-    if inputs is None:
-        raise Phase2InputsMissing(
-            f"{hypothesis.id}: no phase-2 inputs were handed to the run "
-            "(harness.phase2_inputs.build_inputs; the factor loader is built for M8)"
-        )
+    # after every refusal above, so a blocked hypothesis never pays for (or reads) the build
+    inputs = resolve_phase2_inputs(inputs, params)
 
     # lazy: characteristics.exposures imports this module
     from signal_lab.harness.phase2_inputs import clear_usage, phase2_run_setup
@@ -251,7 +258,7 @@ def _phase2_build(
         amortise_costs=setup.amortise_costs,
         free_first_book=setup.free_first_book,
     )
-    return _Phase2Build(rule=rule, setup=setup, signal=signal, scores=scores)
+    return _Phase2Build(rule=rule, setup=setup, signal=signal, scores=scores, inputs=inputs)
 
 
 def build_weight_rule(
@@ -269,7 +276,8 @@ def build_weight_rule(
     universe's rebalance dates, refuses a returned date on or after HOLDOUT_START, applies the
     direction sign once, reindexes `sigma` to the scores' columns and returns a `Phase2Rule` on
     the decisions/0070 defaults, built with `phase2_run_setup`'s universe, costs and settings.
-    `inputs` is the run's `Phase2Inputs`.
+    `inputs` is the run's `Phase2Inputs`: built from params when `None`, else checked
+    (`resolve_phase2_inputs`).
     """
     return _phase2_build(hypothesis, snapshot, params, inputs, modules, signal_inputs).rule
 
@@ -313,6 +321,8 @@ def run_experiment(
     Raises an `ExperimentBlocked` subclass while any link is missing, and the
     caller records `exc.status` so the digest names the actual obstacle.
 
+    `inputs=None` builds the run's `Phase2Inputs` from params; handed inputs must match that
+    build's `snapshot_id` and params hash (`resolve_phase2_inputs`, HANDOFF task 111).
     A phase-2 hypothesis (decisions/0077 Q2 and Q3) runs on the universe of `inputs`: the engine
     on `universe.engine_panel()` clipped to the last score date, `universe.benchmark_weekly` as
     the benchmark, the `ExposureMap` as the exposure rule, and the rebalance day and cash
@@ -325,6 +335,7 @@ def run_experiment(
     built = _phase2_build(hypothesis, snapshot, params, inputs, modules, signal_inputs)
     from signal_lab.harness.phase2_inputs import clear_usage, clip_panel, factor_covariance
 
+    inputs = built.inputs
     universe = inputs.universe
     engine_panel = universe.engine_panel()
     if panel is not None and panel.snapshot_id != engine_panel.snapshot_id:

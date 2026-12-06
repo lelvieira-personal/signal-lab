@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 110 @2026-12-05T16:45 by=cowork push=yes model=opus
+Nightly-release: 111 @2026-12-06T05:45 by=cowork push=yes model=opus
+
+**As of 2026-12-06 (05:45 ET): task 110 (M7-3) done and pushed (`689d31f`; the push printed `a01f852..02dfd90`; local `origin/main` `02dfd90`, the push-line commit `54b788d` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): the trend and growth modules registered behind `pending_owner`, 17 synthetic tests, the two registry tests renamed as ruled; `check-scoped` rc 0 (890 s, SCOPED); run rc 0, $3.97, 70 turns, 1 denial (a grep of the worker's own tool output, not a task-named command). Its choices (1), (2), (5), (6) accepted; (3) and (4) recorded as a delegated ruling, `decisions/0077` addendum of 2026-12-06 (uncommitted ` M`; **review pending**: task 111's step 1). Task 111 RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 2). Task 112 (pre-M8 availability counts for the two built modules; counts only) WRITTEN, NOT released: after 111's receipt (one Opus run at a time under the $12 cap).** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-05 (16:45 ET): task 110 (M7-3) STOPPED before step 1 on 2026-12-04 (receipt `ec4c14d`, not pushed: local `origin/main` `a01f852`, local ahead 2; the remote is over ssh and not reachable from Cowork's cloud workspace, so this is the local value): registering the two specs fails two tests that assert an empty registry, outside its lane; a correct stop on a contradiction in Cowork's task text. Cowork ruled (delegated, `decisions/0077` addendum of 2026-12-05, uncommitted ` M`; no number moves, so no second reviewer): the two tests and the m7 gate assert that every `REGISTRY` entry is behind a non-empty `pending_owner`. Task 110 RE-RELEASED by Cowork (afternoon review) under `decisions/0062` item 8 as `0069` amends it, `push=yes by=cowork model=opus`, not `long` (revision note 2; first stop of 110). Task 111 still NOT released (after 110's receipt), with revision note 1 for the gate's pass. The morning review's edits of 2026-12-05 did not land (the laptop left the bridge during the write); this note redoes them.** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
@@ -4245,6 +4247,12 @@ Added 2026-12-04 by Cowork (afternoon review), from task 109's receipt (choice 2
 
 **Revision note 1 (Cowork, 2026-12-05 afternoon review): still NOT released** (after task 110's receipt). Under the `decisions/0077` addendum of 2026-12-05, task 110 puts two specs in `REGISTRY` behind `pending_owner`. So: (a) step 2's expectation "`REGISTRY` still empty after" becomes "every `REGISTRY` entry has a non-empty `pending_owner` after"; (b) the lane's `scripts/m7_gate.py` change includes the wiring gate's pass condition (l. 325, `SIGNAL_MODULES == {}`) and its `registry_empty_after` field (l. 340): both become "every entry pending" (the field's new name is your choice; say it in the receipt); (c) step 0's check that the `0077` addendum of 2026-12-04 has no reviewer line stands, and the reviewer's line goes under that addendum, not under the 12-05 one (which needs none); (d) "No signal module registered" in the lane means none added by this task; (e) step 0's HEAD and `git status --short` are written in the revision note that releases it.
 
+**Revision note 2 (Cowork, 2026-12-06 morning review): RELEASED** on `Nightly-release: 111 @2026-12-06T05:45 by=cowork push=yes model=opus`. Task 110 is done (receipt `02dfd90`, build `689d31f`). Changes; nothing else moves, revision note 1 stands:
+- (a) **Step 0 reads:** HEAD `54b788d`; `git status --short` exactly ` M HANDOFF.md` and ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` (Cowork's edits: commit both with this task's receipt). Task 110's 2026-12-05 receipt (done) is in `## Done` with no stop; its 2026-12-04 STOPPED receipt below it is expected. The `0077` addendum of 2026-12-04 has no reviewer line; nor has the new one of 2026-12-06.
+- (b) **Step 1 reviews two addenda.** Besides the one of 2026-12-04, review the `0077` addendum of 2026-12-06 (task 110's choices 3 and 4 in the growth module). Read it, task 110's receipt (choices 3 and 4) and `git show 689d31f -- src/signal_lab/signals/growth.py`. Check: (i) the basis, and in particular its caveat that 52 weekly values of a monthly series hold about 12 distinct releases: say whether (4)(a) stands or (4)(c) should replace it, and why; (ii) nothing in it decides an item of `0069` item 2; (iii) the tests in `tests/test_signals_growth.py` that pin the two rules. Write your line under that addendum, in the same form. **A disagreement on the 2026-12-06 addendum stops that thread only:** write the line, say so in the receipt, do not change `growth.py`, and go on with steps 2 to 5. A disagreement on the 2026-12-04 addendum still stops the task as step 1 says.
+- (c) `tests/test_signals_trend.py` and `tests/test_signals_growth.py` are outside the lane and must not move (the stop condition "a test outside the two named test files moves" covers them).
+Expected (a guess): 1.5 to 2.5 hours, $6 to $11 on Opus (the extra review adds about 10 minutes).
+
 **Why.** `decisions/0077` Q2 rules one path for a registered run: `run_experiment` builds the universe and its inputs from params. Task 109 had the six-factor loader (`load_inputs`) out of its lane in `scripts/run_measurement.py`, so a registered run must for now be handed its `Phase2Inputs` (`Phase2InputsMissing` otherwise). The `0077` addendum of 2026-12-04 (delegated, review pending) rules that this is interim and the loader moves before M8. Task 109 also measured a run through `run_experiment` at 145 to 173 s against 88 to 96 s through `run_pilot_cell`; M8's size depends on why.
 
 **0. Check.**
@@ -4288,6 +4296,51 @@ Command: `make m7-gate ARGS="--part wiring <your option>"`. Expected: rc 0; the 
 - any real-data audit or M8.
 
 Expected (a guess): 1.5 to 2.5 hours (the gate about 13 minutes, the diagnostic about 6, the check 10 to 20), $6 to $11 on Opus.
+
+Written by Cowork under decisions/0067 and 0069.
+
+### 112. M7, step 6 (pre-M8): how often each input of the two built modules is live on the lab's real panels (H-2026-0001: release spacing, the 100-day rule, the six-month `D3M3ML3` rule, the 52-value minimum, the grade exclusions; H-2026-0009: level coverage and the 6-day rule); counts only; then push
+
+Added 2026-12-06 by Cowork (morning review), from the reviewer of `decisions/0077` ((iii), task 107: the 100-day limit is a default "to be checked against each series' `notes` count before any real-data run"), task 110's receipt ("For Cowork" item 1, choice 3) and the `0077` addendum of 2026-12-06. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 111's receipt (one run at a time; each is an Opus run under the $12 cap). Suggested release: `push=yes by=cowork model=opus` (a diagnostic). Lane: a new `scripts/m7_data_check.py`, one new `build.mk` target `m7-data-check` (with its `##` help text), a new `tests/test_m7_data_check.py` (synthetic only), `results/m7/data_check.md` and `.json`. **No change under `src/`. Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No module is run on real data and no score is computed: this counts availability, it does not measure a signal. Nothing in the store. No new pull. Read the panels only through the lab's loaders (`src/signal_lab/loaders/jpmaqs.py`, `bloomberg.py`) and never past 2019-12-31 (`enforce_holdout`). The report holds counts, shares, dates and day-gaps only: no vendor value, level or return, in the report, the receipt or the log. Never open, print or summarise anything under `data/raw/` or `data/snapshots/` yourself.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** The two modules carry availability rules set on synthetic data: growth's 100-day staleness rule (Q1/Q4), its six consecutive months for the `D3M3ML3` form (task 110 choice 3) and its 52-value minimum before a US component is standardised (choice 4); trend's 6-day level rule (choice 1). About half of `USD_MBCSCORE_SA`'s rows are grade-excluded (`decisions/0006` addendum). If these rules leave a component NaN on most dates, H-2026-0001's US composite is not what the owner registered, and that is his (L44 item 4) before M8, not something to find in the first audit.
+
+**0. Check.**
+- Task 111's receipt is in `## Done` (done, or stopped only on the 2026-12-06 addendum's thread).
+- `git status --short` shows ` M HANDOFF.md` (and ` M OWNER-QUEUE.md`, ` M decisions/...`) at most; commit any such Cowork edit with this task's receipt.
+- No `results/m7/data_check.*` exists.
+
+Anything else: stop.
+
+**1. Build `scripts/m7_data_check.py`** and the target `make m7-data-check`. Dates: the module's weekly rebalance dates as `run_experiment` hands them (`universe.dates` of the pilot's region panel; task 109's receipt, choice 4), up to 2019-12-31. Per series, through the loaders as the modules read them (`macro.as_of(t)`, with the loader's grade exclusions applied):
+- **H-2026-0001** (`USD_`, `EUR_`, `GBP_`, `JPY_INTRGDP_NSA_P1M1ML12_D3M3ML3`; `USD_MBCSCORE_SA`; `USD_UNEMPLRATE_SA_3MMAV5YMA`): the first date with a knowable value; the count of distinct `period_end`s knowable by 2019-12-31; the gaps in days between consecutive knowledge dates of new periods (median, 95th percentile, maximum, and the count above 100); the age of the latest knowable `period_end` at `t` (median, 95th percentile, maximum); and the share of dates from the series' first knowable value to 2019-12-31 on which the component is live under (i) the 100-day rule alone, (ii) the six-month rule alone (survey and gap only), (iii) both, (iv) both plus the 52-value minimum (US only). For the US composite: the share of dates with 0, 1, 2 and 3 live components. Take the rules from `src/signal_lab/signals/growth.py` by import (its constants), not re-typed.
+- **H-2026-0009** (SPXT, MXEUG, NDDUUK, NDDUJN, M1EF weekly levels, as `SignalInputs.prices` would hold them for M8): the first date with 53 levels; the share of dates with a level 6 days old or less; the count of dates with a level older than 6 days. If no loader path yields that frame without new code under `src/`, report which and skip this part: it is not a stop.
+- `results/m7/data_check.md` and `.json`: one table per hypothesis, and one paragraph per rule saying whether it leaves a component NaN on more than 20% of its dates (the 20% is a reporting line, not a threshold of `0069` item 2).
+Command: `make m7-data-check`. Expected: rc 0; both files written; no line holds a vendor value.
+
+**2. Tests** (`tests/test_m7_data_check.py`, synthetic panels only, fast tier): the gap and age statistics on a hand-built panel to the day; a grade-excluded row is not counted as knowable; a date after 2019-12-31 is refused. Then `make lint` clean and `scripts/unattended.sh check-scoped` rc 0.
+
+**3. Commit, receipt, push.** Commit citing `HANDOFF task 112, decisions/0077`, with Cowork's ` M` edits. Receipt: the two tables in short (shares and day-gaps only), each rule that crosses the 20% line, and the choices you made. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Use plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:**
+- step 0 differs;
+- any read past 2019-12-31;
+- the report or the receipt would need a vendor value to say what it must say;
+- the JPMaQS part needs a change under `src/`;
+- an existing test or golden moves;
+- the check fails twice on the same cause;
+- a task-named command is denied;
+- the push is rejected.
+
+**Not in this task:**
+- changing any rule of either module, or any `pending_owner`;
+- H-2026-0006 and H-2026-0011;
+- any score, any real-data run of a module, any audit or M8;
+- any pull.
+
+Expected (a guess): 45 to 90 minutes, $3 to $6 on Opus.
 
 Written by Cowork under decisions/0067 and 0069.
 
@@ -7521,6 +7574,59 @@ run would have said.
 
 ## Done
 
+### 2026-12-06 -- task 111: done (M7-2b, released under revision note 2); both reviewers agree; gate `make m7-gate ARGS="--part wiring --self-built-inputs"` rc 0, four cells at gap <= 8.33e-17, lookahead on all four; timing `make m7-gate ARGS="--part timing"` rc 0; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (1002 s, SCOPED); pushed (see below) (Claude Code, opus, nightly 2026-12-06T05:45)
+
+- **Step 0 held** (revision note 2 (a)): HEAD `54b788d`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0077-...`; task 110's 2026-12-05 receipt done, its 2026-12-04 STOPPED receipt below it; neither the 2026-12-04 nor the 2026-12-06 addendum of `0077` had a reviewer line.
+- **Step 1, reviewer lines** (under each addendum in `decisions/0077`):
+  - 2026-12-04 (where a registered run's inputs come from): **agrees**. (i) Q2 and `0059` C ask for one path built from params; only the six factors were the caller's. (ii) No item of `0069` item 2 is decided. (iii) One test pinned `Phase2InputsMissing`: `tests/test_signals_contract.py::test_no_inputs_blocks_rather_than_guessing`. A caveat, not a disagreement: the Bloomberg `snapshot_id` is a constant label (`bloomberg-v1`), not a content hash. So the check refuses inputs from another source or params tree, but not inputs built before a raw file changed under a long-lived process.
+  - 2026-12-06 (growth choices 3 and 4): **agrees**, (3)(a) and (4)(a) stand. 52 weekly values hold about 12 releases, so (4)(c) at 12 releases would go live on nearly the same date. At 24 it would only lengthen the burn-in. The caveat costs precision in the first year's z-scores and does not bias them. Whether the burn-in costs dev-window dates is task 112's count. Tests: (3) is pinned only through the `short` count. (4)'s count rule is pinned with the minimum monkeypatched to 3, so the value 52 itself is pinned by no test. `growth.py` was not touched.
+- **Step 2, build:**
+  - `load_inputs`, `read_baa10y`, `LOADER_REPORT`, `FACTOR_SETS`, `ESTIMATION_STARTS` and `BAA10Y_ROLE` moved verbatim into the new `src/signal_lab/harness/factor_inputs.py`. `scripts/run_measurement.py` re-imports them (the same objects, `LOADER_REPORT` the same dict), so the five scripts that call `RM.load_inputs` are unedited.
+  - `Phase2Inputs` gains `snapshot_id` and `params_hash`, filled by `build_inputs`.
+  - In `harness/phase2_inputs.py`: `PHASE2_SNAPSHOT_ID`, `expected_identity(params)`, `build_phase2_inputs(params)` (the gate's old `_inputs`, moved) and `check_handed_inputs`.
+  - In `harness/experiment.py`: `resolve_phase2_inputs` builds the inputs when `inputs=None`. Handed inputs get a `ValueError` unless both fields match. It is called after every refusal (module, pending, measurement, `both`, direction), so a blocked hypothesis never builds or reads anything. `Phase2InputsMissing` was removed (nothing else used it).
+  - `scripts/m7_gate.py`: new option `--self-built-inputs`, which writes `results/m7/gate_wiring_self_built.*` so task 109's `gate_wiring.*` stays as recorded. The wiring pass condition and the field `registry_empty_after` are now `registry_all_pending_after` (revision note 1 (b)). `build.mk`: the `m7-gate` help text only.
+- **Gaps (self-built path):**
+  - `ic0.35`: 0.
+  - `ic0.35_baseline`: 7.48e-17.
+  - `ic0.00`: 8.33e-17.
+  - `ic0.00_baseline`: 0.
+  - Lookahead passed on all four. Every `REGISTRY` entry was still pending after the run. 304 to 325 s a cell, each including its own input build of about 130 s.
+- **Step 3, timing** (`results/m7/timing.md` and `.json`; cell `region-xs_ic0.35_h13_s15`; one process, one thread; inputs built once in 133.4 s):
+
+  | | `run_experiment` (1st) | `run_pilot_cell` | `run_experiment` (2nd) |
+  |---|---|---|---|
+  | total (s) | 188.8 | 180.1 | 192.6 |
+  | solves | 181.9 | 173.6 | 185.8 |
+  | engine | 1.9 | 1.8 | 1.9 |
+  | `ExposureMap` | 2.3 | 1.6 | 2.2 |
+  | reports | 2.5 | 2.6 | 2.4 |
+
+  Scores and rule build took about 0 s, and every gap was 0.
+  - **Reading:** in one process the two paths cost the same. Task 109's 50 to 80 extra seconds came from comparing separate processes on different days, not from the code path; today the pilot path itself takes 180 s.
+  - **Where the time goes:** of the ~170 s in solves, cProfile puts ~142 s in `cvxpy.installed_solvers()`, called by `portfolio/long_only.py:347` (`_solve_with_chain`) before every one of the 824 solves. Each call re-probes uninstalled solver packages across `sys.path`: 161,504 `posix.stat` calls, 135.9 s, on WSL filesystems. Only ~25 s is `Problem.solve`.
+  - **Fix (not made):** cache `cp.installed_solvers()` once per process in `long_only`. Same solver, same order, so no number moves. It should save roughly three quarters of a run, and of M8's and the pilot's runs.
+- **Tests** (all in `tests/test_signals_contract.py`):
+  - `test_no_inputs_blocks_rather_than_guessing` was replaced by `test_no_inputs_builds_them_from_params`.
+  - New: `test_a_blocked_hypothesis_never_builds_inputs`.
+  - New: `test_handed_inputs_that_are_not_the_runs_own_are_refused` (3 cases).
+  - New: `test_build_inputs_records_its_snapshot_and_params`.
+  - New: `test_the_expected_identity_is_the_bloomberg_loaders_default_and_the_params_hash`.
+  - New: `test_run_measurement_reexports_the_moved_loader`.
+  - The module's `wired_inputs` fixture points `expected_identity` at the synthetic universe for its runs. `tests/test_experiment.py` and every other test file are unchanged.
+- **Check:** `make lint` clean. `scripts/unattended.sh check-scoped` **rc 0, 1002 s, SCOPED**, 1215 passed.
+  - Slow files left out: `test_audit`, `test_engine`, `test_measurement_estimators`, `test_measurement_fidelity`, `test_multiple_testing`.
+  - Log: `results/audit/_unattended/20261206-063136-check-scoped/`; load 0.77 at the start, 1.10 at the end.
+  - No golden moved.
+- **Choices the text does not settle, and their basis:**
+  1. **The expected snapshot** is the constant `bloomberg-v1`, read without building. A test pins it to `BloombergLoader.load_returns`'s default. Basis: the check must be cheap, or handing inputs saves nothing.
+  2. **New module `harness/factor_inputs.py`**, not `phase2_inputs.py`. Basis: `run_measurement` (a measurement script) imports it and has no use for the phase-2 code.
+  3. **Old names kept:** `scripts/m7_gate.py`'s `_inputs` now calls `build_phase2_inputs`, so the handed and self-built paths build with one function.
+  4. **Synthetic tests patch `expected_identity`, not the production check.** No production argument lets a synthetic universe through.
+  5. **The timing method:** exclusive wall time by wrapped category, then a separate cProfile run. The experiment ran first and again after the pilot, so the covariance cache's warm-up is visible (it is small).
+- **Left uncommitted:** nothing. This receipt is committed with the build and Cowork's two ` M` edits.
+- **For Cowork, check first:** the `installed_solvers` finding (step 3). It is the single largest cost in every phase-2 run, it affects tasks 103, 106 and M8, and a fix that moves no number is available (a task, not done here).
+
 ### 2026-12-05 -- task 110: done (M7-3, resumed under revision note 2); `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (890 s, SCOPED); commit `689d31f`; pushed (see below) (Claude Code, opus, nightly 2026-12-05T16:45)
 
 - **Step 0 held** (revision note 2 (d)): HEAD `ec4c14d`; `git status --short` exactly ` M HANDOFF.md` and ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` (Cowork's 2026-12-05 addendum, committed with this receipt); task 109's receipt in `## Done` with no stop, task 110's own STOPPED receipt below this one; no owner ruling on `0077` "For the owner" items 1, 2 or 4 recorded, so both modules are built on the defaults.
@@ -7563,6 +7669,7 @@ run would have said.
   2. Choice 4's 52-week minimum for the US components is my default; it is not in the record.
   3. Task 111 (revision note 1) still owes `scripts/m7_gate.py`'s `SIGNAL_MODULES == {}` pass condition. Until then `make m7-gate ARGS="--part wiring"` would fail its registry check.
 - **Push:** `git push origin main` printed `a01f852..02dfd90  main -> main` (fast-forward). It carried `e44d191`, `ec4c14d`, `689d31f` and the receipt commit `02dfd90`. The commit holding this push line is local only.
+- **Update (Cowork review, 2026-12-06 morning):** verified against `status.txt` (`20261205-164702-poll`: rc 0, $3.97, 70 turns, 1 denial, end head `54b788d`, no owner-only path, uncommitted 0, local `origin/main` `02dfd90`, ahead 1), `git log` and `git show --stat 689d31f` (the seven files of the lane and revision note 2, nothing else), and `results/audit/_unattended/20261205-165244-check-scoped/status.txt` (rc 0, 890 s, SCOPED, start head `ec4c14d`, load 0.51 to 1.05). Choices (1), (2), (5) and (6) accepted: they apply the exposure map's `MAX_STALENESS`, `views.standardise`'s `ddof=1`, the panel's own usage log and `Phase2Rule`'s `store_week` convention, with no number of their own. Choices (3) and (4) touch `src/` and set when H-2026-0001's components go live, so they are recorded as the `decisions/0077` addendum of 2026-12-06, review pending (task 111 step 1). "For Cowork" item 1 (the survey's grade exclusions against the six-month rule) is task 112; item 2 is the addendum; item 3 (`m7_gate.py`) is task 111's revision note 1.
 
 ### 2026-12-04 -- task 110: STOPPED before step 1 (no code written); the build as specified must move two existing tests, which is a stop condition; no command run beyond step 0's `git status --short` and `git log`, so no rc; not pushed (Claude Code, opus, nightly 2026-12-04T16:45)
 

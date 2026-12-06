@@ -13,6 +13,11 @@ run_experiment`, a planted module (defined here, handed through `modules=`, neve
 returning `plant_axis_signal`'s score under a stand-in hypothesis `H-TEST-0000` (region,
 cross-sectional, 13 weeks, positive). Writes `results/m7/gate_wiring.md` and `.json`.
 
+`--part wiring --self-built-inputs` (HANDOFF task 111, M7-2b): the same, with `run_experiment`
+called with `inputs=None`, so it builds its own `Phase2Inputs` from params
+(`harness.phase2_inputs.build_phase2_inputs`). Writes `results/m7/gate_wiring_self_built.md`
+and `.json`.
+
 Run through `make m7-gate ARGS="--part extract"` or `ARGS="--part wiring"` (one thread,
 decisions/0048 and 0078).
 """
@@ -80,18 +85,23 @@ def verdict(rows: list[dict[str, Any]], tol: float = TOL) -> bool:
 
 
 def _inputs(params):
-    import run_measurement as RM
+    """The inputs as `run_experiment` builds them itself (HANDOFF task 111: the code that was
+    here, `bloomberg` universe, the params' store and its factor set, moved into
+    `harness.phase2_inputs.build_phase2_inputs`)."""
+    from signal_lab.harness.phase2_inputs import build_phase2_inputs
 
-    from signal_lab.audit.universe import get_universe
-    from signal_lab.characteristics.exposures import ExposureMap
+    return build_phase2_inputs(params)
 
-    universe = get_universe("bloomberg", params)
-    exposures = ExposureMap.from_params(params)
-    manifest = exposures.store.manifest
-    factor_set = str(manifest.get("factor_set", "huber6"))
-    estimation_start = str(manifest.get("estimation_start", "dev_start"))
-    _, _, ff, _, _ = RM.load_inputs(params, factor_set, estimation_start)
-    return pilot.build_inputs(universe, exposures, ff.frame, params)
+
+def registry_all_pending() -> bool:
+    """Every `REGISTRY` entry carries a non-empty `pending_owner` (decisions/0077, addendum of
+    2026-12-05; HANDOFF task 111 revision note 1 (b))."""
+    from signal_lab.harness.experiment import SIGNAL_MODULES
+
+    return all(
+        isinstance(getattr(spec, "pending_owner", None), str) and spec.pending_owner.strip()
+        for spec in SIGNAL_MODULES.values()
+    )
 
 
 def _setup_summary(setup) -> dict[str, Any]:
@@ -262,9 +272,15 @@ def planted_modules(inputs, cell, params) -> dict[str, Any]:
     return {PLANTED_SIGNAL: SignalSpec(build=build, groups=tuple(map(str, inputs.region_factor)))}
 
 
-def wiring(params, out: Path) -> int:
+def wiring(params, out: Path, self_built: bool = False) -> int:
+    """
+    `self_built` (`--self-built-inputs`, HANDOFF task 111): `run_experiment` is called with
+    `inputs=None` and builds its own `Phase2Inputs` for each cell. The planted module still needs
+    the region factor to plant on, so the gate builds one set for the module only; the run never
+    sees it.
+    """
     refs = reference_net_irs()
-    from signal_lab.harness.experiment import SIGNAL_MODULES, run_experiment
+    from signal_lab.harness.experiment import run_experiment
     from vetoes.rules import veto_lookahead
 
     started = time.time()
@@ -283,7 +299,7 @@ def wiring(params, out: Path) -> int:
             None,
             params,
             seed=cell.seed,
-            inputs=inputs,
+            inputs=None if self_built else inputs,
             modules=planted_modules(inputs, cell, params),
             run_id=cell.key(),
         )
@@ -319,13 +335,15 @@ def wiring(params, out: Path) -> int:
             f"{row['seconds']:.1f}s",
             flush=True,
         )
+    all_pending = registry_all_pending()
     passed = (
         verdict(rows)
         and all(r["artifacts_present"] and r["metrics_present"] for r in rows)
-        and SIGNAL_MODULES == {}
+        and all_pending
     )
     doc = {
         "part": "wiring",
+        "inputs": "self-built by run_experiment" if self_built else "handed by the gate",
         "reference_run": REFERENCE_RUN,
         "tolerance": TOL,
         "passed": passed,
@@ -337,7 +355,7 @@ def wiring(params, out: Path) -> int:
             "horizon_weeks": hypothesis.horizon_weeks,
             "direction": hypothesis.direction,
         },
-        "registry_empty_after": SIGNAL_MODULES == {},
+        "registry_all_pending_after": all_pending,
         "cells": rows,
         "inputs_seconds": inputs_seconds,
         "total_seconds": time.time() - started,
@@ -346,9 +364,11 @@ def wiring(params, out: Path) -> int:
         "threads": THREADS,
     }
     out.mkdir(parents=True, exist_ok=True)
-    (out / "gate_wiring.json").write_text(json.dumps(doc, indent=2) + "\n")
-    (out / "gate_wiring.md").write_text(_wiring_markdown(doc))
-    print(f"m7-gate: {'PASS' if passed else 'FAIL'}; wrote {out}/gate_wiring.md", flush=True)
+    # the self-built run keeps task 109's record (`gate_wiring.*`) as it was
+    stem = "gate_wiring_self_built" if self_built else "gate_wiring"
+    (out / f"{stem}.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (out / f"{stem}.md").write_text(_wiring_markdown(doc))
+    print(f"m7-gate: {'PASS' if passed else 'FAIL'}; wrote {out}/{stem}.md", flush=True)
     return 0 if passed else 1
 
 
@@ -363,7 +383,10 @@ def _wiring_markdown(doc: dict[str, Any]) -> str:
         "",
         f"**Verdict: {'PASS' if doc['passed'] else 'FAIL'}** (tolerance {doc['tolerance']:g} on "
         "net IR; `veto_lookahead` on every cell with the module's observation rows present; the "
-        "three artifacts and two metrics present; `REGISTRY` still empty).",
+        "three artifacts and two metrics present; every `REGISTRY` entry behind `pending_owner`).",
+        "",
+        f"- Inputs: {doc['inputs']} (HANDOFF task 111: `--self-built-inputs` calls "
+        "`run_experiment(inputs=None)`).",
         "",
         "| cell | net IR | reference | gap | lookahead | module rows | artifacts | metrics | "
         "transfer | equity TV share | seconds |",
@@ -386,16 +409,270 @@ def _wiring_markdown(doc: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# --- --part timing (HANDOFF task 111 step 3): a diagnostic, no fix ------------------------------
+
+TIMING_CELL = pilot.PilotCell(pilot.ACCEPT_EXPRESSION, 0.35, GATE_SEED, baseline=False)
+TIMING_CATEGORIES = (
+    "inputs",
+    "rule_scores_and_build",
+    "rule_solves",
+    "engine",
+    "exposure_map",
+    "reports_and_artifacts",
+    "other",
+)
+
+
+class CategoryTimer:
+    """
+    Exclusive wall time by category: a wrapped call's time, less the time of wrapped calls inside
+    it, goes to its category (an `ExposureMap` call inside a solve counts as `exposure_map`, not
+    as `rule_solves`). What no wrapper covers is `other`.
+    """
+
+    def __init__(self) -> None:
+        self.totals = dict.fromkeys(TIMING_CATEGORIES, 0.0)
+        self.calls = dict.fromkeys(TIMING_CATEGORIES, 0)
+        self._stack: list[list[float]] = []
+        self._undo: list[tuple[Any, str, Any]] = []
+
+    def wrap(self, owner: Any, name: str, category: str) -> None:
+        import functools
+
+        original = owner.__dict__[name] if isinstance(owner, type) else getattr(owner, name)
+        timer = self
+
+        @functools.wraps(original)
+        def timed(*args, **kwargs):
+            frame = [time.perf_counter(), 0.0]
+            timer._stack.append(frame)
+            try:
+                return original(*args, **kwargs)
+            finally:
+                timer._stack.pop()
+                elapsed = time.perf_counter() - frame[0]
+                timer.totals[category] += elapsed - frame[1]
+                timer.calls[category] += 1
+                if timer._stack:
+                    timer._stack[-1][1] += elapsed
+
+        setattr(owner, name, timed)
+        self._undo.append((owner, name, original))
+
+    def restore(self) -> None:
+        for owner, name, original in reversed(self._undo):
+            setattr(owner, name, original)
+        self._undo.clear()
+
+    def reset(self) -> None:
+        self.totals = dict.fromkeys(TIMING_CATEGORIES, 0.0)
+        self.calls = dict.fromkeys(TIMING_CATEGORIES, 0)
+
+
+def _instrument(timer: CategoryTimer) -> None:
+    from signal_lab.audit import axis_signals
+    from signal_lab.characteristics.exposures import ExposureMap
+    from signal_lab.harness import experiment as ex
+    from signal_lab.harness import phase2_inputs as p2
+    from signal_lab.portfolio.phase2 import Phase2Rule
+
+    for name in ("at", "axis", "__call__"):
+        timer.wrap(ExposureMap, name, "exposure_map")
+    timer.wrap(Phase2Rule, "__call__", "rule_solves")
+    timer.wrap(Phase2Rule, "__init__", "rule_scores_and_build")
+    timer.wrap(axis_signals, "plant_axis_signal", "rule_scores_and_build")
+    timer.wrap(pilot, "plant_axis_signal", "rule_scores_and_build")
+    timer.wrap(p2, "phase2_run_setup", "rule_scores_and_build")
+    timer.wrap(ex, "run_walk_forward", "engine")
+    timer.wrap(pilot, "run_walk_forward", "engine")
+    for name in ("reports", "parameter_usage"):
+        timer.wrap(Phase2Rule, name, "reports_and_artifacts")
+    timer.wrap(ex, "_package", "reports_and_artifacts")
+    timer.wrap(p2, "build_phase2_inputs", "inputs")
+
+
+def _split(timer: CategoryTimer, total: float) -> dict[str, Any]:
+    covered = sum(v for k, v in timer.totals.items() if k != "other")
+    seconds = dict(timer.totals)
+    seconds["other"] = total - covered
+    return {"total": total, "seconds": seconds, "calls": dict(timer.calls)}
+
+
+def timing(params, out: Path) -> int:
+    import cProfile
+    import io
+    import pstats
+
+    from signal_lab.harness.experiment import run_experiment
+    from vetoes.rules import veto_lookahead
+
+    started = time.time()
+    load_before = loadavg()
+    hypothesis = stand_in_hypothesis()
+    cell = TIMING_CELL
+    ref = reference_net_irs()[cell.key()]
+    timer = CategoryTimer()
+    _instrument(timer)
+    runs: dict[str, Any] = {}
+    try:
+        # the inputs once, as the gate builds them (`run_experiment` would build the same)
+        t0 = time.perf_counter()
+        inputs = _inputs(params)
+        inputs_seconds = time.perf_counter() - t0
+        print(f"m7-gate timing: inputs {inputs_seconds:.1f}s", flush=True)
+
+        def experiment_run():
+            return run_experiment(
+                hypothesis,
+                None,
+                None,
+                None,
+                params,
+                seed=cell.seed,
+                inputs=inputs,
+                modules=planted_modules(inputs, cell, params),
+                run_id=cell.key(),
+            )
+
+        def pilot_run():
+            return pilot.run_pilot_cell(inputs, cell, params, lookahead_veto=veto_lookahead)
+
+        # experiment first (the universe's covariance cache cold), the pilot, the experiment again
+        for label, fn in (
+            ("run_experiment_first", experiment_run),
+            ("run_pilot_cell", pilot_run),
+            ("run_experiment_second", experiment_run),
+        ):
+            timer.reset()
+            t0 = time.perf_counter()
+            got = fn()
+            total = time.perf_counter() - t0
+            net_ir = (
+                float(got[0]["net_ir"])
+                if isinstance(got, tuple)
+                else float(got.path.information_ratio())
+            )
+            runs[label] = {**_split(timer, total), "net_ir": net_ir, "gap": abs(net_ir - ref)}
+            print(
+                f"m7-gate timing: {label} {total:.1f}s gap {abs(net_ir - ref):.3g} "
+                + " ".join(f"{k} {v:.1f}" for k, v in runs[label]["seconds"].items()),
+                flush=True,
+            )
+    finally:
+        timer.restore()
+
+    # the profile, on its own run, with no wrapper in the way
+    profiler = cProfile.Profile()
+    t0 = time.perf_counter()
+    profiler.enable()
+    profiled = experiment_run()
+    profiler.disable()
+    profiled_seconds = time.perf_counter() - t0
+    stats = pstats.Stats(profiler, stream=io.StringIO())
+    top = []
+    for (filename, line, func), (_cc, nc, tt, ct, _callers) in sorted(
+        stats.stats.items(), key=lambda kv: kv[1][3], reverse=True
+    )[:25]:
+        here = filename.replace(str(Path.cwd()) + "/", "")
+        top.append(
+            {"function": f"{here}:{line}({func})", "calls": nc, "tottime": tt, "cumtime": ct}
+        )
+    doc = {
+        "part": "timing",
+        "cell": cell.key(),
+        "reference": ref,
+        "inputs_seconds": inputs_seconds,
+        "runs": runs,
+        "profiled_run_seconds": profiled_seconds,
+        "profiled_run_gap": abs(float(profiled.path.information_ratio()) - ref),
+        "profile_top25_cumulative": top,
+        "categories": list(TIMING_CATEGORIES),
+        "total_seconds": time.time() - started,
+        "load_before": load_before,
+        "load_after": loadavg(),
+        "threads": THREADS,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "timing.json").write_text(json.dumps(doc, indent=2) + "\n")
+    (out / "timing.md").write_text(_timing_markdown(doc))
+    print(f"m7-gate timing: wrote {out}/timing.md", flush=True)
+    return 0
+
+
+def _timing_markdown(doc: dict[str, Any]) -> str:
+    labels = list(doc["runs"])
+    lines = [
+        "# M7-2b timing: `run_experiment` against `run_pilot_cell` (HANDOFF task 111 step 3)",
+        "",
+        f"One cell, `{doc['cell']}`, in one process at one thread (`{doc['threads']}`). A "
+        "diagnostic: nothing is fixed here. Exclusive wall seconds by category (a wrapped call's "
+        "time less the wrapped calls inside it; `other` is what no wrapper covers). The inputs "
+        f"were built once, in {doc['inputs_seconds']:.1f} s, and handed to every run.",
+        "",
+        "| category | " + " | ".join(f"`{x}`" for x in labels) + " |",
+        "|---|" + "---|" * len(labels),
+    ]
+    for cat in doc["categories"]:
+        lines.append(
+            f"| {cat} | "
+            + " | ".join(
+                f"{doc['runs'][x]['seconds'][cat]:.1f} ({doc['runs'][x]['calls'][cat]})"
+                for x in labels
+            )
+            + " |"
+        )
+    lines.append(
+        "| **total** | " + " | ".join(f"**{doc['runs'][x]['total']:.1f}**" for x in labels) + " |"
+    )
+    gaps = " | ".join(f"{doc['runs'][x]['gap']:.3g}" for x in labels)
+    lines.append(f"| gap to reference | {gaps} |")
+    lines += [
+        "",
+        "Seconds (calls). `run_experiment_first` ran before the pilot and `run_experiment_second` "
+        "after it, so the universe's covariance cache is cold only in the first.",
+        "",
+        f"## cProfile of a further `run_experiment` run ({doc['profiled_run_seconds']:.1f} s under "
+        f"the profiler; gap {doc['profiled_run_gap']:.3g}), top 25 by cumulative time",
+        "",
+        "| function | calls | tottime | cumtime |",
+        "|---|---|---|---|",
+    ]
+    for r in doc["profile_top25_cumulative"]:
+        lines.append(
+            f"| `{r['function']}` | {r['calls']} | {r['tottime']:.1f} | {r['cumtime']:.1f} |"
+        )
+    lines += [
+        "",
+        f"- Total {doc['total_seconds']:.1f} s. Load before: `{doc['load_before']}`; after: "
+        f"`{doc['load_after']}`.",
+        "",
+        "## Where the extra seconds go",
+        "",
+        "(written by hand from the table above; see the receipt of HANDOFF task 111)",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--part", choices=("extract", "wiring"), required=True)
+    ap.add_argument("--part", choices=("extract", "wiring", "timing"), required=True)
     ap.add_argument("--out", default=str(OUT_DIR))
+    ap.add_argument(
+        "--self-built-inputs",
+        action="store_true",
+        help="--part wiring only: run_experiment builds its own Phase2Inputs (HANDOFF task 111)",
+    )
     args = ap.parse_args(argv)
+    if args.self_built_inputs and args.part != "wiring":
+        ap.error("--self-built-inputs goes with --part wiring")
 
     from signal_lab.params import get_params
 
     if args.part == "wiring":
-        return wiring(get_params(), Path(args.out))
+        return wiring(get_params(), Path(args.out), self_built=args.self_built_inputs)
+    if args.part == "timing":
+        return timing(get_params(), Path(args.out))
     return extract(get_params(), Path(args.out))
 
 

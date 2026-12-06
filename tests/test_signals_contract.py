@@ -26,7 +26,11 @@ from test_phase2_rule import small_universe  # noqa: E402, F401
 from signal_lab.audit import pilot  # noqa: E402
 from signal_lab.audit.axis_signals import plant_axis_signal  # noqa: E402
 from signal_lab.harness import experiment as ex  # noqa: E402
+from signal_lab.harness import phase2_inputs as p2  # noqa: E402
 from signal_lab.harness.hypotheses import Hypothesis  # noqa: E402
+
+# the unpatched function, kept before `wired_inputs` points the identity at the synthetic universe
+REAL_EXPECTED_IDENTITY = p2.expected_identity
 from signal_lab.loaders.base import ReturnPanel  # noqa: E402
 from signal_lab.loaders.holdout import HoldoutViolation  # noqa: E402
 from signal_lab.measurement.factors import FACTOR_NAMES  # noqa: E402
@@ -75,7 +79,14 @@ def wired_inputs(small_universe):
     inputs = pilot.build_inputs(
         universe, stub, factors, params, benchmark_equity="SYN_EQ", overlay=overlay
     )
-    return inputs, params
+    # HANDOFF task 111: handed inputs must carry what `run_experiment` would build. Here that is
+    # the synthetic universe, so the identity is pointed at it for this module's runs; the real
+    # identity is tested on its own below (`REAL_EXPECTED_IDENTITY`).
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(
+            p2, "expected_identity", lambda _params: (inputs.snapshot_id, inputs.params_hash)
+        )
+        yield inputs, params
 
 
 def planted_scores(inputs, params, ic=0.35, seed=0) -> pd.DataFrame:
@@ -185,10 +196,95 @@ def test_the_wired_rule_is_on_the_0070_defaults_with_the_hypothesis(wired_inputs
     assert list(rule.sigma.columns) == list(rule.scores.columns)
 
 
-def test_no_inputs_blocks_rather_than_guessing(wired_inputs):
-    _, params = wired_inputs
-    with pytest.raises(ex.Phase2InputsMissing):
-        ex.build_weight_rule(hypothesis(), None, params, modules=module_of(pd.DataFrame()))
+def test_no_inputs_builds_them_from_params(wired_inputs, monkeypatch):
+    """`inputs=None`: the run builds its own `Phase2Inputs` from params (decisions/0077 Q2 and
+    its addendum of 2026-12-04, HANDOFF task 111), through `build_phase2_inputs` only."""
+    inputs, params = wired_inputs
+    calls = []
+
+    def build(p):
+        calls.append(p)
+        return inputs
+
+    monkeypatch.setattr(p2, "build_phase2_inputs", build)
+    rule = ex.build_weight_rule(
+        hypothesis(), None, params, modules=module_of(planted_scores(inputs, params))
+    )
+    assert calls == [params]
+    handed = ex.build_weight_rule(
+        hypothesis(), None, params, inputs=inputs, modules=module_of(planted_scores(inputs, params))
+    )
+    pd.testing.assert_frame_equal(rule.views, handed.views)
+    assert len(calls) == 1  # handed inputs are checked, never rebuilt
+
+
+def test_a_blocked_hypothesis_never_builds_inputs(wired_inputs, monkeypatch):
+    inputs, params = wired_inputs
+
+    def build(_p):
+        raise AssertionError("built inputs for a blocked hypothesis")
+
+    monkeypatch.setattr(p2, "build_phase2_inputs", build)
+    modules = module_of(planted_scores(inputs, params), pending="decisions/0077 item 4")
+    with pytest.raises(ex.SignalModuleMissing):
+        ex.build_weight_rule(hypothesis(), None, params, modules=modules)
+    with pytest.raises(ValueError, match="two tests"):
+        ex.build_weight_rule(
+            hypothesis(expected_expression="both"),
+            None,
+            params,
+            modules=module_of(planted_scores(inputs, params)),
+        )
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [("snapshot_id", "bloomberg-v0"), ("params_hash", "0" * 64), ("snapshot_id", None)],
+)
+def test_handed_inputs_that_are_not_the_runs_own_are_refused(wired_inputs, field, value):
+    inputs, params = wired_inputs
+    other = dataclasses.replace(inputs, **{field: value})
+    with pytest.raises(ValueError, match="do not match what run_experiment would build"):
+        ex.build_weight_rule(
+            hypothesis(),
+            None,
+            params,
+            inputs=other,
+            modules=module_of(planted_scores(inputs, params)),
+        )
+
+
+def test_build_inputs_records_its_snapshot_and_params(wired_inputs):
+    inputs, params = wired_inputs
+    assert inputs.snapshot_id == inputs.universe.panel.snapshot_id
+    assert inputs.params_hash == params.params_hash
+
+
+def test_the_expected_identity_is_the_bloomberg_loaders_default_and_the_params_hash(params):
+    import inspect
+
+    from signal_lab.loaders.bloomberg import BloombergLoader
+
+    default = inspect.signature(BloombergLoader.load_returns).parameters["snapshot_id"].default
+    assert p2.PHASE2_SNAPSHOT_ID == default
+    assert REAL_EXPECTED_IDENTITY(params) == (default, params.params_hash)
+
+
+def test_run_measurement_reexports_the_moved_loader():
+    """`scripts/run_measurement.py` imports the loader from `harness`, unchanged (HANDOFF 111)."""
+    sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "scripts")]
+    import run_measurement as RM
+
+    from signal_lab.harness import factor_inputs as fi
+
+    assert RM.load_inputs is fi.load_inputs
+    assert RM.read_baa10y is fi.read_baa10y
+    assert RM.LOADER_REPORT is fi.LOADER_REPORT
+    assert (RM.FACTOR_SETS, RM.ESTIMATION_STARTS, RM.BAA10Y_ROLE) == (
+        fi.FACTOR_SETS,
+        fi.ESTIMATION_STARTS,
+        fi.BAA10Y_ROLE,
+    )
 
 
 def test_a_caller_panel_from_another_snapshot_is_refused(wired_inputs):
