@@ -7651,6 +7651,7 @@ run would have said.
   4. **Rule (iv)** counts as the module does: cumulative live values on the rebalance dates, at least 52. The `std > 0` part is not evaluated, because it needs values.
   5. **The composite's 0 to 3 shares** are given over all 991 dates and also from its first live date.
 - **For Cowork, check first:** nothing crosses the line. The only cost is the 52-value burn-in, the first 51 weeks of the window, the same for all three US components. Trend's 53-level start (2002-01-04) depends on M8 handing levels clipped at DEV_START. If M8 hands pre-window levels, it moves earlier.
+- **Push:** `git push origin main` printed `af61eb9..2bf3f0b  main -> main` (carries `e75b811` and the build `2bf3f0b`). This push-line commit is local only.
 
 ### 2026-12-06 -- task 111: done (M7-2b, released under revision note 2); both reviewers agree; gate `make m7-gate ARGS="--part wiring --self-built-inputs"` rc 0, four cells at gap <= 8.33e-17, lookahead on all four; timing `make m7-gate ARGS="--part timing"` rc 0; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (1002 s, SCOPED); pushed (see below) (Claude Code, opus, nightly 2026-12-06T05:45)
 
