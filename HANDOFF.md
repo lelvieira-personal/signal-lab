@@ -7625,6 +7625,7 @@ run would have said.
   4. **Synthetic tests patch `expected_identity`, not the production check.** No production argument lets a synthetic universe through.
   5. **The timing method:** exclusive wall time by wrapped category, then a separate cProfile run. The experiment ran first and again after the pilot, so the covariance cache's warm-up is visible (it is small).
 - **Left uncommitted:** nothing. This receipt is committed with the build and Cowork's two ` M` edits.
+- **Push:** `git push origin main` printed `02dfd90..af61eb9  main -> main` (build, records and receipt `af61eb9`; it also carried `54b788d`). This push line is committed locally after it and not pushed.
 - **For Cowork, check first:** the `installed_solvers` finding (step 3). It is the single largest cost in every phase-2 run, it affects tasks 103, 106 and M8, and a fix that moves no number is available (a task, not done here).
 
 ### 2026-12-05 -- task 110: done (M7-3, resumed under revision note 2); `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (890 s, SCOPED); commit `689d31f`; pushed (see below) (Claude Code, opus, nightly 2026-12-05T16:45)
