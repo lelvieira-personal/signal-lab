@@ -19,35 +19,13 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
-### L45. Duration directional: read task 106's measurement against (b1)'s 10%, and decide task 101 (`decisions/0072`, owner rulings of 2026-11-17)
-Added 2026-12-04 by Cowork (morning review). Reserved to the owner under `decisions/0069` item 2 (the planted-signal pilot's acceptance thresholds). **Blocks** task 101 and any directional expression in M7; **does not block** M7 on region (tasks 109, 110).
-Open, in order: `results/pilot_bar2/measure.md` (the table, lines 1 to 25); `decisions/0072-the-pilots-acceptance-thresholds.md` line 107 (your "1 now and 2 next") and line 97 (why duration failed (b1)); `HANDOFF.md` task 101 (`grep -n "^### 101\." HANDOFF.md`).
-**The number:** IC 0 duration directional, 15 seeds, 100 block-shuffle draws each, gate at g 1: **false passes under bar 1 and the full bar 2: 1 of 15** (seed 11, gate p 0.050). Bar 1 with excess > 0 alone (the old (b1)): 6 of 15. A 5% gate on a true null expects 0.75 of 15, so the result is what a working gate gives. With n = 15 the 95% interval on the rate is about 0.2% to 32%: it cannot tell 5% from 10% from 20%. Region was accepted on the same n (1 of 15).
-**Options:**
-- (a) Read (b1) for directional expressions with the full bar 2: 1 of 15 is at most 10%, so duration directional passes (b1); release task 101 (the 20-seed power run for (a2)), with a revision note from Cowork that adds the gate's 100 draws to the five new IC 0 seeds (15 to 19) so (b1) is read on 20.
-- (b) Keep (1): duration directional stays unaccepted on the pilot; task 101 is withdrawn; the lab goes on cross-sectional only.
-- (c) Rule nothing yet: run 15 more IC 0 seeds (15 to 29) under the full bar 2 first (one long night, about 5 h at 16 workers, a guess from task 106), then read (b1) on 30.
-**Cowork's recommendation: (a).** Basis: the live-minus-twin `t` cancels the factor tilt that live and twin share (`0072` line 97), which is the reason bar 1 alone passed 6 of 15; the full bar 2 is what a verdict will use (SUBSTRATE §9); and (a) holds directional to the same n and the same 10% that accepted region. (a) still needs task 101's (a2) power before acceptance. Choose (c) if you want the interval narrower before any directional expression reaches M7.
-A one-word answer ("a", "b" or "c") is enough; Cowork records it under `0072` and writes the revision note.
-
-### L44. M7's region hypotheses: six points the files do not settle (`decisions/0077` "For the owner", lines 81 to 88)
-Added 2026-12-01 by Cowork (morning review), from HANDOFF task 104's design. Reserved to the owner under `decisions/0069` item 2 (a registered hypothesis's signal; a new data pull). **Not blocking** tasks 105 to 107 or M7-2; it blocks M7-3 clearing `pending_owner` for H-2026-0009 and H-2026-0001, and any design at all for H-2026-0006 and H-2026-0011.
-Open `decisions/0077-the-first-signal-modules-and-the-wiring.md` lines 81 to 88 (options and the worker's recommendations), then the four files in `hypotheses/pending/`.
-**What the owner would be deciding**, with Cowork's recommendation:
-1. UK inside Developed Europe (0001, 0009, 0011): (a) one equal-weighted Developed Europe score; (b) split the label map (a `0054` map change); (c) re-register. Cowork: (a). It keeps the label map as ruled and costs nothing; (b) reopens `0054` for three hypotheses.
-2. H-2026-0009's averaging of 1, 3 and 12 months: (a) plain mean of returns; (b) each vol-scaled, then the mean; (c) mean of signs. Cowork: (b). (a) is in effect a 12-month signal (Moskowitz, Ooi and Pedersen 2012 scale by volatility for this reason).
-3. H-2026-0006 (terms of trade): CTOT held only for AUD, BRL, CAD, ZAR. (a) a three-region cross-section; (b) a new CTOT pull for the other regions; (c) re-register with a stated construction. Cowork: (b) then (c); (a) lets Brazil and South Africa stand for an EM sleeve of commodity importers. A pull is yours.
-4. H-2026-0001's US composite: (a) equal weight of expanding, knowledge-dated standardised components, `D3M3ML3` form; (b) GDP only; (c) your fixed weights. Cowork: (a).
-5. `LUACTRUU` in 0009's `data_required` is unused: drop it at the next edit, or say what it is for. Cowork: drop.
-6. H-2026-0011: `GBP_EQCRR_NSA` not held; only the US real yield named; `EQCRR`'s definition not recorded; EUR and JPY start 2004. Cowork: confirm `EQCRR`'s definition first (if it is already net of a local rate, `DFII10` double-counts), then the pull or `EQCRR` alone, with a 156-week minimum history expanding to 520.
-A short answer ("1a 2b 4a 5 drop; 3 and 6 wait") is enough for 1, 2, 4 and 5; Cowork records it under `0077` and M7-3 builds to it.
-
----
-
-### L41. Does "not with scope on the same label" bind the refining label of a two-label `group_by`?
-Added 2026-11-03 by Cowork, out of the L40 ruling (`decisions/0060` addendum). Not blocking today: no registered hypothesis carries both a `scope` and a two-label `group_by`.
-SUBSTRATE §7 says `group_by` is "not with scope on the same label" (`decisions/0057`). With `group_by: [rating, hy_bucket]`, a scope `hy_bucket: [Ba, B, Caa]` still leaves three groups, so the cross-section is real; a scope `rating: [HY]` leaves the same three. Cowork is guessing at the rule's purpose (that a scope on the grouping label leaves one group, which is no cross-section).
-**What the owner would be deciding:** (a) the rule binds either label; (b) it binds the first label only, and a scope on the refining label is allowed if it leaves at least two groups; (c) replace the rule with that test for any label: a scope and a grouping may share a label if at least two groups remain. Cowork's recommendation: (c), because it states the reason rather than a proxy for it; the validator checks it where `0057` rule 4 is checked.
+### L44. H-2026-0011's yield gap: which bond yield does it use? (`decisions/0077` item 6; items 1 to 5 ruled 2026-12-07)
+Restated 2026-12-07 by Claude (chat). Items 1 to 5 of `0077` "For the owner" are ruled (owner, 08:44 ET: "agree with all recommendations"; `0077` owner ruling). Item 6's direction is ruled: the gap is against each market's own real yield, with 156 weeks expanding to 520. Its series rest on one reading the files do not settle. Reserved under `decisions/0069` item 2 (a registered hypothesis's signal; a new data pull). Blocks H-2026-0011 only.
+- `EQCRR_NSA` is Macrosynergy's real equity index carry: the equity yield (the average of 12-month forward earnings and dividend yields) less a **real short rate** (owner, same chat).
+- `DFII10` is FRED's US 10-year TIPS yield. It has been in the file since phase 0 (`0d5293c`) and is the only bond leg, US only.
+- The rationale names "the real yield of its own government bond market", which is a long yield. The 2026-09-19 note added `GBP_EQCRR_NSA` "to keep the pairing country-matched", which reads as if `EQCRR` were itself the own-market comparison.
+**Options:** (a) the signal is `EQCRR` against its own history (equity yield against the own real *short* rate): `DFII10` is dropped, the only pull is `GBP_EQCRR_NSA`, and "its own government bond market" is read as the short end. (b) the gap is the equity yield less the own-market real *10-year* yield, as the rationale reads: `EQCRR` is the wrong input. This needs the equity yield (or `EQCRY` plus the short rate it nets) and EUR, GBP and JPY real 10-year yields, with `DFII10` as the US leg. (c) re-register with a stated construction.
+**Claude's recommendation: (b)**, because the rationale is a long-yield statement and `EQCRR` nets a short rate. (a) is cheaper but tests equity carry, which is a different hypothesis. The vendor for the three real 10-year yields is not established.
 
 ---
 
@@ -67,6 +45,7 @@ outlier out of seventeen is not enough to choose on.
 ## Dormant — deferred on purpose, with the trigger that wakes them
 
 ### L12. Is the registry the right shape, now that the stepdown is the bar? — DORMANT 2026-10-11
+**Trigger fired, 2026-12-07 (Claude, chat):** `src/signal_lab/signals/growth.py` and `trend.py` exist, behind `pending_owner`. With the owner's agreement (chat, 08:44 ET), this is revisited once M7-3 clears `pending_owner`: estimate the effective number of tests from the null correlation matrix.
 Added 2026-09-21 at the owner's request. Bears on `decisions/0036` §6,
 SUBSTRATE §9 and §13, and on what is bought from Macrosynergy.
 
@@ -237,6 +216,12 @@ directory that gets cloned and archived. Hygiene, owner's call.
 ---
 
 ## Closed
+
+### L45. Duration directional: read task 106's measurement against (b1)'s 10%, and decide task 101 — CLOSED 2026-12-07 (ruled: (a); `decisions/0072` owner ruling)
+**Ruled 2026-12-07 (owner, chat, 08:44 ET: "agree with all recommendations"):** option (a). (b1) for directional expressions is read with the full bar 2. 1 of 15 is within 10%, so duration directional passes (b1). Task 101 is released from hold with a revision note that adds the gate's 100 draws to seeds 15 to 19, so (b1) is read on 20. (a2)'s power is still needed before acceptance.
+
+### L41. Does "not with scope on the same label" bind the refining label of a two-label `group_by`? — CLOSED 2026-12-07 (ruled: (c); `decisions/0060` addendum 2026-12-07)
+**Ruled 2026-12-07 (owner, chat, 08:44 ET: "agree with all recommendations"):** option (c). A scope and a grouping may share a label, on either label, if at least two groups remain. SUBSTRATE §7's wording is to be proposed (owner-only path).
 
 ### L43. The month's spend cap (`scripts/nightly/config.sh` L4, `MONTH_CAP_USD=100`) may bind before the month ends — CLOSED 2026-11-13 (ruled: no change today)
 **Ruled 2026-11-13 (owner, chat, 19:41 ET: "Agree with all recommendations from the digest"; weekly digest of 2026-11-13, section 1 item 3):** no change today; decide once task 94 has shown what a long run costs. Recorded by Cowork (review, 2026-11-14 afternoon). *For that look:* task 94 (Sonnet, `long`, 9.9 hours, 71 turns) cost $1.39; the month stood at $42.10 before it, $43.49 after (`results/audit/_nightly/20261113-220004-night/status.txt`). The cost of a run is its turns and model, not its wall time.

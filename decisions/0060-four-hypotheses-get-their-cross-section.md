@@ -129,3 +129,7 @@ the axis, each its own group (`decisions/0060`)."
 4. **Cowork's reading under ruling 1 is ruled as written:** `LF98TRUU` (`hy_bucket` `all`) forms no group in H-2026-0007's cross-section.
 
 **Still open, not ruled** (OWNER-QUEUE L41): whether "not with scope on the same label" applies to the refining label of a two-label `group_by`.
+
+## Addendum, 2026-12-07: scope and a two-label `group_by` (OWNER-QUEUE L41)
+
+**Owner ruling, 2026-12-07 08:44 ET (chat, linked session):** "agree with all recommendations", which answers option (c). **A scope and a grouping may share a label, on either label of a `group_by`, provided at least two groups remain after the scope.** The validator checks this where `0057` rule 4 is checked. SUBSTRATE §7's text ("not with scope on the same label") needs the matching wording: an owner-only path, to be proposed in writing and applied by the owner. Not blocking: no registered hypothesis carries both today.

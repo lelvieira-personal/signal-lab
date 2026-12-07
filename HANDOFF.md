@@ -7676,6 +7676,9 @@ run would have said.
 
 ## Done
 
+### 2026-12-07 -- owner rulings recorded (lane 1, `decisions/0064`): L45 (a), L44 items 1 to 5 and item 6's direction, L41 (c); `make check` before commit (Claude, chat, linked session)
+- `decisions/0072`, `0077` and `0060` (addendum) carry `**Owner ruling, 2026-12-07` paragraphs. OWNER-QUEUE: L45 and L41 closed, L44 restated as item 6's open point (which bond yield H-2026-0011 uses), and L12's trigger noted. Not done here: task 101's revision note and release, and the M7-3 task that clears `pending_owner` on H-2026-0009 and H-2026-0001.
+
 ### 2026-12-07 -- task 113: done (released under revision note 1); reviewer **agrees** with `decisions/0079`; `make lint` clean; `scripts/unattended.sh check-full` rc 0 (758 s, FULL, 1271 passed); timing `make m7-gate ARGS="--part timing"` rc 0, every gap 0; pushed (see below) (Claude Code, opus, nightly 2026-12-07T05:50)
 
 - **Step 0 held:** HEAD `c126675`; `git status --short` exactly ` M HANDOFF.md` (Cowork's edits, committed with this receipt); task 112's receipt in `## Done`; `decisions/0079` had no reviewer line and read `Review pending:`; `portfolio/long_only.py` l. 347 read `if name not in cp.installed_solvers():`.
