@@ -7700,6 +7700,7 @@ run would have said.
   1. The absent-solver test calls `_solve_with_chain` directly on a two-variable toy problem with `_solver_chain` monkeypatched. Through `solve()`, the minimum-TE and repair fallbacks would catch the `SolverFailed` and hide the error text.
   2. The once-per-process test monkeypatches `cvxpy.installed_solvers` itself. The helper reads it as a module attribute, so the counter sees every probe.
 - **For Cowork, check first:** the stale line "Where the extra seconds go (written by hand from the table above; see the receipt of HANDOFF task 111)" at the end of `results/m7/timing.md` comes from the gate script. It now sits under the new table, and I did not edit it. Under the task's "not in this task" rule I made no other speed-up. With the probe gone, a phase-2 run's own time is about 25 s, and the input build (about 135 s a process) is now the larger cost when a process runs one cell.
+- **Push:** `git push origin main` printed `2bf3f0b..8125a28  main -> main`. It carries `c126675` and the build commit `8125a28`. This push-line commit is local only.
 
 ### 2026-12-06 -- task 112: done (pre-M8 data check, released under revision note 1); `make m7-data-check` rc 0, both files written, no vendor value in them; new tests 6 passed; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (499 s, SCOPED); no rule crosses the 20% line; pushed (see below) (Claude Code, opus, nightly 2026-12-06T16:50)
 
