@@ -1,20 +1,19 @@
 {
   "part": "timing",
-  "reading": "Written by hand after the run (HANDOFF task 111 step 3). In one process the two paths cost the same (188.8 and 192.6 s through run_experiment, 180.1 s through run_pilot_cell, gap 0): task 109's 50 to 80 extra seconds were between processes on different days, not in run_experiment's code. About 96% of a run is the solves; of their ~170 s, ~25 s is cvxpy's Problem.solve and ~142 s is cvxpy.installed_solvers(), called by portfolio.long_only._solve_with_chain (l. 347) before every solve (824 calls): each call re-probes the importability of uninstalled solver packages across sys.path (161,504 posix.stat calls, 135.9 s) on the WSL /mnt/c and $HOME filesystems. Fixable without moving a number by reading installed_solvers() once per process; not fixed here.",
   "cell": "region-xs_ic0.35_h13_s15",
   "reference": 0.1868609239112414,
-  "inputs_seconds": 133.43847338602063,
+  "inputs_seconds": 135.63550351402955,
   "runs": {
     "run_experiment_first": {
-      "total": 188.81706451700302,
+      "total": 28.26398365100613,
       "seconds": {
         "inputs": 0.0,
-        "rule_scores_and_build": 0.030394401983357966,
-        "rule_solves": 181.94871110317763,
-        "engine": 1.9261131713574287,
-        "exposure_map": 2.2657817522995174,
-        "reports_and_artifacts": 2.5108190461760387,
-        "other": 0.1352450420090463
+        "rule_scores_and_build": 0.03419233195018023,
+        "rule_solves": 21.38684797741007,
+        "engine": 1.869620634126477,
+        "exposure_map": 2.171728299523238,
+        "reports_and_artifacts": 2.5143867069273256,
+        "other": 0.2872077010688372
       },
       "calls": {
         "inputs": 0,
@@ -29,15 +28,15 @@
       "gap": 0.0
     },
     "run_pilot_cell": {
-      "total": 180.08670848599286,
+      "total": 24.774814945994876,
       "seconds": {
         "inputs": 0.0,
-        "rule_scores_and_build": 0.008530104969395325,
-        "rule_solves": 173.63445127627347,
-        "engine": 1.842228349269135,
-        "exposure_map": 1.6054889307997655,
-        "reports_and_artifacts": 2.621357023715973,
-        "other": 0.3746528009651229
+        "rule_scores_and_build": 0.008603978960309178,
+        "rule_solves": 18.356206980126444,
+        "engine": 1.795363308454398,
+        "exposure_map": 1.5605848770355806,
+        "reports_and_artifacts": 2.6620839423849247,
+        "other": 0.3919718590332195
       },
       "calls": {
         "inputs": 0,
@@ -52,15 +51,15 @@
       "gap": 0.0
     },
     "run_experiment_second": {
-      "total": 192.5853400490014,
+      "total": 25.335153618012555,
       "seconds": {
         "inputs": 0.0,
-        "rule_scores_and_build": 0.030860606988426298,
-        "rule_solves": 185.79350308165886,
-        "engine": 1.9127626282570418,
-        "exposure_map": 2.2346680407063104,
-        "reports_and_artifacts": 2.4460920163837727,
-        "other": 0.16745367500698194
+        "rule_scores_and_build": 0.028904501057695597,
+        "rule_solves": 18.29951071331743,
+        "engine": 1.8995968371164054,
+        "exposure_map": 2.2095805686549284,
+        "reports_and_artifacts": 2.7380384099669755,
+        "other": 0.15952258789911866
       },
       "calls": {
         "inputs": 0,
@@ -75,158 +74,158 @@
       "gap": 0.0
     }
   },
-  "profiled_run_seconds": 189.71613418200286,
+  "profiled_run_seconds": 44.521094452997204,
   "profiled_run_gap": 0.0,
   "profile_top25_cumulative": [
     {
       "function": "scripts/m7_gate.py:524(experiment_run)",
       "calls": 1,
-      "tottime": 0.022706427,
-      "cumtime": 189.71608265600003
+      "tottime": 0.021526122,
+      "cumtime": 44.521040517
     },
     {
       "function": "src/signal_lab/harness/experiment.py:305(run_experiment)",
       "calls": 1,
-      "tottime": 0.002489705,
-      "cumtime": 189.693320602
+      "tottime": 0.002424732,
+      "cumtime": 44.499482052000005
     },
     {
       "function": "src/signal_lab/harness/engine.py:229(run_walk_forward)",
       "calls": 1,
-      "tottime": 0.061407582,
-      "cumtime": 182.625321315
+      "tottime": 0.057089476,
+      "cumtime": 37.535464525
     },
     {
       "function": "src/signal_lab/harness/engine.py:186(<lambda>)",
       "calls": 822,
-      "tottime": 0.0024467150000000003,
-      "cumtime": 176.69773485200002
+      "tottime": 0.0022197460000000003,
+      "cumtime": 31.735163903000004
     },
     {
       "function": "src/signal_lab/portfolio/phase2.py:186(__call__)",
       "calls": 822,
-      "tottime": 0.05620089700000001,
-      "cumtime": 176.695288137
+      "tottime": 0.053120024,
+      "cumtime": 31.732944157000002
     },
     {
       "function": "src/signal_lab/portfolio/rebalance.py:221(step)",
       "calls": 822,
-      "tottime": 0.052007554000000004,
-      "cumtime": 171.622547453
+      "tottime": 0.047808373,
+      "cumtime": 26.811850603000003
     },
     {
-      "function": "src/signal_lab/portfolio/long_only.py:793(solve)",
+      "function": "src/signal_lab/portfolio/long_only.py:810(solve)",
       "calls": 822,
-      "tottime": 0.008093069000000001,
-      "cumtime": 170.27307395300002
+      "tottime": 0.007361508,
+      "cumtime": 25.503555652000003
     },
     {
-      "function": "src/signal_lab/portfolio/long_only.py:759(_run_or_minimum_te)",
+      "function": "src/signal_lab/portfolio/long_only.py:776(_run_or_minimum_te)",
       "calls": 824,
-      "tottime": 0.0012407170000000001,
-      "cumtime": 169.25009550200002
+      "tottime": 0.001147437,
+      "cumtime": 24.517627916000002
     },
     {
-      "function": "src/signal_lab/portfolio/long_only.py:621(_run)",
+      "function": "src/signal_lab/portfolio/long_only.py:638(_run)",
       "calls": 824,
-      "tottime": 0.075667461,
-      "cumtime": 169.24885478500002
+      "tottime": 0.068609101,
+      "cumtime": 24.516480479000002
     },
     {
-      "function": "src/signal_lab/portfolio/long_only.py:363(solve_cvxpy)",
+      "function": "src/signal_lab/portfolio/long_only.py:380(solve_cvxpy)",
       "calls": 824,
-      "tottime": 0.031077450000000003,
-      "cumtime": 169.173187324
+      "tottime": 0.029013485000000002,
+      "cumtime": 24.447871378000002
     },
     {
-      "function": "src/signal_lab/portfolio/long_only.py:330(_solve_with_chain)",
+      "function": "src/signal_lab/portfolio/long_only.py:347(_solve_with_chain)",
       "calls": 824,
-      "tottime": 0.018847762,
-      "cumtime": 167.36722611000002
-    },
-    {
-      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/defines.py:120(installed_solvers)",
-      "calls": 824,
-      "tottime": 0.005688304,
-      "cumtime": 142.292599625
-    },
-    {
-      "function": "~:0(<built-in method fromkeys>)",
-      "calls": 825,
-      "tottime": 0.010106321000000001,
-      "cumtime": 142.28676896500002
-    },
-    {
-      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/defines.py:122(<genexpr>)",
-      "calls": 6592,
-      "tottime": 0.057685956000000004,
-      "cumtime": 142.276662644
-    },
-    {
-      "function": "<frozen importlib._bootstrap>:1240(_find_spec)",
-      "calls": 23072,
-      "tottime": 0.343269731,
-      "cumtime": 140.84705511500002
-    },
-    {
-      "function": "<frozen importlib._bootstrap_external>:1524(find_spec)",
-      "calls": 23072,
-      "tottime": 0.029343147000000003,
-      "cumtime": 140.07408720700002
-    },
-    {
-      "function": "<frozen importlib._bootstrap_external>:1495(_get_spec)",
-      "calls": 23072,
-      "tottime": 0.36327446100000005,
-      "cumtime": 140.04474406
-    },
-    {
-      "function": "<frozen importlib._bootstrap_external>:1597(find_spec)",
-      "calls": 161504,
-      "tottime": 1.677232505,
-      "cumtime": 139.542105391
-    },
-    {
-      "function": "<frozen importlib._bootstrap_external>:140(_path_stat)",
-      "calls": 161504,
-      "tottime": 0.134706619,
-      "cumtime": 136.045947277
-    },
-    {
-      "function": "~:0(<built-in method posix.stat>)",
-      "calls": 161505,
-      "tottime": 135.92004258600002,
-      "cumtime": 135.920082299
-    },
-    {
-      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/solver.py:114(is_installed)",
-      "calls": 28840,
-      "tottime": 0.105403961,
-      "cumtime": 132.966905258
-    },
-    {
-      "function": "<frozen importlib._bootstrap>:1349(_find_and_load)",
-      "calls": 23896,
-      "tottime": 0.18116220900000002,
-      "cumtime": 132.718362472
-    },
-    {
-      "function": "<frozen importlib._bootstrap>:1304(_find_and_load_unlocked)",
-      "calls": 23896,
-      "tottime": 0.10764024700000001,
-      "cumtime": 131.81856445100001
+      "tottime": 0.007401581000000001,
+      "cumtime": 22.817222229000002
     },
     {
       "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/problems/problem.py:591(solve)",
       "calls": 824,
-      "tottime": 0.011092755000000001,
-      "cumtime": 25.018274791000003
+      "tottime": 0.005044169,
+      "cumtime": 22.793183074
     },
     {
       "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/problems/problem.py:956(_solve)",
       "calls": 824,
-      "tottime": 0.009028646000000001,
-      "cumtime": 25.006575088
+      "tottime": 0.005976077000000001,
+      "cumtime": 22.787885226
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/problems/problem.py:703(get_problem_data)",
+      "calls": 824,
+      "tottime": 0.0069961450000000005,
+      "cumtime": 12.967038134000001
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/chain.py:75(apply)",
+      "calls": 824,
+      "tottime": 0.026745029,
+      "cumtime": 12.130127585
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/solving_chain.py:518(solve_via_data)",
+      "calls": 824,
+      "tottime": 0.004747483,
+      "cumtime": 9.392392520000001
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/conic_solvers/clarabel_conif.py:193(solve_via_data)",
+      "calls": 824,
+      "tottime": 0.008235645,
+      "cumtime": 9.365975583
+    },
+    {
+      "function": "~:0(<method 'solve' of 'builtins.DefaultSolver' objects>)",
+      "calls": 824,
+      "tottime": 7.9730259850000005,
+      "cumtime": 7.9730259850000005
+    },
+    {
+      "function": "src/signal_lab/portfolio/phase2.py:255(reports)",
+      "calls": 1,
+      "tottime": 0.006529231000000001,
+      "cumtime": 6.650781444000001
+    },
+    {
+      "function": "src/signal_lab/portfolio/reports.py:141(run_reports)",
+      "calls": 1,
+      "tottime": 0.017274367000000002,
+      "cumtime": 6.644250917000001
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/dcp2cone/cone_matrix_stuffing.py:368(apply)",
+      "calls": 824,
+      "tottime": 0.024549753,
+      "cumtime": 5.228198343000001
+    },
+    {
+      "function": "src/signal_lab/portfolio/phase2.py:166(alpha_at)",
+      "calls": 821,
+      "tottime": 0.009608914000000001,
+      "cumtime": 3.3126584080000003
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/utilities/performance_utils.py:74(_compute_once)",
+      "calls": 1299030,
+      "tottime": 0.794002466,
+      "cumtime": 3.2056334530000004
+    },
+    {
+      "function": "/home/lelvieira/.venvs/signal-lab/lib/python3.12/site-packages/cvxpy/reductions/solvers/conic_solvers/conic_solver.py:366(apply)",
+      "calls": 824,
+      "tottime": 0.002974121,
+      "cumtime": 3.134703494
+    },
+    {
+      "function": "src/signal_lab/characteristics/exposures.py:252(at)",
+      "calls": 4107,
+      "tottime": 0.049371185000000005,
+      "cumtime": 3.070054471
     }
   ],
   "categories": [
@@ -238,9 +237,9 @@
     "reports_and_artifacts",
     "other"
   ],
-  "total_seconds": 884.6721386909485,
-  "load_before": "0.73 0.94 0.89 1/433 33174",
-  "load_after": "1.01 1.04 1.00 1/431 33530",
+  "total_seconds": 258.56617045402527,
+  "load_before": "1.15 1.13 0.72 1/454 45576",
+  "load_after": "1.04 1.10 0.82 1/429 45667",
   "threads": {
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1",

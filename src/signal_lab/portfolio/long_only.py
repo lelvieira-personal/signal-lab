@@ -53,6 +53,7 @@ so a reader can see how often the cap bound.
 
 from __future__ import annotations
 
+import functools
 import warnings
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -327,6 +328,22 @@ def _solver_chain(params: Params | None) -> list[str]:
 INACCURATE = "optimal_inaccurate"
 
 
+@functools.lru_cache(maxsize=1)
+def _installed_solvers() -> frozenset[str]:
+    """
+    cvxpy's installed solvers, read once per process (`decisions/0079`).
+
+    `cp.installed_solvers()` re-tries the import of every absent solver on
+    each call; before each solve that was most of a phase-2 run (HANDOFF task
+    111's timing). The importable packages do not change inside a lab process,
+    and cvxpy itself freezes the same list at import, so the answer is the
+    same and so is every number.
+    """
+    import cvxpy as cp
+
+    return frozenset(cp.installed_solvers())
+
+
 def _solve_with_chain(problem, w, params: Params | None, what: str) -> tuple[np.ndarray, str, str]:
     """
     Solve `problem` with the first solver in the chain that returns an answer.
@@ -344,7 +361,7 @@ def _solve_with_chain(problem, w, params: Params | None, what: str) -> tuple[np.
 
     errors = []
     for name in _solver_chain(params):
-        if name not in cp.installed_solvers():
+        if name not in _installed_solvers():
             errors.append(f"{name}: not installed")
             continue
         try:

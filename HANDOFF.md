@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 112 @2026-12-06T16:50 by=cowork push=yes model=opus
+Nightly-release: 113 @2026-12-07T05:50 by=cowork push=yes model=opus
+
+**As of 2026-12-07 (05:50 ET): task 112 (pre-M8 availability counts) done and pushed (the push printed `af61eb9..2bf3f0b`; local `origin/main` `2bf3f0b`, the push-line commit `c126675` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): no availability rule of H-2026-0001 or H-2026-0009 leaves an input missing on more than 20% of its dates; the only cost is growth's 52-value burn-in (the first 51 weeks, 2001-01-05 to 2001-12-21); `check-scoped` rc 0 (499 s, SCOPED); run rc 0, $3.33, 75 turns, 0 denials. Its choices (1) to (5) accepted (update line under its receipt). Task 113 (review `decisions/0079`; the `installed_solvers` cache; `check-full`; the timing again) RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1). Task 114 (the Bloomberg puller, part 1: its design and the draft `params/data_sources.yaml` change for the owner, `decisions/0071` (c); no code, no pull) WRITTEN, NOT released: after 113's receipt (one Opus run at a time under the $12 cap). After 113 and 114 the M7 and M8 path waits on the owner: OWNER-QUEUE L44 (clears `pending_owner` on H-2026-0001 and 0009; H-2026-0006 and 0011) and L45 (task 101), and M8 is his release.** Task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-06 (16:50 ET): task 111 (M7-2b) done and pushed (the push printed `02dfd90..af61eb9`; local `origin/main` `af61eb9`, the push-line commit `e75b811` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): `run_experiment` builds its own `Phase2Inputs`; the four cells reproduce through it at gaps of 8.33e-17 or less; both `0077` addenda (2026-12-04 and 2026-12-06) reviewed, both agree; `check-scoped` rc 0 (1002 s, SCOPED); run rc 0, $6.85, 106 turns, 1 denial (the worker's own reordering of a `Review pending` line, not a task-named command). Its choices (1) to (5) accepted. The timing found ~142 s of each ~190 s phase-2 run in `cvxpy.installed_solvers()`: ruled by Cowork as `decisions/0079` (cache it once per process; review pending: task 113's step 1). Task 112 RELEASED by Cowork (afternoon review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1). Task 113 (review `0079`; the cache; `check-full`; the timing again) WRITTEN, NOT released: after 112's receipt (one Opus run at a time under the $12 cap).** OWNER-QUEUE L44 and L45 still wait on the owner; task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
@@ -4356,6 +4358,11 @@ Written by Cowork under decisions/0067 and 0069.
 
 Added 2026-12-06 by Cowork (afternoon review), from task 111's receipt ("For Cowork, check first": about 142 s of each ~190 s phase-2 run is `cvxpy.installed_solvers()`, re-probed before each of 824 solves) and `decisions/0079`. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 112's receipt (one run at a time; each is an Opus run under the $12 cap). Suggested release: `push=yes by=cowork model=opus` (its step 1 is the review of a ruling on a number-making path). Lane: `src/signal_lab/portfolio/long_only.py` (the cache and its use at l. 347 only), `tests/test_long_only.py` (new tests only), the reviewer line under `decisions/0079`, and `results/m7/timing.md` and `.json` rewritten by the gate. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. The solver chain, its order, any solver option and any thread setting stay as they are. No golden is edited or re-recorded.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
 
+**Revision note 1 (Cowork, 2026-12-07 morning review): RELEASED** on `Nightly-release: 113 @2026-12-07T05:50 by=cowork push=yes model=opus`. Task 112 is done (build and receipt `2bf3f0b`, push line `c126675`). Changes; nothing else moves:
+- (a) **Step 0 reads:** HEAD `c126675`; `git status --short` exactly ` M HANDOFF.md` (Cowork's edits: commit it with this task's receipt). `decisions/0079` is now tracked (committed in `2bf3f0b`); its Status line still reads `Review pending:` and it has no reviewer line; `portfolio/long_only.py` l. 347 still reads `if name not in cp.installed_solvers():` (Cowork read both at 05:45 ET).
+- (b) The push will also carry `c126675`; report the range it prints.
+- Expected (a guess, unchanged): 45 to 75 minutes, $3 to $6 on Opus.
+
 **Why.** Every phase-2 run, the pilot's runs and M8's audit pay that probe; a cache that moves no number cuts roughly three quarters of a run (task 111's estimate, a guess until step 4 measures it).
 
 **0. Check.**
@@ -4394,6 +4401,50 @@ Anything else: stop.
 Expected (a guess): 45 to 75 minutes, $3 to $6 on Opus.
 
 Written by Cowork under decisions/0067 and 0069.
+
+### 114. The lab's own Bloomberg puller, part 1 (`decisions/0071` option (c)): its design and the exact draft of the `params/data_sources.yaml` change, as a proposed record for the owner; no code, no pull; then push
+
+Added 2026-12-07 by Cowork (morning review), from `decisions/0071` (owner ruling of 2026-11-13, option (c): the lab's own `blpapi` puller is "built later, as its own task after the M6 grid", its first use checked against an Excel copy; its `params/data_sources.yaml` change comes to the owner "as a draft before any build", `0071` question 3). The M6 grid (task 94) and the acceptance run (task 100) are done. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 113's receipt (one Opus run at a time under the $12 cap; it does not use 113's results). Suggested release: `push=yes by=cowork model=opus` (a specification). Lane: one new file, `decisions/proposed/0080-the-bloomberg-puller-design.md`, and this file's receipt. **No code. No edit under `params/`, `vetoes/`, `scripts/`, `src/`, `.claude/`, `CLAUDE.md` or `SUBSTRATE.md`: the `data_sources.yaml` change is written inside the record as a fenced diff, not applied. No `blpapi` install, no connection to `localhost:8194`, no pull. Do not open anything under `data/raw/`, `data/snapshots/` or `.env`; of `data/universe/raw_manifest.csv` read the header line only.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the record, and go on.
+
+**Why.** Every Bloomberg pull so far was an Excel export by the owner, re-described by hand each time. `0071` (c) rules that the lab gets its own puller, built and reviewed with no dataset waiting on it. The puller touches the vendor-data rule and an owner-only file (`0069` item 2), so its design goes to the owner as a proposed record first; part 2 (the build, with a fake `blpapi` session in the tests) is written by Cowork after he rules.
+
+**0. Check.**
+- Task 113's receipt is in `## Done` (done or stopped; this task does not use its results).
+- `git status --short` shows ` M HANDOFF.md` (and ` M OWNER-QUEUE.md`, ` M decisions/...`, `?? decisions/...`) at most; commit any such Cowork edit with this task's receipt.
+- No file `decisions/0080-*` or `decisions/proposed/0080-*` exists.
+
+Anything else: stop.
+
+**1. Read** (no data): `decisions/0071` (all of it, including the guardrails (1) to (4) of option (b)), the puller paragraph of `decisions/0068`, `decisions/0062` and `0065` (what the nightly worker and the exec server may run), `SUBSTRATE.md` §2 and its vendor-data rule, `params/data_sources.yaml`, `src/signal_lab/loaders/bloomberg.py` (how raw files are found and named, which manifest columns it reads), `scripts/build_snapshot.py`, `scripts/jpmaqs_pull.py` (the lab's one existing puller: its request file, manifest row, dry run, and how it keeps values off the screen), and the request files under `data/requests/` (the format; they hold no vendor values).
+
+**2. Write `decisions/proposed/0080-the-bloomberg-puller-design.md`**, status line `PROPOSED by Claude Code (HANDOFF task 114) for the owner; reserved under decisions/0069 item 2 (the vendor-data rule; params/data_sources.yaml)`. Sections:
+- (a) **The draft change** to `params/data_sources.yaml` for guardrail (1) of `0071` (b) (`kind: sdk`, host `localhost`, the port, `network: localhost`), and any `params_version` bump or loader change it forces, as a fenced diff with each line's reason.
+- (b) **The request file**: its schema (tickers, fields, start and end dates, no override, no fill, the decision record that approves it), where it lives, and how the puller refuses an unapproved one. Whether a request may reach past `HOLDOUT_START`: follow what the lab's earlier pulls did and cite it (the holdout is enforced at load); do not decide a new rule.
+- (c) **The puller**: `scripts/bbg_pull.py`, its modes (`--dry-run` checks the request and prints counts only; `--pull`), what it writes (only under `data/raw/bloomberg/`, the file name and layout, one manifest row: request id, UTC time, row counts, a SHA-256 of the values), what it prints (counts and hashes, never a value), and its refusals (unapproved request; a ticker or field outside it; a host other than `localhost`; running under the nightly worker or the exec server: say how it detects that, cited from `scripts/nightly/` and `scripts/exec_server/`, without editing them).
+- (d) **How the loader reads its output**: the same layout as an Excel pull or a new reader (choose, state the basis), and the first-use check of `0071` (c): one series pulled both ways, counts and the hash compared on the laptop, no value printed.
+- (e) **Part 2's tests**, each with a fake `blpapi` session (no terminal): name and what it asserts.
+- (f) **For the owner**: each of (a) to (c) to approve, and the Desktop API licence terms for this use, which `0071` flags as unread by Cowork. Say again that they are unread; do not guess at them.
+- (g) **Part 2's task**, in this file's format (step 0 check, the command and expected result per step, stop conditions, what is not in it, a runtime marked as a guess), for Cowork to transcribe after the owner rules.
+
+**3. Commit, receipt, push.** Commit citing `HANDOFF task 114, decisions/0071`, with Cowork's ` M` and `??` edits. Receipt: the record's path, its choices in one line each, and the owner's questions. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands.** Use plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:**
+- step 0 differs;
+- a section of step 2 cannot be written without opening vendor data, a key or `.env` (write what you can, name the gap, stop before committing anything else);
+- a task-named command is denied;
+- the push is rejected.
+
+**Not in this task:**
+- any code, the `blpapi` install, any connection to the terminal, any pull;
+- the `data_sources.yaml` change applied (the owner's);
+- H-2026-0002's EUR leg (`blocked:data`, `0071` ruling of 2026-11-14), `BEIG1T`'s `investable` flag, the FRED loader (M4);
+- M8.
+
+Expected (a guess): 30 to 60 minutes, $2 to $4 on Opus.
+
+Written and released by Cowork under decisions/0067 and 0069.
 
 ### 102. M6, the (b1) measurement under the full bar 2, part 1: the design and a timing probe (`decisions/0072`, owner rulings of 2026-11-17); then push
 
@@ -7625,6 +7676,31 @@ run would have said.
 
 ## Done
 
+### 2026-12-07 -- task 113: done (released under revision note 1); reviewer **agrees** with `decisions/0079`; `make lint` clean; `scripts/unattended.sh check-full` rc 0 (758 s, FULL, 1271 passed); timing `make m7-gate ARGS="--part timing"` rc 0, every gap 0; pushed (see below) (Claude Code, opus, nightly 2026-12-07T05:50)
+
+- **Step 0 held:** HEAD `c126675`; `git status --short` exactly ` M HANDOFF.md` (Cowork's edits, committed with this receipt); task 112's receipt in `## Done`; `decisions/0079` had no reviewer line and read `Review pending:`; `portfolio/long_only.py` l. 347 read `if name not in cp.installed_solvers():`.
+- **Step 1, review:** **agrees**. The line is under the ruling and the Status line now reads `Review done:`. (i) The basis holds. cvxpy's `installed_solvers()` (`defines.py` l. 120) re-tries the import of every solver on each call. cvxpy already freezes the same list once at import (`INSTALLED_SOLVERS`, l. 129). A named `solve(solver=name)` still looks the solver up itself, so a cache that went stale would end in a `SolverError`, which the chain already catches. (ii) Nothing in `0069` item 2 is decided. (iii) What would show a fault: the byte-hash pins in `test_baseline.py`, the cvxpy-against-reference tests, the slow tier and the m7 timing gaps.
+- **Step 2, build:** `_installed_solvers()` in `portfolio/long_only.py`, with `functools.lru_cache(maxsize=1)` returning `frozenset(cp.installed_solvers())`. cvxpy is imported inside it. It is used at the old l. 347 (now l. 364) and nowhere else. The error text, the chain and the order are unchanged. Two new fast tests in `tests/test_long_only.py`, both passed in the check (junit):
+  - `test_installed_solvers_is_probed_once_per_process`: two cvxpy solves, one call to the probe.
+  - `test_an_absent_solver_keeps_its_error_text_and_the_chain_falls_through`: `["NOT_A_SOLVER", *chain]` solves with a chain solver, and `["NOT_A_SOLVER"]` alone raises `"the toy problem: NOT_A_SOLVER: not installed"`.
+  - The fixture `fresh_solver_cache` clears the cache before and after each test.
+- **Step 3, check:** `results/audit/_unattended/20261207-054918-check-full/`: rc 0 in 758 s (pytest 542 s), the whole suite (1271 passed, nothing deselected), and the holdout lock 24 passed. No golden or existing test moved. Load was 0.19 at the start and 1.63 at the end. The 2026-12-04 `check-full` took 1123 s.
+- **Step 4, timing** (cell `region-xs_ic0.35_h13_s15`, one thread; inputs 135.6 s, built once):
+
+  | | `run_experiment` (1st) | `run_pilot_cell` | `run_experiment` (2nd) |
+  |---|---|---|---|
+  | total, task 111 (s) | 188.8 | 180.1 | 192.6 |
+  | total, now (s) | 28.3 | 24.8 | 25.3 |
+  | solves, task 111 (s) | 181.9 | 173.6 | 185.8 |
+  | solves, now (s) | 21.4 | 18.4 | 18.3 |
+  | gap to reference | 0 | 0 | 0 |
+
+  `installed_solvers`: task 111 measured about 142 s of each run. Now it is not in the profile's top 25, whose floor is 3.1 s cumulative. The cached probe runs once per process. Under the profiler, a run is 44.5 s, of which `Problem.solve` is 22.8 s.
+- **Choices** (none is in `0069` item 2):
+  1. The absent-solver test calls `_solve_with_chain` directly on a two-variable toy problem with `_solver_chain` monkeypatched. Through `solve()`, the minimum-TE and repair fallbacks would catch the `SolverFailed` and hide the error text.
+  2. The once-per-process test monkeypatches `cvxpy.installed_solvers` itself. The helper reads it as a module attribute, so the counter sees every probe.
+- **For Cowork, check first:** the stale line "Where the extra seconds go (written by hand from the table above; see the receipt of HANDOFF task 111)" at the end of `results/m7/timing.md` comes from the gate script. It now sits under the new table, and I did not edit it. Under the task's "not in this task" rule I made no other speed-up. With the probe gone, a phase-2 run's own time is about 25 s, and the input build (about 135 s a process) is now the larger cost when a process runs one cell.
+
 ### 2026-12-06 -- task 112: done (pre-M8 data check, released under revision note 1); `make m7-data-check` rc 0, both files written, no vendor value in them; new tests 6 passed; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (499 s, SCOPED); no rule crosses the 20% line; pushed (see below) (Claude Code, opus, nightly 2026-12-06T16:50)
 
 - **Step 0 held** (revision note 1 (a)): HEAD `e75b811`; `git status --short` exactly ` M HANDOFF.md`, ` M decisions/0077-...`, `?? decisions/0079-...`; task 111's receipt done; no `results/m7/data_check.*`. The three Cowork edits are committed with this receipt.
@@ -7652,6 +7728,7 @@ run would have said.
   5. **The composite's 0 to 3 shares** are given over all 991 dates and also from its first live date.
 - **For Cowork, check first:** nothing crosses the line. The only cost is the 52-value burn-in, the first 51 weeks of the window, the same for all three US components. Trend's 53-level start (2002-01-04) depends on M8 handing levels clipped at DEV_START. If M8 hands pre-window levels, it moves earlier.
 - **Push:** `git push origin main` printed `af61eb9..2bf3f0b  main -> main` (carries `e75b811` and the build `2bf3f0b`). This push-line commit is local only.
+- **Update (Cowork review, 2026-12-07 morning):** verified against `status.txt` (`20261206-164703-poll`: rc 0, $3.33, 75 turns, 0 denials, start head `e75b811`, end head `c126675`, no owner-only path, uncommitted 0, local `origin/main` `2bf3f0b`, ahead 1), `git show --stat 2bf3f0b` (the eight files of the lane: the script, its target, its tests, `results/m7/data_check.*`, the two Cowork records, this file; nothing under `src/`, `params/`, `vetoes/`, `hypotheses/`), and `results/audit/_unattended/20261206-165416-check-scoped/status.txt` (rc 0, 499 s, SCOPED, start head `e75b811`, files written 17:02 ET, inside the run). Choices (1) to (5) accepted: each is a counting convention of a script outside `src/` that reads the loaders' own frames or the module's own readers, sets no number a module uses, and agrees with `decisions/0077` Q1 and Q4 and its 2026-12-06 addendum. No rule crosses the 20% line, so the 2026-12-06 addendum of `0077` ((3)(a), (4)(a)) stands as re-read before M8, with nothing for the owner. "For Cowork": trend's first live date (2002-01-04) comes from the panel's clip at DEV_START; whether M8 hands pre-window levels is carried to the M8 preparation (M8 is the owner's release), not ruled here.
 
 ### 2026-12-06 -- task 111: done (M7-2b, released under revision note 2); both reviewers agree; gate `make m7-gate ARGS="--part wiring --self-built-inputs"` rc 0, four cells at gap <= 8.33e-17, lookahead on all four; timing `make m7-gate ARGS="--part timing"` rc 0; `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (1002 s, SCOPED); pushed (see below) (Claude Code, opus, nightly 2026-12-06T05:45)
 

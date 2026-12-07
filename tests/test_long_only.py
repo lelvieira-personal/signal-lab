@@ -377,3 +377,64 @@ def test_shadow_quadratic_derivative_matches_the_0024_curve_exactly():
         t_x = (p_trailing + x) * ppy / w_periods
         curve = kappa * max(0.0, t_x - start) / span
         assert derivative == pytest.approx(curve, abs=1e-12)
+
+
+# --- the installed-solver list is read once per process (decisions/0079) ----
+
+
+@pytest.fixture
+def fresh_solver_cache():
+    from signal_lab.portfolio import long_only
+
+    long_only._installed_solvers.cache_clear()
+    yield long_only
+    long_only._installed_solvers.cache_clear()
+
+
+@pytest.mark.skipif(not HAVE_CVXPY, reason="cvxpy is not installed in this environment")
+def test_installed_solvers_is_probed_once_per_process(monkeypatch, fresh_solver_cache):
+    """
+    HANDOFF task 111 found the probe re-run before each of 824 solves, about
+    three quarters of a phase-2 run. Two solves in one process probe once.
+    """
+    import cvxpy as cp
+
+    calls = []
+    real = cp.installed_solvers
+
+    def counting():
+        calls.append(1)
+        return real()
+
+    monkeypatch.setattr(cp, "installed_solvers", counting)
+    first = solve(ALPHA, toy_sigma(), BOOK, FREE, toy_spec(), solver="cvxpy")
+    second = solve(ALPHA, toy_sigma(), BOOK, FREE, toy_spec(te=0.02), solver="cvxpy")
+    assert first.solver == second.solver
+    assert len(calls) == 1
+
+
+@pytest.mark.skipif(not HAVE_CVXPY, reason="cvxpy is not installed in this environment")
+def test_an_absent_solver_keeps_its_error_text_and_the_chain_falls_through(
+    monkeypatch, fresh_solver_cache
+):
+    import cvxpy as cp
+
+    long_only = fresh_solver_cache
+    chain = long_only._solver_chain(None)
+
+    def toy_problem():
+        w = cp.Variable(2, nonneg=True)
+        return cp.Problem(cp.Minimize(cp.sum_squares(w - 0.5)), [cp.sum(w) == 1.0]), w
+
+    monkeypatch.setattr(long_only, "_solver_chain", lambda params: ["NOT_A_SOLVER", *chain])
+    problem, w = toy_problem()
+    weights, status, name = long_only._solve_with_chain(problem, w, None, "the toy problem")
+    assert name in chain
+    assert status == "optimal"
+    assert weights == pytest.approx([0.5, 0.5], abs=1e-6)
+
+    monkeypatch.setattr(long_only, "_solver_chain", lambda params: ["NOT_A_SOLVER"])
+    problem, w = toy_problem()
+    with pytest.raises(SolverFailed) as caught:
+        long_only._solve_with_chain(problem, w, None, "the toy problem")
+    assert str(caught.value) == "the toy problem: NOT_A_SOLVER: not installed"
