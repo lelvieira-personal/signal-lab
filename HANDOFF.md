@@ -7488,6 +7488,12 @@ run would have said.
 
 ## Done
 
+### 2026-12-07 -- task 115: STOPPED at step 0 (a task-named command was denied); nothing built, nothing pushed (Claude Code, sonnet, nightly 2026-12-07T10:15)
+- **What failed:** step 0 names `stat -c %y data/raw/jpmaqs_catalogue.json` (the catalogue's modification date). I ran `test -f data/raw/jpmaqs_catalogue.json && stat -c %y data/raw/jpmaqs_catalogue.json`; the PreToolUse nightly guard (`scripts/nightly/guard.py`, `decisions/0062`) refused it because the command names a `data/raw` path (its message allows only a hash, `ls` or `wc -c` of such a path). The guard's refusal came before either part ran, so no rc exists, and I did not learn whether `test -f` passes. I did not retry with `ls`, a split command or any other form: that would work around the denial.
+- **Step 0 checks that did pass:** `git status --short` empty (HEAD `9dfe203`); `make jpmaqs-name-search` exists (`build.mk` line 224; it takes no `$(ARGS)` yet, which is step 1's change). Task 113's receipt is in `## Done`.
+- **Left uncommitted:** nothing. Steps 1 to 5 not started: no script, test or `build.mk` edit, no run, no push. The two unpushed records commits (`b0606cb`, `7593788`) and `c8cd737`, `9dfe203` stay local.
+- **Column of `decisions/0062` item 8:** owner: the guard is under `.claude/` or `scripts/nightly/`, which the nightly run never edits, and the step's command cannot pass it as written. Cowork alone could re-release with step 0's date step reworded to something the guard allows (for example `ls -l --time-style=long-iso`), but that is a change to the task text, so I read it as the owner's.
+
 ### 2026-12-07 -- queue notes archived (lane 1, `decisions/0064`): older "As of" notes moved verbatim to `docs/handoff-notes-archive.md`; the newest three stay; `make check` before commit (Claude, chat, linked session)
 - Only notes were moved (about 73398 bytes); no task text, no receipt, no `Nightly-release:` line changed. The worker's startup read of the queue notes is that much smaller.
 
