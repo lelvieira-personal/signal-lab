@@ -7676,6 +7676,8 @@ run would have said.
 
 ## Done
 
+### 2026-12-07 -- owner ruling recorded (lane 1, `decisions/0064`): L44 item 6 (b), L44 closed, L46 added (H-0011's pull series); `make check` before commit (Claude, chat, linked session)
+
 ### 2026-12-07 -- owner rulings recorded (lane 1, `decisions/0064`): L45 (a), L44 items 1 to 5 and item 6's direction, L41 (c); `make check` before commit (Claude, chat, linked session)
 - `decisions/0072`, `0077` and `0060` (addendum) carry `**Owner ruling, 2026-12-07` paragraphs. OWNER-QUEUE: L45 and L41 closed, L44 restated as item 6's open point (which bond yield H-2026-0011 uses), and L12's trigger noted. Not done here: task 101's revision note and release, and the M7-3 task that clears `pending_owner` on H-2026-0009 and H-2026-0001.
 

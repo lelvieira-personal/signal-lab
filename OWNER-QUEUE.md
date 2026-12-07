@@ -19,13 +19,16 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
-### L44. H-2026-0011's yield gap: which bond yield does it use? (`decisions/0077` item 6; items 1 to 5 ruled 2026-12-07)
-Restated 2026-12-07 by Claude (chat). Items 1 to 5 of `0077` "For the owner" are ruled (owner, 08:44 ET: "agree with all recommendations"; `0077` owner ruling). Item 6's direction is ruled: the gap is against each market's own real yield, with 156 weeks expanding to 520. Its series rest on one reading the files do not settle. Reserved under `decisions/0069` item 2 (a registered hypothesis's signal; a new data pull). Blocks H-2026-0011 only.
-- `EQCRR_NSA` is Macrosynergy's real equity index carry: the equity yield (the average of 12-month forward earnings and dividend yields) less a **real short rate** (owner, same chat).
-- `DFII10` is FRED's US 10-year TIPS yield. It has been in the file since phase 0 (`0d5293c`) and is the only bond leg, US only.
-- The rationale names "the real yield of its own government bond market", which is a long yield. The 2026-09-19 note added `GBP_EQCRR_NSA` "to keep the pairing country-matched", which reads as if `EQCRR` were itself the own-market comparison.
-**Options:** (a) the signal is `EQCRR` against its own history (equity yield against the own real *short* rate): `DFII10` is dropped, the only pull is `GBP_EQCRR_NSA`, and "its own government bond market" is read as the short end. (b) the gap is the equity yield less the own-market real *10-year* yield, as the rationale reads: `EQCRR` is the wrong input. This needs the equity yield (or `EQCRY` plus the short rate it nets) and EUR, GBP and JPY real 10-year yields, with `DFII10` as the US leg. (c) re-register with a stated construction.
-**Claude's recommendation: (b)**, because the rationale is a long-yield statement and `EQCRR` nets a short rate. (a) is cheaper but tests equity carry, which is a different hypothesis. The vendor for the three real 10-year yields is not established.
+### L46. H-2026-0011's data pull: which equity-yield and real 10-year yield series (`decisions/0077` owner ruling of 2026-12-07 09:20)
+Added 2026-12-07 by Claude (chat), out of the L44 ruling (b). Reserved under `decisions/0069` item 2 (a new data pull). Blocks H-2026-0011 only.
+**What has to exist:** for US, euro area, UK and Japan, the equity yield and the real 10-year government yield, both point-in-time and weekly-observable, from 2004 at the latest (EUR and JPY `EQCRR` start 2004-01-22). The lab holds `DFII10` (US, market TIPS) and none of the others. A grep of `params/`, `hypotheses/` and `decisions/` found no real-yield or equity-yield tickers.
+**What is known (Claude, from Macrosynergy's public notes):**
+- JPMaQS publishes real government yields only at 1, 2 and 5 years (`GB01YRYLD_NSA`, `GB02YRYLD_NSA`, `GB05YRYLD_NSA`). These are the nominal zero-coupon yield less Macrosynergy's formulaic inflation expectation, **not a market linker yield**. It has nominal 10-year yields but no 10-year real yield.
+- JPMaQS equity carry is the equity yield (the average of 12-month forward earnings and dividend yields) less a short rate. The equity yield alone could be rebuilt as `EQCRY_NSA` plus the nominal short rate it nets, if JPMaQS publishes that rate. **Not verified.**
+- Market 10-year linker yields for Germany, the UK and Japan would come from Bloomberg (your Excel pulls, `0071` (c)). Japan's linker market is thin, and its issuance paused for several years after 2008. Expect gaps (a guess, from memory).
+**Options:** (a) market linkers: Bloomberg 10-year real yields for EUR, GBP and JPY, with `DFII10` for the US. This is closest to the ruling, but JPY coverage is a risk. (b) JPMaQS formulaic real yields for all four markets at the 5-year tenor (`GB05YRYLD_NSA`). This is one vendor, point-in-time and consistent, but it is 5 years rather than 10 and an estimate rather than a market yield, so `DFII10` would be dropped for consistency. (c) JPMaQS formulaic real 10-year yields built from `GB10YYLD_NSA` less a matching inflation expectation, if one exists for that horizon (not verified).
+For the equity yield in all three: JPMaQS (`EQCRY` plus the short rate) if it rebuilds exactly, otherwise Bloomberg forward earnings and dividend yields for `SPXT`, `MXEUG`, `NDDUUK` and `NDDUJN`.
+**Claude's recommendation:** first check (c)'s inflation expectation and the short rate in JPMaQS's catalogue, which a task can do without a pull. Then (c) if both exist, else (a), and (b) only if JPY linkers prove too sparse. Mixing market TIPS for the US with formulaic yields elsewhere would make the US gap a different measurement from the other three. Whichever is chosen, all four markets use the same kind of series.
 
 ---
 
@@ -216,6 +219,9 @@ directory that gets cloned and archived. Hygiene, owner's call.
 ---
 
 ## Closed
+
+### L44. M7's region hypotheses: six points the files do not settle — CLOSED 2026-12-07 (items 1-5 at 08:44 ET; item 6 (b) at 09:20 ET; `decisions/0077` owner rulings)
+**Ruled 2026-12-07 (owner, chat):** items 1a, 2b, 3 (b) then (c), 4a, 5 drop ("agree with all recommendations"); item 6 (b) ("agree with b as recommended"): the gap is the equity yield less the own-market real 10-year yield; `EQCRR` is not the input; `DFII10` is the US leg. The series and vendor for the pull are L46.
 
 ### L45. Duration directional: read task 106's measurement against (b1)'s 10%, and decide task 101 — CLOSED 2026-12-07 (ruled: (a); `decisions/0072` owner ruling)
 **Ruled 2026-12-07 (owner, chat, 08:44 ET: "agree with all recommendations"):** option (a). (b1) for directional expressions is read with the full bar 2. 1 of 15 is within 10%, so duration directional passes (b1). Task 101 is released from hold with a revision note that adds the gate's 100 draws to seeds 15 to 19, so (b1) is read on 20. (a2)'s power is still needed before acceptance.
