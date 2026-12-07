@@ -83,7 +83,7 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 115 @2026-12-07T10:15 by=cowork push=yes model=sonnet
+Nightly-release: 115 @2026-12-07T11:00 by=cowork push=yes model=sonnet
 
 **As of 2026-12-07 (10:15 ET): task 113 done (`8125a28`, push line `fe07b61`). The owner ruled L45 (a), L44 (all six items) and L41 (c) in chat (records `b0606cb`, `7593788`, not pushed: task 115's push carries them). Task 115 (the JPMaQS name check for OWNER-QUEUE L46) is released for the owner's request in chat. Task 114 is still written and not released; the afternoon review releases it after 115's receipt. Task 101 waits for Cowork's revision note (`0072` owner ruling of 2026-12-07).**
 
@@ -4258,6 +4258,8 @@ Expected (a guess): 15 to 30 minutes, under $2 on Sonnet.
 
 Written and released by Claude (chat) under decisions/0067 and 0069.
 
+**Revision note 1 (Claude, chat, 2026-12-07 10:58 ET, with the owner present; `decisions/0062` item 8, the first stop of this task, mechanical).** The 10:17 poll stopped at step 0 (receipt `d3ff2d4`): the nightly guard denied `test -f data/raw/jpmaqs_catalogue.json && stat -c %y data/raw/jpmaqs_catalogue.json`, because a command naming a `data/raw` path may only be a hash, `ls` or `wc -c`. The task text was at fault, not the run. **Step 0's catalogue check now reads:** run `ls -l --time-style=long-iso data/raw/jpmaqs_catalogue.json` (one command, nothing chained). It must list the file; record the date it prints as the catalogue's modification date. Step 5's "the catalogue's modification date" is that date. Step 0 now also expects HEAD `d3ff2d4` or a later Cowork records commit, and `git status --short` empty or ` M HANDOFF.md` (this note and the release line, committed with the receipt). Nothing else in task 115 changes. Re-released `Nightly-release: 115 @2026-12-07T11:00 by=cowork push=yes model=sonnet`.
+
 ### 102. M6, the (b1) measurement under the full bar 2, part 1: the design and a timing probe (`decisions/0072`, owner rulings of 2026-11-17); then push
 
 Added 2026-11-20 by Cowork. **Written by Cowork under decisions/0067 and 0069. NOT released:** released after task 100's receipt (the tree holds task 100's build until it lands, and one run at a time). Suggested release: `push=yes by=cowork model=opus`, not `long` (a design and a short probe). Lane 2: `scripts/`, `tests/`, `build.mk`, a report under `results/pilot_bar2/`. **No change under `src/` in this task; nothing under `params/`, `vetoes/` or `SUBSTRATE.md`; planted data only; no verdict, nothing in the leaderboard store.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7487,6 +7489,12 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-07 -- task 115: STOPPED again at step 0 (the revision note's `ls` was denied); nothing built, nothing pushed (Claude Code, sonnet, nightly 2026-12-07T11:00)
+- **What failed:** step 0 as reworded by revision note 1 names `ls -l --time-style=long-iso data/raw/jpmaqs_catalogue.json`, as one command with nothing chained. I ran exactly that; the harness refused it ("Permission to use Bash with command ls -l --time-style=long-iso data/raw/jpmaqs_catalogue.json has been denied"). No rc exists. I did not retry with another form (plain `ls`, `wc -c`, `stat`, a hash): the task names this command, and it is denied on its own, so I stop.
+- **Step 0 checks that did pass:** HEAD `d3ff2d4`; `git status --short` exactly ` M HANDOFF.md` (Cowork's note and release line, committed with this receipt); `make jpmaqs-name-search` exists (`build.mk` line 224, no `$(ARGS)` yet: step 1's change); task 113's receipt is in `## Done`. I read `scripts/jpmaqs_name_search.py` (no data) to see the build; nothing else.
+- **Left uncommitted:** nothing after this receipt's commit. Steps 1 to 5 not started: no script, test or `build.mk` edit, no run, no push. The records commits `b0606cb`, `7593788`, `c8cd737`, `9dfe203` and the two STOP receipts stay local.
+- **Column of `decisions/0062` item 8:** owner: the denial comes from the permission rules or the guard (`.claude/`, `scripts/nightly/`), which the nightly run never edits. This time the cause is not the `data/raw` guard message but a permission denial of the `ls` form itself, so the allow-list for the nightly run needs a rule for it, or the step needs another way to get the catalogue's date (or to drop it from the receipt).
 
 ### 2026-12-07 -- task 115: STOPPED at step 0 (a task-named command was denied); nothing built, nothing pushed (Claude Code, sonnet, nightly 2026-12-07T10:15)
 - **What failed:** step 0 names `stat -c %y data/raw/jpmaqs_catalogue.json` (the catalogue's modification date). I ran `test -f data/raw/jpmaqs_catalogue.json && stat -c %y data/raw/jpmaqs_catalogue.json`; the PreToolUse nightly guard (`scripts/nightly/guard.py`, `decisions/0062`) refused it because the command names a `data/raw` path (its message allows only a hash, `ls` or `wc -c` of such a path). The guard's refusal came before either part ran, so no rc exists, and I did not learn whether `test -f` passes. I did not retry with `ls`, a split command or any other form: that would work around the denial.
