@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 113 @2026-12-07T05:50 by=cowork push=yes model=opus
+Nightly-release: 115 @2026-12-07T10:15 by=cowork push=yes model=sonnet
+
+**As of 2026-12-07 (10:15 ET): task 113 done (`8125a28`, push line `fe07b61`). The owner ruled L45 (a), L44 (all six items) and L41 (c) in chat (records `b0606cb`, `7593788`, not pushed: task 115's push carries them). Task 115 (the JPMaQS name check for OWNER-QUEUE L46) is released for the owner's request in chat. Task 114 is still written and not released; the afternoon review releases it after 115's receipt. Task 101 waits for Cowork's revision note (`0072` owner ruling of 2026-12-07).**
 
 **As of 2026-12-07 (05:50 ET): task 112 (pre-M8 availability counts) done and pushed (the push printed `af61eb9..2bf3f0b`; local `origin/main` `2bf3f0b`, the push-line commit `c126675` local only, ahead 1; the remote is over ssh and not reachable from Cowork's cloud workspace, so these are local values): no availability rule of H-2026-0001 or H-2026-0009 leaves an input missing on more than 20% of its dates; the only cost is growth's 52-value burn-in (the first 51 weeks, 2001-01-05 to 2001-12-21); `check-scoped` rc 0 (499 s, SCOPED); run rc 0, $3.33, 75 turns, 0 denials. Its choices (1) to (5) accepted (update line under its receipt). Task 113 (review `decisions/0079`; the `installed_solvers` cache; `check-full`; the timing again) RELEASED by Cowork (morning review) under `decisions/0067` and `0069`, `push=yes by=cowork model=opus`, not `long` (revision note 1). Task 114 (the Bloomberg puller, part 1: its design and the draft `params/data_sources.yaml` change for the owner, `decisions/0071` (c); no code, no pull) WRITTEN, NOT released: after 113's receipt (one Opus run at a time under the $12 cap). After 113 and 114 the M7 and M8 path waits on the owner: OWNER-QUEUE L44 (clears `pending_owner` on H-2026-0001 and 0009; H-2026-0006 and 0011) and L45 (task 101), and M8 is his release.** Task 101 stays held. Written and released by Cowork under decisions/0067 and 0069.
 
@@ -4200,6 +4202,61 @@ Anything else: stop.
 Expected (a guess): 30 to 60 minutes, $2 to $4 on Opus.
 
 Written and released by Cowork under decisions/0067 and 0069.
+
+### 115. The JPMaQS name check for H-2026-0011's pull (OWNER-QUEUE L46): a 10-year inflation expectation, real government yields, the short rate equity carry nets, and the equity yield, for USD, EUR, GBP, JPY (and DEM); names only, from the cached catalogue; then push
+
+Added 2026-12-07 by Claude (chat, linked session), at the owner's request ("let's run the task that checks for this", 10:01 ET). **Written and released under decisions/0067 and 0069.** Suggested and actual release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_name_search.py`, `tests/test_jpmaqs_name_search.py`, `build.mk` (one target line), a new CSV under `data/requests/`. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call and no pull: the cached catalogue only (`data/raw/jpmaqs_catalogue.json`, a list of ticker names, read only by the script, as in task 29). Print counts and ticker names only; open nothing else under `data/raw/` or `data/snapshots/`, and not `.env`. No choice among series: that is L46, the owner's.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** The owner ruled (`decisions/0077`, 2026-12-07 09:20 ET) that H-2026-0011's gap is the equity yield less each market's own real 10-year government yield. L46 asks which series to use. Its option (c), JPMaQS's nominal 10-year yield less a matching inflation expectation, needs two facts nobody has checked: whether JPMaQS carries a 10-year inflation expectation (Macrosynergy's public notes show real government yields only at 1, 2 and 5 years), and whether the short rate that `EQCRY` nets is a published series, so the equity yield can be rebuilt as `EQCRY` plus that rate. This task answers both from the catalogue already cached.
+
+**0. Check.**
+- Task 113's receipt is in `## Done`.
+- `git status --short` is empty or shows ` M HANDOFF.md` and nothing else (commit any such Cowork edit with this task's receipt).
+- `data/raw/jpmaqs_catalogue.json` exists (test with `test -f`; do not open it). Record its modification date (`stat -c %y`), which is metadata, not a value.
+- `make jpmaqs-name-search` exists.
+
+Anything else: stop.
+
+**1. A second pattern set behind a flag** in `scripts/jpmaqs_name_search.py`:
+- `--set default` (the default) keeps today's behaviour exactly: the same `PATTERNS`, the same `H0001_NAMES` membership, the same output `data/requests/jpmaqs_name_search.csv`, byte for byte.
+- `--set h0011` uses `H0011_PATTERNS` and `H0011_NAMES` and writes `data/requests/jpmaqs_name_search_H-2026-0011.csv` (same columns). It does not touch the default CSV.
+- `H0011_PATTERNS`, hypothesis `H-2026-0011`, cids `("USD", "EUR", "GBP", "JPY", "DEM")`, xcat prefixes `("INFE", "IMPINF", "INFTEFF", "GB10Y", "GB05YR", "GB02YR", "EQ", "RIR", "STIR", "MMR")`.
+- `H0011_NAMES` (exact membership, as for H-2026-0001): each of the five cids with each of `INFE10Y_JA`, `INFE5Y_JA`, `INFE2Y_JA`, `GB10YYLD_NSA`, `GB10YRYLD_NSA`, `GB05YRYLD_NSA`, `EQCRY_NSA`, `EQCRR_NSA`, `RIR_NSA` (45 names). These are guesses at names, not known tickers. Print "k of 45 resolve" and the list of the missing.
+- `build.mk`: the `jpmaqs-name-search` recipe passes `$(ARGS)` to the script; nothing else in `build.mk` changes.
+
+**2. Tests** (hand-written catalogue, no vendor data) in `tests/test_jpmaqs_name_search.py`: `--set h0011` writes its own path and leaves the default CSV untouched (use `tmp_path` and monkeypatch the two paths); the default set's rows on the existing test catalogue are unchanged; `H0011_NAMES` has 45 entries and no duplicates; an unknown `--set` value exits non-zero.
+
+**3. `make check-scoped`** (or `scripts/unattended.sh check-scoped`): rc 0. Otherwise stop.
+
+**4. Run** `make jpmaqs-name-search ARGS="--set h0011"`: rc 0. Then run `make jpmaqs-name-search` (the default set) and check that `git status --short data/requests/jpmaqs_name_search.csv` shows no change. If it changed, stop.
+
+**5. Commit, receipt, push.** Commit the script, the test, `build.mk`, the new CSV and the receipt, citing `HANDOFF task 115, decisions/0077`, together with any Cowork edits from step 0. The receipt must state:
+- the catalogue's modification date;
+- per prefix, `n_matches`, and whether the cap was hit;
+- the `H0011_NAMES` membership result ("k of 45") and the missing names;
+- in one line each, read from names only, with no choice among them: (i) whether any cid of the five carries an inflation expectation at 10 years, and under which name; (ii) whether any carries a real government yield at 10 years; (iii) which short-rate series the five carry (`RIR`, `STIR`, `MMR` or other names the prefixes show); (iv) whether any series named as an equity yield (not a carry) exists;
+- that what a name *measures* is read from the vendor's documentation, not from the name, so (i) to (iv) are leads for the owner, not findings.
+
+Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands.** Use plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back; do not use `git checkout --`.
+
+**Stop conditions:**
+- step 0 differs;
+- the default CSV changes in step 4;
+- `check-scoped` fails;
+- a task-named command is denied;
+- the push is rejected.
+
+**Not in this task:**
+- refreshing the catalogue (`make jpmaqs-catalogue`, a vendor call);
+- any pull;
+- any edit of H-2026-0011's file;
+- a choice among the L46 options (the owner's).
+
+Expected (a guess): 15 to 30 minutes, under $2 on Sonnet.
+
+Written and released by Claude (chat) under decisions/0067 and 0069.
 
 ### 102. M6, the (b1) measurement under the full bar 2, part 1: the design and a timing probe (`decisions/0072`, owner rulings of 2026-11-17); then push
 
