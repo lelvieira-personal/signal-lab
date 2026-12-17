@@ -222,7 +222,7 @@ jpmaqs-candidates: ## catalogue names sharing each unresolved JPMaQS ticker's ci
 	$(PY) --group dev python scripts/jpmaqs_candidates.py
 
 jpmaqs-name-search: ## name search of the cached JPMaQS catalogue for 0004, 0005, 0010 -- names only, no choice (HANDOFF task 29)
-	$(PY) --group dev python scripts/jpmaqs_name_search.py
+	$(PY) --group dev python scripts/jpmaqs_name_search.py $(ARGS)
 
 MACRO_SNAPSHOT ?= jpmaqs-macro-v1
 PULL_ID ?=

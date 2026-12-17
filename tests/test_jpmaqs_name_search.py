@@ -6,8 +6,11 @@ The catalogue here is hand-written, not vendor data.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO_ROOT / "scripts")]
@@ -69,6 +72,60 @@ def test_rows_sort_by_hypothesis_then_ticker_and_carry_no_ranking():
         (r["hypothesis"], r["ticker"]) for r in rows
     )
     assert set(rows[0]) == set(script.FIELDS)
+
+
+def _main(monkeypatch, tmp_path, argv, catalogue=None):
+    cat = tmp_path / "cat.json"
+    if catalogue is not None:
+        cat.write_text(json.dumps(catalogue), encoding="utf-8")
+    default_csv = tmp_path / "default.csv"
+    h_csv = tmp_path / "h0011.csv"
+    monkeypatch.setattr(script, "RAW_CATALOGUE", cat)
+    monkeypatch.setattr(script, "OUT_CSV", default_csv)
+    monkeypatch.setattr(script, "OUT_CSV_H0011", h_csv)
+    return script.main(argv), default_csv, h_csv
+
+
+def test_h0011_set_writes_its_own_path_only(monkeypatch, tmp_path, capsys):
+    rc, default_csv, h_csv = _main(
+        monkeypatch, tmp_path, ["--set", "h0011"], ["USD_INFE10Y_JA", "EUR_EQCRY_NSA"]
+    )
+    assert rc == 0
+    assert h_csv.exists() and not default_csv.exists()
+    assert "H-2026-0011: 2 of 45 resolve" in capsys.readouterr().out
+
+
+def test_default_set_leaves_h0011_csv_alone_and_is_unchanged(monkeypatch, tmp_path, capsys):
+    rc, default_csv, h_csv = _main(monkeypatch, tmp_path, [], CATALOGUE)
+    assert rc == 0
+    assert default_csv.exists() and not h_csv.exists()
+    out = capsys.readouterr().out
+    assert "H-2026-0001: 0 of 7 resolve; missing:" in out
+    assert "H-2026-0004 cids=USD|EUR prefix=BLS: n_matches=0" in out
+
+
+def test_h0011_names_are_45_and_unique():
+    assert len(script.H0011_NAMES) == 45
+    assert len(set(script.H0011_NAMES)) == 45
+
+
+def test_unknown_set_exits_nonzero(monkeypatch, tmp_path):
+    with pytest.raises(SystemExit) as e:
+        _main(monkeypatch, tmp_path, ["--set", "nope"], CATALOGUE)
+    assert e.value.code != 0
+
+
+def test_missing_catalogue_exits_2_and_says_so(monkeypatch, tmp_path, capsys):
+    rc, _, _ = _main(monkeypatch, tmp_path, [])
+    assert rc == 2
+    assert "catalogue: missing" in capsys.readouterr().out
+
+
+def test_mtime_line_is_printed(monkeypatch, tmp_path, capsys):
+    rc, _, _ = _main(monkeypatch, tmp_path, [], CATALOGUE)
+    assert rc == 0
+    lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("catalogue: ")]
+    assert lines and " mtime 20" in lines[0] and lines[0].endswith("Z")
 
 
 def test_membership_is_exact_and_case_insensitive():

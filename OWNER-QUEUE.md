@@ -30,6 +30,11 @@ Added 2026-12-07 by Claude (chat), out of the L44 ruling (b). Reserved under `de
 For the equity yield in all three: JPMaQS (`EQCRY` plus the short rate) if it rebuilds exactly, otherwise Bloomberg forward earnings and dividend yields for `SPXT`, `MXEUG`, `NDDUUK` and `NDDUJN`.
 **Claude's recommendation:** first check (c)'s inflation expectation and the short rate in JPMaQS's catalogue, which a task can do without a pull. Then (c) if both exist, else (a), and (b) only if JPY linkers prove too sparse. Mixing market TIPS for the US with formulaic yields elsewhere would make the US gap a different measurement from the other three. Whichever is chosen, all four markets use the same kind of series.
 
+### L47. H-2026-0006's data pull: commodity terms of trade for the other regions (`decisions/0077` owner ruling of 2026-12-07 08:44, item 3)
+Added 2026-12-17 by Claude (chat), so that a ruled pull is not lost. The owner ruled (b) then (c): pull CTOT for the US, euro area, UK, Japan, China, Korea and India, then re-register with a stated construction. A new data pull is the owner's (`0069` item 2). Blocks H-2026-0006 only.
+**What is open:** the exact tickers are not written down, and nobody has checked that JPMaQS carries them for all seven. The lab holds CTOT for Australia, Brazil, Canada and South Africa, as a 12-month change, while the hypothesis names a 6-month change.
+**Claude's recommendation:** a names-only catalogue check first, like task 115's; then one JPMaQS request that covers this and L46 together.
+
 ---
 
 ## Blocked — waiting on a measurement

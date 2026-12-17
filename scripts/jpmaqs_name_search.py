@@ -24,8 +24,11 @@ into the CSV.
 
 from __future__ import annotations
 
+import argparse
 import csv
+import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -34,6 +37,7 @@ import _bootstrap  # noqa: F401
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_CATALOGUE = REPO_ROOT / "data" / "raw" / "jpmaqs_catalogue.json"
 OUT_CSV = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search.csv"
+OUT_CSV_H0011 = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0011.csv"
 
 CAP = 60
 FIELDS = ["hypothesis", "cids", "xcat_prefix", "n_matches", "ticker"]
@@ -60,6 +64,34 @@ H0001_NAMES = [
     "USD_MBCSCORE_SA",
     "EUR_MBCSCORE_SA",
 ]
+
+# H-2026-0011 (HANDOFF task 115, OWNER-QUEUE L46): guesses at names, not known tickers.
+H0011_CIDS = ("USD", "EUR", "GBP", "JPY", "DEM")
+H0011_PATTERNS: list[tuple[str, tuple[str, ...] | None, tuple[str, ...]]] = [
+    (
+        "H-2026-0011",
+        H0011_CIDS,
+        ("INFE", "IMPINF", "INFTEFF", "GB10Y", "GB05YR", "GB02YR", "EQ", "RIR", "STIR", "MMR"),
+    ),
+]
+H0011_XCATS = (
+    "INFE10Y_JA",
+    "INFE5Y_JA",
+    "INFE2Y_JA",
+    "GB10YYLD_NSA",
+    "GB10YRYLD_NSA",
+    "GB05YRYLD_NSA",
+    "EQCRY_NSA",
+    "EQCRR_NSA",
+    "RIR_NSA",
+)
+H0011_NAMES = [f"{c}_{x}" for c in H0011_CIDS for x in H0011_XCATS]
+
+# set name -> (label, patterns, names, module attribute holding the output path)
+SETS = {
+    "default": ("H-2026-0001", PATTERNS, H0001_NAMES, "OUT_CSV"),
+    "h0011": ("H-2026-0011", H0011_PATTERNS, H0011_NAMES, "OUT_CSV_H0011"),
+}
 
 
 def search(
@@ -122,24 +154,38 @@ def membership(catalogue: list[str], names: list[str] = H0001_NAMES) -> list[str
 
 
 def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="JPMaQS catalogue name search (names only).")
+    parser.add_argument("--set", dest="which", default="default", choices=sorted(SETS))
+    args = parser.parse_args(argv)
+    label, patterns, names, out_attr = SETS[args.which]
+    out_csv = globals()[out_attr]
+
     if not RAW_CATALOGUE.exists():
+        print("catalogue: missing")
         print(
-            f"{RAW_CATALOGUE} not found; it is cached by `make jpmaqs-catalogue` (task 23).",
+            "the catalogue is cached by `make jpmaqs-catalogue` (task 23); a refresh is a vendor call.",
             file=sys.stderr,
         )
         return 2
+    mtime = dt.datetime.fromtimestamp(os.stat(RAW_CATALOGUE).st_mtime, dt.UTC)
+    try:
+        shown = RAW_CATALOGUE.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        shown = RAW_CATALOGUE.name
+    print(f"catalogue: {shown} mtime {mtime.strftime('%Y-%m-%dT%H:%M:%SZ')}")
+
     catalogue = json.loads(RAW_CATALOGUE.read_text(encoding="utf-8"))
     if not isinstance(catalogue, list) or not all(isinstance(t, str) for t in catalogue):
-        print(f"{RAW_CATALOGUE} is not a JSON list of ticker strings.", file=sys.stderr)
+        print("the catalogue is not a JSON list of ticker strings.", file=sys.stderr)
         return 2
 
-    rows, summary = search(catalogue)
-    with OUT_CSV.open("w", encoding="utf-8", newline="") as fh:
+    rows, summary = search(catalogue, patterns)
+    with out_csv.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDS)
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"wrote {len(rows)} rows to {OUT_CSV}.")
+    print(f"wrote {len(rows)} rows to {out_csv}.")
     for s in summary:
         note = f" CAP HIT (>{CAP})" if s["capped"] else ""
         print(
@@ -150,15 +196,13 @@ def main(argv=None) -> int:
         elif s["cids"] == "*":
             print(f"    cids carrying it: {len(s['found_cids'])}")
 
-    missing = membership(catalogue)
+    missing = membership(catalogue, names)
     if missing:
-        print(
-            f"H-2026-0001: {len(H0001_NAMES) - len(missing)} of {len(H0001_NAMES)} resolve; missing:"
-        )
+        print(f"{label}: {len(names) - len(missing)} of {len(names)} resolve; missing:")
         for m in missing:
             print(f"  {m}")
     else:
-        print(f"H-2026-0001: {len(H0001_NAMES)} of {len(H0001_NAMES)} resolve")
+        print(f"{label}: {len(names)} of {len(names)} resolve")
     return 0
 
 
