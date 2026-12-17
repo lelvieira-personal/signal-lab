@@ -7572,7 +7572,7 @@ run would have said.
 
 ## Done
 
-### 2026-12-17 -- task 115: done (revision notes 2 and 3); `check-scoped` rc 0; both runs rc 0; default CSV unchanged; push below (Claude Code, sonnet, nightly 2026-12-17T16:10)
+### 2026-12-17 -- task 115: done (revision notes 2 and 3); `check-scoped` rc 0; both runs rc 0; default CSV unchanged; pushed, the push printed `8125a28..177cc37` (this line's commit is local only) (Claude Code, sonnet, nightly 2026-12-17T16:10)
 - **Step 0 held:** HEAD `dde0b64`; `git status --short` ` M HANDOFF.md` and ` M OWNER-QUEUE.md` only (committed with this receipt); task 113's receipt in `## Done`; `make jpmaqs-name-search` exists. No command named a `data/raw` path.
 - **Build:** `scripts/jpmaqs_name_search.py` (`--set default|h0011`, `H0011_PATTERNS`, `H0011_NAMES` (45), the `catalogue: ... mtime ...` line, `catalogue: missing` and exit 2), `build.mk` (`$(ARGS)` on the recipe), 6 new tests in `tests/test_jpmaqs_name_search.py`, `data/requests/jpmaqs_name_search_H-2026-0011.csv` (166 rows). `check-scoped` first run rc 2 (ruff UP017 in my own line, fixed), second run rc 0 (696 s, tier FULL, no slow files left out). Run `make jpmaqs-name-search ARGS="--set h0011"` rc 0; default `make jpmaqs-name-search` rc 0 and `git status` shows `data/requests/jpmaqs_name_search.csv` unchanged.
 - **Catalogue modification date (the script's `mtime`):** 2026-09-28T13:21:36Z.
