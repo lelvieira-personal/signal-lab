@@ -19,6 +19,17 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
+### L48. Duration directional after (a3): read the 20-seed result against (a2) and (b1) (`decisions/0072`)
+Added 2026-12-18 by Cowork (morning review), from HANDOFF task 101's receipt (`HANDOFF.md`, `## Done`, the 2026-12-17 task 101 entry). Reserved under `decisions/0069` item 2 (the planted-signal pilot's acceptance thresholds). Blocks nothing on the roadmap: M7 goes on with region cross-sectional, accepted on 2026-11-20 (task 100). It decides only whether a duration directional expression is accepted on the pilot.
+**What the run gives** (`results/pilot_a3/report.md`, `results/pilot_a3/bar2_20.md`; arithmetic only):
+- (a2) on 100 pairs (20 seeds x 5 ICs): slope 0.189, t 2.63 (meets t >= 2); gap +0.070 (does not meet >= 0.10).
+- (b1) read with the full bar 2, as you ruled on 2026-12-07: **3 of 20** false passes (15%; seeds 11, 15, 16), against 10%. Seeds 0 to 14 give 1, as task 106 did; the five new seeds add 2. Bar 1 alone: 10 of 20.
+- Precision (Cowork's arithmetic, a rough guide): the gap's 95% interval is about +0.005 to +0.135 (treating the IC levels as independent, which they are not quite); 3 of 20 has an exact 95% interval of 3% to 38%. The 20 gate p-values fit a uniform distribution (mean 0.45, KS p 0.44), so the gate itself looks calibrated; under a true 5% rate, 3 or more of 20 happens about 7.5% of the time.
+- The 25 pre-97 pairs pooled in (a2) move a net IR by about 7e-4 (`decisions/0075`), far below the 0.03 shortfall: they do not change the reading.
+**Options:** (a) read it as written: duration directional fails (a2)'s gap and (b1), so it is **not accepted** on the pilot; directional expressions stay out of the first search; the (a3) thread closes. (b) Treat it as underpowered and add seeds (runs now take about 23 s, so 20 more seeds is about 2 hours, a guess). Adding seeds after seeing a near miss is optional stopping: it needs a stopping rule written first (for example: 40 seeds, read once, no further extension). (c) Accept on the slope alone (t 2.63): that changes (a2)'s rule after the result, so Cowork does not recommend it.
+**Cowork's recommendation: (a).** Both bars were set before this run and the run misses both; (b)'s extra power would mostly narrow intervals that already straddle the bars; nothing on the roadmap waits on directional duration.
+**Files to open:** `results/pilot_a3/report.md` (the (a2) table), `results/pilot_a3/bar2_20.md` (the per-seed (b1) table), `decisions/0072-the-pilots-acceptance-thresholds.md` l. 113 (your 2026-12-07 ruling).
+
 ### L46. H-2026-0011's data pull: which equity-yield and real 10-year yield series (`decisions/0077` owner ruling of 2026-12-07 09:20)
 Added 2026-12-07 by Claude (chat), out of the L44 ruling (b). Reserved under `decisions/0069` item 2 (a new data pull). Blocks H-2026-0011 only.
 **What has to exist:** for US, euro area, UK and Japan, the equity yield and the real 10-year government yield, both point-in-time and weekly-observable, from 2004 at the latest (EUR and JPY `EQCRR` start 2004-01-22). The lab holds `DFII10` (US, market TIPS) and none of the others. A grep of `params/`, `hypotheses/` and `decisions/` found no real-yield or equity-yield tickers.
