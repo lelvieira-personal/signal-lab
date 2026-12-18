@@ -197,6 +197,9 @@ audit-phase2-pilot-null: ## phase-2 pilot: the null over seeds 5-14 -- IC 0, bot
 audit-phase2-pilot-accept: ## phase-2 pilot: the acceptance run of decisions/0074 -- region cross-sectional, IC 0-0.35, seeds 15-29, each with its baseline -- 150 runs (HANDOFF task 100)
 	$(PY) --group dev python scripts/run_audit.py --source bloomberg --grid phase2-pilot-accept
 
+audit-phase2-pilot-a3: ## phase-2 pilot: the owner's (a3) -- duration directional, IC 0.05-0.35 on seeds 5-19 and IC 0 on seeds 15-19, each with its baseline -- 130 runs; ARGS="--prior-hours H" for step 1's wall (HANDOFF task 101)
+	$(PY) --group dev python scripts/run_audit.py --source bloomberg --grid phase2-pilot-a3 $(if $(ARGS),$(ARGS))
+
 pilot-null: ## phase-2 pilot null probe: the IC 0 baseline's realised IC over 40 shuffles per seed, no solves -- results/pilot_null/ (HANDOFF task 98)
 	$(PY) --group dev python scripts/pilot_null_probe.py $(if $(ARGS),$(ARGS))
 

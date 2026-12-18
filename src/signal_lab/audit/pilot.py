@@ -91,6 +91,11 @@ NULL_ZERO_SEED = 0
 PILOT_ACCEPT_GRID = "phase2-pilot-accept"
 ACCEPT_EXPRESSION = "cross_sectional"
 ACCEPT_SEEDS = tuple(range(15, 30))
+# HANDOFF task 101 (decisions/0072, the owner's (a3)): duration directional on 20 seeds
+PILOT_A3_GRID = "phase2-pilot-a3"
+A3_EXPRESSION = "directional"
+A3_SEEDS = tuple(range(5, 20))  # seeds 0 to 4 are task 94's
+A3_IC0_SEEDS = tuple(range(15, 20))  # IC 0 on seeds 5 to 14 is task 99's
 FIRST_TRADE_THRESHOLD = 1e-4  # the traded notional that counts as a trade (HANDOFF tasks 94, 96)
 DIAG_SEED = 0
 DIAG_IC = 0.35
@@ -284,6 +289,24 @@ def accept_cells(seeds: tuple[int, ...] = ACCEPT_SEEDS) -> list[PilotCell]:
         for ic in PILOT_ICS:
             for baseline in (False, True):
                 cells.append(PilotCell(ACCEPT_EXPRESSION, ic, seed, baseline=baseline))
+    return cells
+
+
+def a3_cells() -> list[PilotCell]:
+    """
+    HANDOFF task 101 (decisions/0072, the owner's (a3)): the runs that bring duration directional
+    to seeds 0 to 19 at every planted IC, on the decisions/0070 defaults (no legacy argument), h
+    13, `IC_prior` x1, each live run followed by its block-shuffled twin. Seed-major: IC 0.05 to
+    0.35 on seeds 5 to 19, and IC 0 on seeds 15 to 19 (seeds 0 to 4 are task 94's, IC 0 on seeds
+    5 to 14 task 99's): 10 x 4 x 2 + 5 x 5 x 2 = 130 runs.
+    """
+    cells: list[PilotCell] = []
+    for seed in A3_SEEDS:
+        for ic in PILOT_ICS:
+            if ic == 0.0 and seed not in A3_IC0_SEEDS:
+                continue
+            for baseline in (False, True):
+                cells.append(PilotCell(A3_EXPRESSION, ic, seed, baseline=baseline))
     return cells
 
 

@@ -1,0 +1,49 @@
+{
+  "task": "HANDOFF task 101 step 1 (revision note 1; decisions/0072, 0076)",
+  "seeds": [
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "draws_per_seed": 100,
+  "workers": 16,
+  "resume": false,
+  "started": "2026-12-17T22:03:00",
+  "wall_seconds": 1749.9,
+  "draws_planned": 500,
+  "draws_run_now": 500,
+  "draws_kept": 0,
+  "mean_run_seconds": 50.69016423082352,
+  "lookahead_failed": [],
+  "stopped": null,
+  "twin_check": {
+    "key": "dir_ic0.00_h13_s0_twin.json",
+    "reference": "results/pilot_bar2/probe.json twin_net_ir",
+    "reference_net_ir": 0.4888270347008978,
+    "net_ir": 0.4888270347008978,
+    "gap": 0.0,
+    "tolerance": 1e-09,
+    "reproduced": true
+  },
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "RAYON_NUM_THREADS": "1"
+  },
+  "load_memory_record": [
+    {
+      "t": 0.0,
+      "mem_available_gb": 28.673866271972656,
+      "load1": 0.82
+    },
+    {
+      "t": 1749.9,
+      "mem_available_gb": 28.925498962402344,
+      "load1": 12.8
+    }
+  ],
+  "mem_available_lowest_gb": 19.236846923828125
+}

@@ -1623,6 +1623,159 @@ def measure(runs_dir: Path, workers: int, resume: bool, k: int) -> int:
     return 0
 
 
+# -- task 101 (revision note 1; decisions/0072 owner ruling of 2026-12-07) -------------------
+# The draws for seeds 15 to 19 (500 runs), exactly as `--part measure` ran seeds 0 to 14's, and
+# seed 0's twin re-run against `probe.json` (task 113's `installed_solvers` cache is neutral for
+# this runner); then the (b1) table on 20 seeds. Reports under results/pilot_a3/.
+
+A3_DIR = Path("results/pilot_a3")
+EXTEND_SEEDS = tuple(range(15, 20))
+TWENTY_SEEDS = tuple(range(20))
+TASK106_COUNTS = {"false_passes_full_bar2": 1, "bar1_only_count": 6}  # seeds 0 to 14 (task 106)
+
+
+def extend_keys(k: int = 100) -> list[RunKey]:
+    """Seeds 15 to 19 x draws 0 to k-1, the same keys `measure_keys` uses for seeds 0 to 14."""
+    return [_key(s, "draw", d) for s in EXTEND_SEEDS for d in range(k)]
+
+
+def twin_check_key() -> RunKey:
+    return _key(PROBE_SEED, "twin")
+
+
+def extend_run(key: tuple, out_dir: str | None) -> dict[str, Any]:
+    """`worker_run`, except that seed 0's twin (the reproduction check) writes no file: its run
+    file from task 106 is kept as it is."""
+    keep_out = None if RunKey(*key) == twin_check_key() else out_dir
+    return worker_run(key, keep_out)
+
+
+def probe_twin_net_ir(out: Path = OUT_DIR) -> float:
+    """Seed 0's twin as `probe.json` records it (task 102), the reference of the twin check."""
+    return float(json.loads((out / "probe.json").read_text(encoding="utf-8"))["twin_net_ir"])
+
+
+def measure_extend(runs_dir: Path, workers: int, resume: bool, k: int, report_dir: Path) -> int:
+    """Step 1 of task 101: the 500 draws (refusing to overwrite a run file without --resume)
+    and seed 0's twin, run first, compared with `probe.json` to 1e-9 (exit 4 above it)."""
+    keys = extend_keys(k)
+    todo = pending_keys(keys, runs_dir, resume)
+    twin_key = twin_check_key()
+    want = probe_twin_net_ir(runs_dir.parent)
+    print(
+        f"pilot-bar2: measure-extend, {len(keys)} draws, {len(keys) - len(todo)} kept, "
+        f"{len(todo)} to run, plus seed 0's twin check, on {workers} workers (load {loadavg()})",
+        flush=True,
+    )
+    failed: list[str] = []
+    started = time.time()
+    t_start = time.strftime("%Y-%m-%dT%H:%M:%S")
+
+    def note(r: dict[str, Any]) -> None:
+        if not r["lookahead_passed"]:
+            failed.append(r["file"])
+        print(
+            f"  {r['file']}: net IR {r['net_ir']:+.10f}, {r['seconds']:.0f} s, "
+            f"lookahead {'ok' if r['lookahead_passed'] else 'FAIL'}",
+            flush=True,
+        )
+
+    stop = None
+    docs: list[dict[str, Any]] = []
+    with Sampler() as sampler:
+        try:
+            docs = run_keys(
+                [twin_key, *todo], runs_dir, workers, "pilot", sampler, note, run_fn=extend_run
+            )
+        except MemoryFloor:
+            stop = "memory"
+    wall = time.time() - started
+    twin = next((d for d in docs if RunKey(**d["key"]) == twin_key), None)
+    gap = None if twin is None else abs(float(twin["net_ir"]) - want)
+    draws = [d for d in docs if RunKey(**d["key"]) != twin_key]
+    seen_hours: set[int] = set()  # the first sample of each hour, and the last
+    record = []
+    for s in sampler.samples:
+        h = int(s["t"] // 3600)
+        if h not in seen_hours:
+            seen_hours.add(h)
+            record.append(s)
+    if sampler.samples and sampler.samples[-1] not in record:
+        record.append(sampler.samples[-1])
+    summary = {
+        "task": "HANDOFF task 101 step 1 (revision note 1; decisions/0072, 0076)",
+        "seeds": list(EXTEND_SEEDS),
+        "draws_per_seed": k,
+        "workers": workers,
+        "resume": resume,
+        "started": t_start,
+        "wall_seconds": round(wall, 1),
+        "draws_planned": len(keys),
+        "draws_run_now": len(draws),
+        "draws_kept": len(keys) - len(todo),
+        "mean_run_seconds": float(np.mean([d["seconds"] for d in draws])) if draws else None,
+        "lookahead_failed": failed,
+        "stopped": stop,
+        "twin_check": {
+            "key": twin_key.name(),
+            "reference": "results/pilot_bar2/probe.json twin_net_ir",
+            "reference_net_ir": want,
+            "net_ir": None if twin is None else float(twin["net_ir"]),
+            "gap": gap,
+            "tolerance": REPRO_TOL,
+            "reproduced": gap is not None and gap <= REPRO_TOL,
+        },
+        "threads": THREADS,
+        "load_memory_record": record,
+        "mem_available_lowest_gb": sampler.lowest_gb(),
+    }
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "draws_15_19.json").write_text(
+        json.dumps(summary, indent=2, default=_jsonable), encoding="utf-8"
+    )
+    tc = summary["twin_check"]
+    md = [
+        "# Task 101 step 1: the block-shuffle draws for seeds 15 to 19",
+        "",
+        "Duration directional, planted IC 0, h 13, `IC_prior` x1, the 0070 defaults; draws 0 to "
+        f"{k - 1} of seeds 15 to 19 through the runner of `--part measure` (keys `_key(s, 'draw', "
+        "d)`, `null_shuffle_rng(s, d)`, one-thread spawned workers, the 4 GB floor). Run files in "
+        "`results/pilot_bar2/runs/`. Planted data only.",
+        "",
+        f"- Workers {workers}; wall {wall:.0f} s ({wall / 3600:.2f} h); draws run now "
+        f"{len(draws)}, kept {summary['draws_kept']}; mean run "
+        + (f"{summary['mean_run_seconds']:.1f} s." if draws else "n/a."),
+        f"- Lookahead failures: {len(failed)}. Stopped: {stop or 'no'}.",
+        "- Seed 0's twin (no file written): net IR "
+        + ("n/a" if tc["net_ir"] is None else f"{tc['net_ir']:+.16f}")
+        + f"; `probe.json` {want:+.16f}; gap "
+        + ("n/a" if gap is None else f"{gap:.2e}")
+        + f" (tolerance {REPRO_TOL:.0e}): **{'reproduced' if tc['reproduced'] else 'NOT reproduced'}**.",
+        "",
+        "| t (s) | MemAvailable (GB) | load 1-min |",
+        "|---|---|---|",
+        *[
+            f"| {s['t']:.0f} | "
+            + ("n/a" if s["mem_available_gb"] is None else f"{s['mem_available_gb']:.1f}")
+            + f" | {s['load1']} |"
+            for s in record
+        ],
+        "",
+    ]
+    (report_dir / "draws_15_19.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+    if stop == "memory":
+        print("pilot-bar2: STOP, MemAvailable fell under 4 GB (resume with --resume)")
+        return 6
+    if failed:
+        print(f"pilot-bar2: lookahead failed on {len(failed)} runs: {failed[:5]}")
+        return 5
+    if not tc["reproduced"]:
+        print(f"pilot-bar2: STOP, seed 0's twin differs from probe.json ({gap})")
+        return 4
+    return 0
+
+
 def recorded_live_twin(run_id: str = TASK99_RUN, seeds: Sequence[int] = RECORDED_SEEDS):
     """Seeds 5 to 14's live and twin net IRs from task 99's cells (post-97); lookahead checked."""
     cells = pd.read_csv(AUDIT_DIR / run_id / "cells.csv")
@@ -1742,14 +1895,119 @@ def report(out: Path, runs_dir: Path, params, k: int) -> int:
     return 0
 
 
+def twenty_seed_recorded(a3_run: str) -> dict[RunKey, float]:
+    """The recorded live and twin net IRs of the 20-seed table: seeds 5 to 14 from task 99's
+    cells (as task 106 read them), seeds 15 to 19 from task 101's phase2-pilot-a3 run's cells.
+    Seeds 0 to 4's come from run files, as in task 106."""
+    recorded = recorded_live_twin(TASK99_RUN, RECORDED_SEEDS)
+    recorded.update(recorded_live_twin(a3_run, EXTEND_SEEDS))
+    return recorded
+
+
+def counts(rows: Sequence[dict[str, Any]]) -> dict[str, int]:
+    return {
+        "false_passes_full_bar2": int(sum(r["false_pass"] for r in rows)),
+        "bar1_only_count": int(sum(r["bar1"] for r in rows)),
+    }
+
+
+def report20(report_dir: Path, runs_dir: Path, params, k: int, a3_run: str, out: Path) -> int:
+    """Step 3 of task 101: the (b1) table on 20 seeds. Refuses (3) while a key is missing; exit
+    7 if seeds 0 to 14's counts differ from task 106's (1 and 6, and `measure.json`)."""
+    try:
+        rows = bar2_table(runs_dir, params, twenty_seed_recorded(a3_run), TWENTY_SEEDS, k)
+    except MissingRuns as exc:
+        print(f"pilot-bar2: refusing to report: {exc}")
+        return 3
+    first15 = counts([r for r in rows if r["seed"] < MEASURE_SEEDS])
+    measured = json.loads((out / "measure.json").read_text(encoding="utf-8"))
+    task106 = {c: int(measured[c]) for c in TASK106_COUNTS}
+    same = first15 == TASK106_COUNTS == task106
+    all20 = counts(rows)
+    last5 = counts([r for r in rows if r["seed"] in EXTEND_SEEDS])
+    for r in rows:
+        if r["seed"] in EXTEND_SEEDS:
+            r["live_twin_source"] = f"recorded ({a3_run})"
+        elif r["live_twin_source"] == "recorded":
+            r["live_twin_source"] = f"recorded ({TASK99_RUN})"
+    summary = {
+        "task": "HANDOFF task 101 step 3 (revision note 1; decisions/0072, 0076)",
+        "a3_run": a3_run,
+        "task99_run": TASK99_RUN,
+        "runs": len(rows),
+        "draws_per_run": k,
+        "gate_g": rows[0]["gate_g"],
+        **all20,
+        "seeds_0_14": first15,
+        "seeds_0_14_task106": task106,
+        "seeds_0_14_equal_task106": same,
+        "seeds_15_19": last5,
+        "rows": rows,
+    }
+    n = len(rows)
+    md = [
+        "# The (b1) measurement under the full bar 2, on 20 seeds (HANDOFF task 101 step 3)",
+        "",
+        "Duration directional, planted IC 0, h 13, `IC_prior` x1, the 0070 defaults. Each IC 0 "
+        "run is its own one-test search: `t` = net IR(live) - net IR(twin), null rows = each of "
+        f"{k} block-shuffle draws' net IR - the twin's, `stats.multiple_testing.gate` at g "
+        f"{rows[0]['gate_g']}. Seeds 0 to 4's live and twin from run files, seeds 5 to 14's from "
+        f"`{TASK99_RUN}` (as task 106), seeds 15 to 19's from `{a3_run}` (this task's grid); "
+        "every seed's draws from `results/pilot_bar2/runs/`. A false pass is bar 1 and excess > "
+        "0 and the gate's rejection. Arithmetic only: no reading against (b1)'s 10% or (a2) "
+        "(the owner's).",
+        "",
+        f"**False passes under bar 1 and the full bar 2: {all20['false_passes_full_bar2']} of "
+        f"{n}.** Beside it, bar 1 alone: {all20['bar1_only_count']} of {n}.",
+        "",
+        f"- Seeds 0 to 14: {first15['false_passes_full_bar2']} and {first15['bar1_only_count']} "
+        f"(task 106: {task106['false_passes_full_bar2']} and {task106['bar1_only_count']}): "
+        f"**{'equal' if same else 'NOT equal'}**.",
+        f"- Seeds 15 to 19: {last5['false_passes_full_bar2']} and {last5['bar1_only_count']}.",
+        "",
+        "| seed | net IR | twin | t | draws >= live | gate p | rejected | excess > 0 | bar 1 | "
+        "false pass | source |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        md.append(
+            f"| {r['seed']} | {r['net_ir']:+.6f} | {r['twin_net_ir']:+.6f} | "
+            f"{r['net_ir_excess']:+.6f} | {r['draws_reaching_live']} | "
+            f"{r['gate_p_adjusted']:.3f} | {r['gate_rejected']} | {r['net_ir_excess'] > 0} | "
+            f"{r['bar1']} | {r['false_pass']} | {r['live_twin_source']} |"
+        )
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "bar2_20.json").write_text(
+        json.dumps(summary, indent=2, default=_jsonable), encoding="utf-8"
+    )
+    (report_dir / "bar2_20.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+    if not same:
+        print("pilot-bar2: STOP, seeds 0 to 14's counts differ from task 106's")
+        return 7
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=str(OUT_DIR))
     ap.add_argument(
         "--part",
-        choices=("probe", "parallel-probe", "thread-probe", "measure", "report"),
+        choices=(
+            "probe",
+            "parallel-probe",
+            "thread-probe",
+            "measure",
+            "report",
+            "measure-extend",
+            "report20",
+        ),
         default="probe",
     )
+    # Task 101: --part measure-extend (seeds 15-19's draws, seed 0's twin check) and --part
+    # report20 --a3-run <id> (the (b1) table on 20 seeds); both report under --report-dir.
+    ap.add_argument("--report-dir", default=str(A3_DIR))
+    ap.add_argument("--a3-run", default=None, help="the phase2-pilot-a3 run id (--part report20)")
     ap.add_argument("--workers", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
     # Task 108: two options of --part thread-probe only; the defaults are task 105's run.
@@ -1770,12 +2028,18 @@ def main(argv=None) -> int:
         return probe(params, out)
     if args.part == "thread-probe":
         return thread_probe(out, args.out_name, args.workers_p)
-    if args.part in ("parallel-probe", "measure") and args.workers < 1:
+    if args.part in ("parallel-probe", "measure", "measure-extend") and args.workers < 1:
         ap.error(f"--part {args.part} needs --workers N (N >= 1)")
     if args.part == "parallel-probe":
         return parallel_probe(out, args.workers)
     if args.part == "measure":
         return measure(out / "runs", args.workers, args.resume, k)
+    if args.part == "measure-extend":
+        return measure_extend(out / "runs", args.workers, args.resume, k, Path(args.report_dir))
+    if args.part == "report20":
+        if not args.a3_run:
+            ap.error("--part report20 needs --a3-run <the phase2-pilot-a3 run id>")
+        return report20(Path(args.report_dir), out / "runs", params, k, args.a3_run, out)
     return report(out, out / "runs", params, k)
 
 

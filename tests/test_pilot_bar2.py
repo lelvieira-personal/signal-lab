@@ -471,3 +471,67 @@ def test_workers_p_below_one_is_refused():
     with pytest.raises(SystemExit) as exc:
         bar2.main(["--part", "thread-probe", "--workers-p", "0"])
     assert exc.value.code == 2
+
+
+# -- task 101: seeds 15 to 19's draws and the (b1) table on 20 seeds (keys only, no solver) ---
+
+
+def test_the_seed_15_to_19_draw_keys_are_500_unique_and_disjoint_from_task_106s():
+    bar2 = _bar2()
+    keys = bar2.extend_keys()
+    assert len(keys) == 500 and len(set(keys)) == 500
+    assert len({k.name() for k in keys}) == 500
+    assert {k.seed for k in keys} == set(range(15, 20)) and {k.d for k in keys} == set(range(100))
+    assert all(k == bar2._key(k.seed, "draw", k.d) for k in keys)  # task 106's key form
+    task106 = bar2.measure_keys()
+    assert len([k for k in task106 if k.kind == "draw"]) == 1500
+    assert not set(keys) & set(task106)
+
+
+def test_an_existing_draw_file_refuses_without_resume_and_the_twin_check_writes_nothing(tmp_path):
+    bar2 = _bar2()
+    runs = tmp_path / "runs"
+    keys = bar2.extend_keys()
+    _write_run(bar2, runs, keys[7], 0.1)
+    with pytest.raises(FileExistsError):
+        bar2.pending_keys(keys, runs, resume=False)
+    assert keys[7] not in bar2.pending_keys(keys, runs, resume=True)
+    bar2.worker_init("standin")
+    twin = bar2.twin_check_key()
+    assert twin == bar2._key(0, "twin")
+    bar2.extend_run(tuple(twin), str(runs))
+    assert not (runs / twin.name()).exists()  # task 106's seed 0 twin file is never rewritten
+    bar2.extend_run(tuple(keys[0]), str(runs))
+    assert (runs / keys[0].name()).exists()
+
+
+def _cells(path, seeds, live_ir=0.4, twin_ir=0.3):
+    rows = []
+    for s in seeds:
+        for baseline, ir in ((False, live_ir + s / 100), (True, twin_ir)):
+            key = pilot.PilotCell("directional", 0.0, s, baseline=baseline).key()
+            rows.append({"key": key, "net_ir": ir, "lookahead_passed": True})
+    path.mkdir(parents=True)
+    pd.DataFrame(rows).to_csv(path / "cells.csv", index=False)
+
+
+def test_the_20_seed_table_reads_seeds_15_to_19_from_the_named_run_and_refuses_a_gap(
+    tmp_path, monkeypatch, params
+):
+    bar2 = _bar2()
+    audit = tmp_path / "audit"
+    _cells(audit / bar2.TASK99_RUN, range(5, 15), live_ir=0.9)
+    _cells(audit / "A-test", range(15, 20), live_ir=0.4)
+    monkeypatch.setattr(bar2, "AUDIT_DIR", audit)
+    rec = bar2.twenty_seed_recorded("A-test")
+    assert set(rec) == {bar2._key(s, k) for s in range(5, 20) for k in ("live", "twin")}
+    assert rec[bar2._key(16, "live")] == pytest.approx(0.56)  # from A-test, not task 99
+    assert rec[bar2._key(6, "live")] == pytest.approx(0.96)  # from task 99
+    with pytest.raises(KeyError):  # a run without seeds 15 to 19 refuses
+        bar2.twenty_seed_recorded(bar2.TASK99_RUN)
+    out = tmp_path / "pilot_bar2"
+    (out / "runs").mkdir(parents=True)
+    (out / "measure.json").write_text(json.dumps(bar2.TASK106_COUNTS), encoding="utf-8")
+    k = int(params.require("vetoes.multiple_testing")["min_shuffles"])
+    rc = bar2.report20(tmp_path / "a3", out / "runs", params, k, "A-test", out)
+    assert rc == 3 and not (tmp_path / "a3" / "bar2_20.md").exists()

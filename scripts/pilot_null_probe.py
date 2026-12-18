@@ -879,6 +879,88 @@ def accept_report(table: pd.DataFrame, target: float) -> tuple[dict[str, Any], l
     return summary, md
 
 
+# ---------------------------------------------------------------------------------------------
+# HANDOFF task 101 (decisions/0072, the owner's (a3)), step 3: `--part a3-report --a3-run <id>`,
+# duration directional on 20 seeds, pooling task 94's duration rows at `IC_prior` x1 (seeds 0 to
+# 4, every IC) and task 99's (IC 0, seeds 5 to 14) with the phase2-pilot-a3 grid's: 100 pairs.
+# Arithmetic against (a2) and (b1) only; no acceptance. Writes under results/pilot_a3/.
+# ---------------------------------------------------------------------------------------------
+
+A3_DIR = Path("results/pilot_a3")
+A3_EXPRESSION = "directional"
+A3_PAIRS = 100
+
+
+def a3_rows(table: pd.DataFrame) -> pd.DataFrame:
+    """One source's duration directional rows at `IC_prior` x1, zero-score rows dropped, each
+    live row's excess over its own twin (computed inside the source, before pooling)."""
+    t = table.copy()
+    if "zero_scores" not in t.columns:
+        t["zero_scores"] = False
+    # a missing value (a row from a run without the column) is not a zero-score run
+    t["zero_scores"] = t["zero_scores"].map(
+        lambda v: v is True or v == 1 or str(v).strip().lower() == "true"
+    )
+    keep = (
+        (t["expression"] == A3_EXPRESSION)
+        & (t["ic_prior_multiplier"].astype(float) == 1.0)
+        & ~t["zero_scores"]
+    )
+    t = t[keep].reset_index(drop=True)
+    return pilot.with_excess(t) if "net_ir_excess" not in t.columns else t
+
+
+def a3_pool(sources: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """The pooled table, a `source` column naming each row's run; keys must be unique."""
+    frames = []
+    for run_id, table in sources.items():
+        rows = a3_rows(table)
+        rows["source"] = run_id
+        frames.append(rows)
+    pooled = pd.concat(frames, ignore_index=True)
+    dup = pooled["key"][pooled["key"].duplicated()]
+    if len(dup):
+        raise ValueError(f"a key appears in two sources: {sorted(dup)[:3]}")
+    return pooled
+
+
+def a3_report(pooled: pd.DataFrame, target: float, a3_run: str) -> tuple[dict[str, Any], list]:
+    summary, body = accept_report(pooled, target)
+    live = live_pairs(pooled)
+    summary["a3_run"] = a3_run
+    summary["sources"] = {
+        str(run): {
+            "pairs": int((live["source"] == run).sum()),
+            "seeds": sorted(int(s) for s in live.loc[live["source"] == run, "seed"].unique()),
+        }
+        for run in pooled["source"].unique()
+    }
+    summary["pairs_by_ic"] = {f"{ic:.2f}": int(n) for ic, n in live.groupby("ic").size().items()}
+    start = body.index("## Per planted IC")
+    md = [
+        "# Task 101 step 3: duration directional on 20 seeds, the owner's (a3)",
+        "",
+        "decisions/0072 (a3); arithmetic against (a2) (t >= 2, gap >= 0.10) and (b1) (<= 10%) "
+        "only, no acceptance (the owner's). Planted data, the decisions/0070 defaults, h 13, "
+        f"`IC_prior` x1. Pooled: task 94's duration rows (`{TASK94_RUN}`, seeds 0 to 4, every "
+        f"IC), task 99's (`{NULL_RUN}`, IC 0, seeds 5 to 14) and this task's grid (`{a3_run}`); "
+        "each excess is the live net IR minus its own twin's, inside its run. Task 94's rows ran "
+        "before task 97's forced leg (decisions/0075 calls them pre-97); they are pooled as the "
+        f"task says. {summary['n_runs']} runs, {summary['n_pairs']} live/twin pairs. Lookahead "
+        f"passed on every run: {'yes' if summary['lookahead_passed_all'] else 'NO'}.",
+        "",
+        "| source | pairs | seeds |",
+        "|---|---|---|",
+        *[
+            f"| `{run}` | {v['pairs']} | {v['seeds'][0]} to {v['seeds'][-1]} |"
+            for run, v in summary["sources"].items()
+        ],
+        "",
+        *body[start:],
+    ]
+    return summary, md
+
+
 def _inputs(params):
     import run_measurement as RM
 
@@ -899,7 +981,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(OUT_DIR))
     ap.add_argument(
         "--part",
-        choices=("task98", "task99", "report", "accept-check", "accept-report"),
+        choices=("task98", "task99", "report", "accept-check", "accept-report", "a3-report"),
         default="task98",
         help="task98: 40 shuffles a seed, seeds 0-4 (ic_report.md); task99: the seed as the "
         "unit over seeds 0-14, the shuffle itself, the twin's design (seed_report.md); report: "
@@ -909,12 +991,41 @@ def main(argv=None) -> int:
     ap.add_argument(
         "--accept-run", default=None, help="the phase2-pilot-accept run id (--part accept-report)"
     )
+    ap.add_argument(
+        "--a3-run", default=None, help="the phase2-pilot-a3 run id (--part a3-report, task 101)"
+    )
     args = ap.parse_args(argv)
 
     from signal_lab.params import get_params
 
     params = get_params()
     started = time.time()
+    if args.part == "a3-report":
+        if not args.a3_run:
+            print("pilot-null: --part a3-report needs --a3-run", file=sys.stderr)
+            return 2
+        out = Path(args.out) if args.out != str(OUT_DIR) else A3_DIR
+        out.mkdir(parents=True, exist_ok=True)
+        target = float(params.require("audit.target_net_ir"))
+        sources = {
+            run: pd.read_csv(AUDIT_DIR / run / "cells.csv")
+            for run in (TASK94_RUN, NULL_RUN, args.a3_run)
+        }
+        pooled = a3_pool(sources)
+        summary, md = a3_report(pooled, target, args.a3_run)
+        a3 = sources[args.a3_run]
+        summary["a3_seconds_per_run_mean"] = float(a3["seconds"].mean())
+        summary["a3_seconds_total_runs"] = float(a3["seconds"].sum())
+        (out / "summary.json").write_text(
+            json.dumps(summary, indent=2, default=str), encoding="utf-8"
+        )
+        (out / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        print("\n".join(md))
+        print(f"pilot-null: wrote {out}/report.md and summary.json")
+        if summary["n_pairs"] != A3_PAIRS:
+            print(f"pilot-null: {summary['n_pairs']} pairs, not {A3_PAIRS}", file=sys.stderr)
+            return 5
+        return 0
     if args.part in ("accept-check", "accept-report"):
         out = Path(args.out) if args.out != str(OUT_DIR) else ACCEPT_DIR
         out.mkdir(parents=True, exist_ok=True)

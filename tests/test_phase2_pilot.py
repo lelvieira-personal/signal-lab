@@ -976,3 +976,94 @@ def test_the_acceptance_check_arithmetic_on_a_small_table():
         assert check[expression]["pooled"]["n"] == 17  # two IC 0 runs added
         assert check[expression]["pooled"]["b1_n"] == 5
         assert check[expression]["grid"]["slope"] == pytest.approx(0.8, abs=1e-12)
+
+
+# --- HANDOFF task 101: the owner's (a3) grid, and its pooled report ---
+
+
+def test_the_a3_grid_brings_duration_directional_to_twenty_seeds_each_run_paired():
+    """Task 101 step 1 (the grid as data): 130 cells, keys unique, paired, the seed and IC set."""
+    cells = pilot.a3_cells()
+    assert pilot.PILOT_A3_GRID == "phase2-pilot-a3"
+    assert len(cells) == 130 and len({c.key() for c in cells}) == 130
+    assert not any(c.legacy or c.legacy_objective for c in cells)  # no legacy argument
+    assert not any(c.zero_scores or c.frictionless for c in cells)
+    assert {c.expression for c in cells} == {"directional"}
+    assert {c.horizon for c in cells} == {13} and {c.prior_multiplier for c in cells} == {1.0}
+    for a, b in zip(cells[::2], cells[1::2], strict=True):  # each live run followed by its twin
+        assert not a.baseline and b.baseline
+        assert (a.expression, a.ic, a.seed) == (b.expression, b.ic, b.seed)
+    live = [c for c in cells if not c.baseline]
+    got = {(c.ic, c.seed) for c in live}
+    want = {(ic, s) for ic in pilot.PILOT_ICS[1:] for s in range(5, 20)}
+    want |= {(0.0, s) for s in range(15, 20)}
+    assert got == want and len(live) == 65
+    seeds = [c.seed for c in cells]
+    assert seeds == sorted(seeds)  # seed-major
+    # with task 94's seeds 0 to 4 and task 99's IC 0 seeds 5 to 14, every IC has seeds 0 to 19
+    task94 = {(ic, s) for ic in pilot.PILOT_ICS for s in range(5)}
+    task99 = {(0.0, s) for s in range(5, 15)}
+    assert not (got & task94) and not (got & task99)
+    union = got | task94 | task99
+    assert union == {(ic, s) for ic in pilot.PILOT_ICS for s in range(20)}
+
+
+def _a3_source(seeds, ics, expression="directional", twin_ir=0.2, slope=0.5, extra=False):
+    rows = []
+    for seed in seeds:
+        for ic in ics:
+            cell = pilot.PilotCell(expression, ic, seed)
+            base = {
+                "expression": expression,
+                "ic": ic,
+                "seed": seed,
+                "ic_prior_multiplier": 1.0,
+                "realised_ic_by_column": ic,
+                "lookahead_passed": True,
+                "seconds": 1.0,
+            }
+            rows.append(
+                {**base, "key": cell.key(), "baseline": False, "net_ir": twin_ir + slope * ic}
+            )
+            rows.append(
+                {**base, "key": cell.key() + "_baseline", "baseline": True, "net_ir": twin_ir}
+            )
+    if extra:  # rows the pooling must leave out: a prior arm, a zero-score run, the other axis
+        rows.append({**rows[0], "key": "p", "ic_prior_multiplier": 2.0, "net_ir": 9.0})
+        rows.append({**rows[0], "key": "z", "zero_scores": True, "net_ir": 9.0})
+        rows.append({**rows[0], "key": "x", "expression": "cross_sectional", "net_ir": 9.0})
+    return pd.DataFrame(rows)
+
+
+def test_the_a3_report_pools_three_runs_each_excess_inside_its_own_run():
+    """Task 101 step 3: the pooling keeps duration directional at x1 without zero-score rows,
+    takes each excess against the twin of its own run, and refuses a key in two runs."""
+    probe = _probe()
+    sources = {
+        "A-94": _a3_source(range(5), pilot.PILOT_ICS, twin_ir=0.1, extra=True),
+        "A-99": _a3_source(range(5, 15), (0.0,), twin_ir=0.3),
+        "A-a3": pd.concat(
+            [
+                _a3_source(range(5, 20), pilot.PILOT_ICS[1:], twin_ir=0.2),
+                _a3_source(range(15, 20), (0.0,), twin_ir=0.4),
+            ],
+            ignore_index=True,
+        ),
+    }
+    pooled = probe.a3_pool(sources)
+    assert {"p", "z", "x"}.isdisjoint(set(pooled["key"]))
+    summary, md = probe.a3_report(pooled, 0.30, "A-a3")
+    assert summary["n_pairs"] == probe.A3_PAIRS == 100
+    assert {k: v["pairs"] for k, v in summary["sources"].items()} == {
+        "A-94": 25,
+        "A-99": 10,
+        "A-a3": 65,
+    }
+    assert set(summary["pairs_by_ic"].values()) == {20}
+    assert summary["slope"] == pytest.approx(0.5, abs=1e-12)  # each excess is 0.5 x IC exactly
+    assert summary["gap"] == pytest.approx(0.5 * 0.35, abs=1e-12)
+    # IC 0's excess is 0 in every run: no (b1) pass however high the twin
+    assert (summary["b1_n"], summary["b1_count"]) == (20, 0)
+    assert md[0].startswith("# Task 101 step 3") and any("## The bars" in line for line in md)
+    with pytest.raises(ValueError, match="two sources"):
+        probe.a3_pool({"one": sources["A-99"], "two": sources["A-99"]})

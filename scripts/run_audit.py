@@ -862,6 +862,11 @@ NULL_STEP3_RUNS = 4  # HANDOFF task 99 step 3: the view's first trade, four runs
 # HANDOFF task 100, revision note 1; decisions/0074 addendum of 2026-11-20
 ACCEPT_TIMING_HOURS = 16.0
 ACCEPT_CHECK_SECONDS = 8 * 60  # HANDOFF task 100: check-scoped, about 8 minutes
+# HANDOFF task 101, revision note 1: steps 1 to 4 together (step 1's wall passed as
+# --prior-hours) must not pass 15 hours; steps 3 and 4 (the reports, check-scoped) are taken at
+# 20 minutes, the top of task 101's guess for the check plus the reports.
+A3_TIMING_HOURS = 15.0
+A3_TAIL_SECONDS = 20 * 60
 
 PILOT_REPORT_COLUMNS = [
     "key",
@@ -927,10 +932,13 @@ def _run_phase2_pilot(args, params, run_id: str, out_root: str) -> int:
     is_g = args.grid == pilot.PILOT_G_GRID
     is_null = args.grid == pilot.PILOT_NULL_GRID
     is_accept = args.grid == pilot.PILOT_ACCEPT_GRID
+    is_a3 = args.grid == pilot.PILOT_A3_GRID
     if is_null:
         cells = pilot.null_cells()
     elif is_accept:
         cells = pilot.accept_cells()
+    elif is_a3:
+        cells = pilot.a3_cells()
     else:
         cells = pilot.g_cells() if is_g else pilot.pilot_cells(args.grid)
     null_note = None
@@ -1015,6 +1023,25 @@ def _run_phase2_pilot(args, params, run_id: str, out_root: str) -> int:
                     )
                     print(f"phase-2 pilot STOPPED: {failure}", file=sys.stderr)
                     break
+            if is_a3 and i == G_TIMING_CELLS:
+                # HANDOFF task 101, revision note 1: step 1's wall, this grid and steps 3 and 4
+                # past fifteen hours: stop after the running work (the runs written are complete)
+                mean_s = sum(r["seconds"] for r in rows) / len(rows)
+                prior_h = float(args.prior_hours)
+                extrapolated_h = prior_h + (mean_s * len(cells) + A3_TAIL_SECONDS) / 3600.0
+                print(
+                    f"timing: step 1 {prior_h:.2f} h; first {i} runs {mean_s:.0f} s each; "
+                    f"{len(cells)} runs and steps 3 and 4 extrapolate to {extrapolated_h:.1f} h "
+                    f"in all (limit {A3_TIMING_HOURS:g} h)",
+                    flush=True,
+                )
+                if extrapolated_h > A3_TIMING_HOURS:
+                    failure = (
+                        f"timing: steps 1 to 4 extrapolate to {extrapolated_h:.1f} h, past "
+                        f"{A3_TIMING_HOURS:g} h"
+                    )
+                    print(f"phase-2 pilot STOPPED: {failure}", file=sys.stderr)
+                    break
             if is_null and i == G_TIMING_CELLS:
                 # HANDOFF task 99 step 2 (task 98's timing rule, changed): extrapolate this grid
                 # and step 3's four probe runs; past 4.3 hours, fewer seeds, in order from 5,
@@ -1048,7 +1075,7 @@ def _run_phase2_pilot(args, params, run_id: str, out_root: str) -> int:
         frame = pd.DataFrame(rows)
         by_cell = pilot.summarise_g(frame[~frame["zero_scores"].astype(bool)])
     else:
-        by_cell = (pilot.summarise_g if (is_g or is_accept) else pilot.summarise)(
+        by_cell = (pilot.summarise_g if (is_g or is_accept or is_a3) else pilot.summarise)(
             pd.DataFrame(rows)
         )
     table.to_csv(out / "cells.csv", index=False)
@@ -1510,6 +1537,7 @@ def main(argv=None) -> int:
     )
     from signal_lab.audit.pilot import (
         PILOT_0070_GRID,
+        PILOT_A3_GRID,
         PILOT_ACCEPT_GRID,
         PILOT_DIAG_GRID,
         PILOT_G_GRID,
@@ -1527,6 +1555,7 @@ def main(argv=None) -> int:
         PILOT_G_GRID,
         PILOT_NULL_GRID,
         PILOT_ACCEPT_GRID,
+        PILOT_A3_GRID,
     )
     from signal_lab.audit.universe import get_universe
     from signal_lab.params import get_params
@@ -1558,6 +1587,13 @@ def main(argv=None) -> int:
     parser.add_argument("--out", default=None, help="override results/audit/")
     parser.add_argument("--start", default=None, help="synthetic only: clip the panel, for tests")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument(
+        "--prior-hours",
+        type=float,
+        default=0.0,
+        help="phase2-pilot-a3 only: hours already spent by HANDOFF task 101's step 1, counted in "
+        "its timing rule",
+    )
     args = parser.parse_args(argv)
 
     params = get_params()
