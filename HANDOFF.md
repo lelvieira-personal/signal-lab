@@ -7633,6 +7633,7 @@ run would have said.
 - **Note for OWNER-QUEUE L12:** its trigger ("once M7-3 clears `pending_owner`") has now fired. Not answered.
 - **Cowork must check first:** none of the above needs a ruling. The gate's JSON field was renamed, so a future `results/m7/gate_wiring*.json` will carry `registry_pending_or_ruled_after` where the committed ones carry `registry_all_pending_after` (`gate_wiring_self_built.json`) or `registry_empty_after` (`gate_wiring.json`, task 109's).
 - **Column of `decisions/0062` item 8:** not a stop.
+- **Push line:** `git push origin main` printed `7e1f2df..a80ab6f` (carries `7d23eba`, `9c515ae`, the build `52b7e37` and the receipt `a80ab6f`); this line's commit is local only.
 
 ### 2026-12-18 -- task 116: STOPPED at step 3, before any edit: clearing the lock fails two existing tests outside step 2's list (Claude Code, opus, nightly 2026-12-18T05:55)
 - **What failed:** the stop condition "an existing test outside step 2's list fails". This is read from the code, not from a test run. In `tests/test_experiment.py` the fixture `a_hypothesis` (l. 27-29) is `HypothesisRegistry(params=params).load("pending")[0]`. `paths()` is `sorted(...glob("*.yaml"))` (`harness/hypotheses.py` l. 793), so that is **H-2026-0001**, signal `growth_surprise_vs_trend_3m`, one of the two modules this task unlocks. With `pending_owner` None, `resolve_signal_module` (`harness/experiment.py` l. 115-128) returns the spec instead of raising, so:
