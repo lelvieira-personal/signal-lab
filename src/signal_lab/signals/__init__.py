@@ -27,10 +27,13 @@ A signal module is a function, one per registered hypothesis `signal` name:
 
 `REGISTRY` maps a hypothesis's `signal` to its `SignalSpec`; `harness.experiment.SIGNAL_MODULES`
 is this dict. It holds the trend (H-2026-0009) and growth (H-2026-0001) modules (M7-3, HANDOFF
-task 110), both behind `pending_owner`; a planted test module is registered only in tests and in
-`scripts/m7_gate.py`, through `build_weight_rule(modules=...)`. A spec with `pending_owner` set is
-refused by `resolve_signal_module`, quoting the text, until the owner's ruling is transcribed
-(decisions/0077, addendum of 2026-12-05: every entry is pending until then).
+task 110), built behind `pending_owner` and cleared by HANDOFF task 116 under the owner's ruling
+of 2026-12-07 (decisions/0077: items 1 (a), 2 (b) and 4 (a), the forms built). A planted test
+module is registered only in tests and in `scripts/m7_gate.py`, through
+`build_weight_rule(modules=...)`. A spec with `pending_owner` set is still refused by
+`resolve_signal_module`, quoting the text, so a later module can wait on the owner the same way
+(decisions/0077, addendum of 2026-12-05). Clearing the lock does not open the search: a module
+handed no data raises its `ValueError`, and M8 is the owner's release.
 """
 
 from __future__ import annotations
@@ -89,18 +92,19 @@ REGISTRY: dict[str, SignalSpec] = {}
 
 
 def _register() -> None:
-    """The real modules (HANDOFF task 110), each behind `pending_owner` until the owner rules."""
+    """The real modules (HANDOFF task 110). Both ruled by the owner on 2026-12-07 (decisions/0077,
+    items 1 (a), 2 (b) and 4 (a)), so neither carries `pending_owner` (HANDOFF task 116)."""
     from signal_lab.signals import growth, trend
 
     REGISTRY[trend.SIGNAL] = SignalSpec(
         build=trend.multi_horizon_price_trend_1_3_12m,
         groups=trend.GROUPS,
-        pending_owner=trend.PENDING_OWNER,
+        pending_owner=None,
     )
     REGISTRY[growth.SIGNAL] = SignalSpec(
         build=growth.growth_surprise_vs_trend_3m,
         groups=growth.GROUPS,
-        pending_owner=growth.PENDING_OWNER,
+        pending_owner=None,
     )
 
 

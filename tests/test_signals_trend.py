@@ -123,9 +123,17 @@ def test_a_date_with_no_level_within_six_days_is_nan(levels, params):
     assert out.notes["dates_without_a_level_within_6_days"] == 1
 
 
-def test_the_registered_module_waits_on_the_owner():
+def test_the_registered_module_is_ruled_and_resolves():
+    """The owner ruled items 1 (a) and 2 (b) on 2026-12-07 (decisions/0077; HANDOFF task 116)."""
     spec = REGISTRY[trend.SIGNAL]
     assert spec.build is trend.multi_horizon_price_trend_1_3_12m
-    assert spec.pending_owner == "decisions/0077 For the owner items 1 and 2"
-    with pytest.raises(ex.SignalModuleMissing, match="decisions/0077 For the owner items 1 and 2"):
-        ex.resolve_signal_module(hypothesis())
+    assert spec.pending_owner is None
+    assert ex.resolve_signal_module(hypothesis()) is spec
+
+
+def test_the_resolved_module_handed_no_data_refuses(params):
+    """Clearing the lock opens no run: with no prices the module raises (HANDOFF task 116 step 3)."""
+    spec = ex.resolve_signal_module(hypothesis())
+    dates = pd.DatetimeIndex([pd.Timestamp("2010-01-08")])
+    with pytest.raises(ValueError, match="no weekly price levels"):
+        spec.build(hypothesis(), SignalInputs(params=params), dates)

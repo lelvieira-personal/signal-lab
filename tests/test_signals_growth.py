@@ -186,9 +186,18 @@ def test_usage_rows_are_dated(params, short_history):
     assert counts == {**dict.fromkeys(GDP.values(), 1), SURVEY: 6, GAP: 6}
 
 
-def test_the_registered_module_waits_on_the_owner():
+def test_the_registered_module_is_ruled_and_resolves():
+    """The owner ruled items 1 (a) and 4 (a) on 2026-12-07 (decisions/0077; HANDOFF task 116)."""
     spec = REGISTRY[growth.SIGNAL]
     assert spec.build is growth.growth_surprise_vs_trend_3m
-    assert spec.pending_owner == "decisions/0077 For the owner items 1 and 4"
-    with pytest.raises(ex.SignalModuleMissing, match="decisions/0077 For the owner items 1 and 4"):
-        ex.resolve_signal_module(hypothesis())
+    assert spec.pending_owner is None
+    assert ex.resolve_signal_module(hypothesis()) is spec
+
+
+def test_the_resolved_module_handed_no_data_refuses(params):
+    """Clearing the lock opens no run: with no macro panel the module raises (HANDOFF task 116
+    step 3)."""
+    spec = ex.resolve_signal_module(hypothesis())
+    dates = pd.DatetimeIndex([pd.Timestamp("2010-01-08")])
+    with pytest.raises(ValueError, match="no macro panel"):
+        spec.build(hypothesis(), SignalInputs(params=params), dates)

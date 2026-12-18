@@ -120,12 +120,24 @@ def a_view_date(rule) -> pd.Timestamp:
 # --- the contract ------------------------------------------------------------------------------
 
 
-def test_the_registry_is_the_experiments_and_every_entry_is_pending():
-    """Every `REGISTRY` entry waits on the owner (decisions/0077, addendum of 2026-12-05)."""
+# The modules the owner has ruled (decisions/0077, owner ruling of 2026-12-07 08:44 ET; HANDOFF
+# task 116). Explicit on purpose: a module joins this list only when its ruling is transcribed.
+OWNER_RULED_MODULES = (
+    "multi_horizon_price_trend_1_3_12m",  # H-2026-0009, items 1 (a) and 2 (b)
+    "growth_surprise_vs_trend_3m",  # H-2026-0001, items 1 (a) and 4 (a)
+)
+
+
+def test_the_registry_is_the_experiments_and_every_entry_is_ruled_or_pending():
+    """A `REGISTRY` entry runs only if the owner ruled it; any other waits on the owner
+    (decisions/0077, addendum of 2026-12-05 and owner ruling of 2026-12-07)."""
     assert ex.SIGNAL_MODULES is REGISTRY
     assert REGISTRY
-    for spec in REGISTRY.values():
-        assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip()
+    for name, spec in REGISTRY.items():
+        if spec.pending_owner is None:
+            assert name in OWNER_RULED_MODULES, name
+        else:
+            assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip(), name
 
 
 def test_a_module_returning_a_holdout_date_is_refused(wired_inputs):

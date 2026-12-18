@@ -10,7 +10,7 @@ vintage of each period with `knowledge_date <= t`):
   the `D3M3ML3` form computed here: the mean of the latest three monthly periods less the mean of
   the three before, all six months present; the gap with a negative sign (the hypothesis file's
   notes);
-* the US composite (decisions/0077 "For the owner" item 4, default (a)): each of the three US
+* the US composite (decisions/0077 "For the owner" item 4 (a)): each of the three US
   components standardised by its own expanding mean and standard deviation (`ddof=1`) over its
   values on the rebalance dates up to and including `t` (each known at its date), live from
   `MIN_COMPONENT_HISTORY` values; then the equal-weighted mean of the live ones. The fitted
@@ -20,10 +20,11 @@ vintage of each period with `knowledge_date <= t`):
   (HANDOFF task 107, (iii)) asks for a per-series check before any real-data run (M8).
 
 Groups (decisions/0077 Q4 rule 1): USD -> US, EUR and GBP -> Developed Europe (the equal-weighted
-mean of the two present at `t`, "For the owner" item 1, default (a)), JPY -> Japan.
+mean of the two present at `t`, "For the owner" item 1 (a)), JPY -> Japan.
 
-Built on the record's defaults, so the registry entry carries `pending_owner` until the owner
-rules items 1 and 4.
+Built on the record's defaults behind `pending_owner` (HANDOFF task 110); the owner ruled items
+1 (a) and 4 (a) on 2026-12-07 (decisions/0077, owner ruling of 2026-12-07 08:44 ET), the forms
+built here, so the registry entry carries no `pending_owner` (HANDOFF task 116).
 """
 
 from __future__ import annotations
@@ -40,7 +41,6 @@ from signal_lab.signals import (
 )
 
 SIGNAL = "growth_surprise_vs_trend_3m"
-PENDING_OWNER = "decisions/0077 For the owner items 1 and 4"
 
 STALE_AFTER = pd.Timedelta(days=100)  # decisions/0077 Q1
 MIN_COMPONENT_HISTORY = 52  # weekly values before a US component's standardisation is live

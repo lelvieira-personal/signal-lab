@@ -4,17 +4,18 @@ trend: H-2026-0009, `multi_horizon_price_trend_1_3_12m` (decisions/0077 Q1 and Q
 Per index of the hypothesis file (SPXT, MXEUG, NDDUUK, NDDUJN, M1EF), at each rebalance date `t`:
 the trailing 4, 13 and 52-week total returns of the universe's weekly levels, ending at the last
 weekly level on or before `t`. Each is divided by its trailing volatility times `sqrt(lookback)`
-and the three are averaged (decisions/0077 "For the owner" item 2, default (b)). The volatility is
+and the three are averaged (decisions/0077 "For the owner" item 2 (b)). The volatility is
 the standard deviation (`ddof=1`) of the 52 weekly returns to `t`, a fitted parameter reported as
 `parameter_usage` rows `trendvol_<hypothesis id>`. A score needs all three lookbacks, so it is NaN
 before 52 weeks of levels.
 
 Groups (decisions/0077 Q4 rule 1): SPXT -> US, MXEUG and NDDUUK -> Developed Europe (the
-equal-weighted mean of the two present at `t`, "For the owner" item 1, default (a)), NDDUJN ->
+equal-weighted mean of the two present at `t`, "For the owner" item 1 (a)), NDDUJN ->
 Japan, M1EF -> EM. `LUACTRUU` is not read ("For the owner" item 5).
 
-Built on the record's defaults, so the registry entry carries `pending_owner` until the owner
-rules items 1 and 2.
+Built on the record's defaults behind `pending_owner` (HANDOFF task 110); the owner ruled items
+1 (a) and 2 (b) on 2026-12-07 (decisions/0077, owner ruling of 2026-12-07 08:44 ET), the forms
+built here, so the registry entry carries no `pending_owner` (HANDOFF task 116).
 """
 
 from __future__ import annotations
@@ -31,7 +32,6 @@ from signal_lab.signals import (
 )
 
 SIGNAL = "multi_horizon_price_trend_1_3_12m"
-PENDING_OWNER = "decisions/0077 For the owner items 1 and 2"
 
 LOOKBACKS = (4, 13, 52)  # weeks: one, three and twelve months ("1_3_12m")
 VOL_WINDOW = 52  # weekly returns to `t` (decisions/0077 "For the owner" item 2 (b))

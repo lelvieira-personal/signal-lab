@@ -93,15 +93,27 @@ def _inputs(params):
     return build_phase2_inputs(params)
 
 
-def registry_all_pending() -> bool:
-    """Every `REGISTRY` entry carries a non-empty `pending_owner` (decisions/0077, addendum of
-    2026-12-05; HANDOFF task 111 revision note 1 (b))."""
+# The modules the owner has ruled, so their `REGISTRY` entries carry no `pending_owner`
+# (decisions/0077, owner ruling of 2026-12-07 08:44 ET; HANDOFF task 116). Explicit on purpose.
+OWNER_RULED_MODULES = (
+    "multi_horizon_price_trend_1_3_12m",  # H-2026-0009, items 1 (a) and 2 (b)
+    "growth_surprise_vs_trend_3m",  # H-2026-0001, items 1 (a) and 4 (a)
+)
+
+
+def registry_pending_or_ruled() -> bool:
+    """Every `REGISTRY` entry either carries a non-empty `pending_owner` or is on the owner's
+    ruled list (decisions/0077, addendum of 2026-12-05 and owner ruling of 2026-12-07; HANDOFF
+    task 111 revision note 1 (b), task 116)."""
     from signal_lab.harness.experiment import SIGNAL_MODULES
 
-    return all(
-        isinstance(getattr(spec, "pending_owner", None), str) and spec.pending_owner.strip()
-        for spec in SIGNAL_MODULES.values()
-    )
+    def ok(name, spec) -> bool:
+        pending = getattr(spec, "pending_owner", None)
+        if pending is None:
+            return name in OWNER_RULED_MODULES
+        return isinstance(pending, str) and bool(pending.strip())
+
+    return all(ok(name, spec) for name, spec in SIGNAL_MODULES.items())
 
 
 def _setup_summary(setup) -> dict[str, Any]:
@@ -335,11 +347,11 @@ def wiring(params, out: Path, self_built: bool = False) -> int:
             f"{row['seconds']:.1f}s",
             flush=True,
         )
-    all_pending = registry_all_pending()
+    pending_or_ruled = registry_pending_or_ruled()
     passed = (
         verdict(rows)
         and all(r["artifacts_present"] and r["metrics_present"] for r in rows)
-        and all_pending
+        and pending_or_ruled
     )
     doc = {
         "part": "wiring",
@@ -355,7 +367,7 @@ def wiring(params, out: Path, self_built: bool = False) -> int:
             "horizon_weeks": hypothesis.horizon_weeks,
             "direction": hypothesis.direction,
         },
-        "registry_all_pending_after": all_pending,
+        "registry_pending_or_ruled_after": pending_or_ruled,
         "cells": rows,
         "inputs_seconds": inputs_seconds,
         "total_seconds": time.time() - started,
@@ -383,7 +395,8 @@ def _wiring_markdown(doc: dict[str, Any]) -> str:
         "",
         f"**Verdict: {'PASS' if doc['passed'] else 'FAIL'}** (tolerance {doc['tolerance']:g} on "
         "net IR; `veto_lookahead` on every cell with the module's observation rows present; the "
-        "three artifacts and two metrics present; every `REGISTRY` entry behind `pending_owner`).",
+        "three artifacts and two metrics present; every `REGISTRY` entry behind `pending_owner` "
+        "or ruled by the owner).",
         "",
         f"- Inputs: {doc['inputs']} (HANDOFF task 111: `--self-built-inputs` calls "
         "`run_experiment(inputs=None)`).",

@@ -26,25 +26,44 @@ from signal_lab.harness.hypotheses import HypothesisRegistry
 
 @pytest.fixture(scope="module")
 def a_hypothesis(params):
-    return HypothesisRegistry(params=params).load("pending")[0]
+    # The first pending signal hypothesis (the registry's sorted order) with no module, so a missing
+    # link is still met on a real hypothesis as modules are unlocked (decisions/0077, delegated
+    # ruling of 2026-12-18; HANDOFF task 116 revision note 1).
+    for h in HypothesisRegistry(params=params).load("pending"):
+        if not h.is_measurement and h.signal not in SIGNAL_MODULES:
+            return h
+    pytest.fail(
+        "no pending signal hypothesis is left without a module: the missing-link tests need "
+        "another fixture (decisions/0077, delegated ruling of 2026-12-18, option (c))"
+    )
 
 
 # --- the missing links name themselves ---------------------------------------
 
+# The modules the owner has ruled, so their `REGISTRY` entries carry no `pending_owner`
+# (decisions/0077, owner ruling of 2026-12-07 08:44 ET; HANDOFF task 116). Explicit on purpose:
+# a module joins this list only when its ruling is transcribed.
+OWNER_RULED_MODULES = (
+    "multi_horizon_price_trend_1_3_12m",  # H-2026-0009, items 1 (a) and 2 (b)
+    "growth_surprise_vs_trend_3m",  # H-2026-0001, items 1 (a) and 4 (a)
+)
 
-def test_every_registered_module_waits_on_the_owner():
+
+def test_every_registered_module_is_ruled_or_waits_on_the_owner():
     """
-    `SIGNAL_MODULES` is `signals.REGISTRY` (decisions/0077 Q1, HANDOFF task 109). The modules
-    of M7-3 (HANDOFF task 110) are registered, and every entry carries a non-empty
-    `pending_owner`, so none runs before the owner's ruling (decisions/0077, addendum of
-    2026-12-05; SUBSTRATE section 5.6 keeps the search shut until the macro block lands).
+    `SIGNAL_MODULES` is `signals.REGISTRY` (decisions/0077 Q1, HANDOFF task 109). An entry runs
+    (`pending_owner` None) only if the owner has ruled it (`OWNER_RULED_MODULES`); any other
+    carries a non-empty `pending_owner` (decisions/0077, addendum of 2026-12-05).
     """
     from signal_lab.signals import REGISTRY
 
     assert SIGNAL_MODULES is REGISTRY
     assert REGISTRY
-    for spec in REGISTRY.values():
-        assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip()
+    for name, spec in REGISTRY.items():
+        if spec.pending_owner is None:
+            assert name in OWNER_RULED_MODULES, name
+        else:
+            assert isinstance(spec.pending_owner, str) and spec.pending_owner.strip(), name
 
 
 def test_a_missing_signal_module_names_the_signal(a_hypothesis):
