@@ -26,6 +26,7 @@ Added 2026-12-17 by Claude (chat), so that a ruled pull is not lost. The owner r
 
 **Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"; `decisions/0077` owner ruling of 2026-12-19):** the recommendation is taken. HANDOFF task 117 (the names-only check) is released. Closes when the one JPMaQS request covering this and L46's JPMaQS part is written from 117's receipt.
 **Task 117 done (2026-12-19):** CTOT exists for USD, EUR, GBP, JPY, CNY, KRW, INR (not DEM) in forms `P1M1ML12`, `P1M12ML1`, `P1M60ML1`, `P1W4WL1`, `PI`; **no 6-month change form for any cid**, while H-2026-0006 names a 6-month change. How to get it (for example from `PI`) is part of the stated construction, the owner's. The request also carries H-2026-0011's JPMaQS series (`decisions/0077` owner ruling of 2026-12-19 11:35).
+**Request drafted (Cowork, 2026-12-19 afternoon review):** `decisions/proposed/0081-the-jpmaqs-request-for-h0006-and-h0011.md`. 23 tickers minimum (CTOT `PI` and `P1M1ML12` for the seven regions; `GB05YRYLD_NSA` for USD, GBP, JPY, DEM; `EQCRY_NSA` for USD, EUR, GBP, JPY and `GBP_EQCRR_NSA`), plus two optional groups (CTOT `PI` for AUD, BRL, CAD, ZAR; `INFE1Y_JA` for the rebuild check), all checked against the name-search CSVs. **Owner: approve the groups; then you, or a names-only task, append them to `data/jpmaqs/request.txt` and you run `make jpmaqs-pull`.**
 
 ---
 

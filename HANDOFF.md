@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 118 @2026-12-19T11:50 by=cowork push=yes model=sonnet
+Nightly-release: 119 @2026-12-19T16:50 by=cowork push=yes model=opus
+
+**As of 2026-12-19 (16:45 ET, Cowork review, afternoon slot): tasks 114, 117 and 118 done and pushed (runs 05:47 Opus $2.38, 11:30 Sonnet $0.41, 11:47 Sonnet $0.51, all rc 0; the last push printed `3797f62..a0606d1`; local `origin/main` `a0606d1`, the push-line commit `f5a867e` local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The one JPMaQS request of OWNER-QUEUE L47 is DRAFTED for the owner as `decisions/proposed/0081-the-jpmaqs-request-for-h0006-and-h0011.md` (a new pull: his, `0069` item 2); nothing edits `data/jpmaqs/request.txt`. Task 119 (the pre-M8 wiring, part 1: review Cowork's `0077` delegated ruling of 2026-12-19, then `run_experiment` builds its own `SignalInputs`; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 119: uncommitted ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...`; commit all four with its receipt. Released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-19 (11:50 ET, Claude, chat, the owner present): task 117 done and pushed (receipt `3797f62`; the push printed `77178ab..3797f62`; the push-line commit `2e25452` is local only). The owner chose (i) for H-2026-0011's equity yield (`decisions/0077` owner ruling of 11:35), and the Japan coverage he read from ASKB triggers the bond leg's fallback to JPMaQS `GB05YRYLD_NSA` (same record). Task 118 RELEASED on the line above, `model=sonnet`, as written.** Step 0 of 118: these records are committed before the release (`git status --short` empty). After 118: Cowork drafts the one JPMaQS request (L47) for the owner's approval. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
@@ -4334,6 +4336,50 @@ Expected (a guess, from task 115's 16 minutes and $0.76): 15 to 30 minutes, $0.5
 
 Written and released by Cowork under decisions/0067 and 0069.
 
+### 119. The pre-M8 wiring, part 1 (`decisions/0077` delegated ruling of 2026-12-19): review that ruling, then `run_experiment` builds its own `SignalInputs` when none is handed; synthetic tests only; no real-data run; then push
+
+Added 2026-12-19 by Cowork (afternoon review). **Written and released by Cowork under decisions/0067 and 0069.** Release: `push=yes by=cowork model=opus` (step 1 is the second-agent review of `0069` item 4, and the task changes `src/`). Lane: `src/signal_lab/harness/` (the experiment path and a new or existing input-building module there), `tests/` (new tests, and existing tests only as step 4 allows), `decisions/0077` (the reviewer's line only), and this file. **Nothing under `params/`, `vetoes/`, `hypotheses/`, `scripts/nightly/`, `scripts/exec_server/` or `SUBSTRATE.md`. No real-data run of a module, no score on real data, no pull, no audit. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** M7-3 is closed (task 116): the growth and trend modules are unlocked, but `run_experiment` hands them `SignalInputs(params=params)` (`experiment.py` l. 216) and nothing builds their real inputs, so M8 cannot run them. The ruling moves that build into `run_experiment`, as the 2026-12-04 ruling (b) did for `Phase2Inputs` (task 111).
+
+**0. Check.**
+- Task 118's receipt is in `## Done`.
+- `git status --short` shows exactly Cowork's records: ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-the-first-signal-modules-and-the-wiring.md`, `?? decisions/proposed/0081-the-jpmaqs-request-for-h0006-and-h0011.md`. Commit all four with this task's receipt (the last is a proposal for the owner: do not edit it).
+- `decisions/0077` ends with the `**Delegated ruling, 2026-12-19, Cowork review` paragraph and its line `Review pending: HANDOFF task 119 step 1`.
+
+Anything else: stop.
+
+**1. Review the ruling (you did not make it).** Read the 2026-12-19 paragraph of `decisions/0077`, the 2026-12-04 ruling (b) and task 111's reviewer line under it, `signals/__init__.py` (`SignalInputs`), `harness/experiment.py` (`_phase2_build`, `run_experiment`), `signals/growth.py` and `signals/trend.py` (what each reads from `inputs`), and `scripts/m7_data_check.py` (how task 112 built the macro panel and the price levels). Check (i) the basis, (ii) that nothing in it decides an item of `0069` item 2, (iii) which tests pin today's behaviour. Write one reviewer line under the ruling in place of `Review pending: ...`: `**Reviewer (Claude Code, opus, a fresh session that did not make it; HANDOFF task 119 step 1, nightly <stamp>): agrees.**` or `disagrees`, with (i) to (iii). **If you disagree, stop after writing the line**: commit it and the step-0 records with a STOPPED receipt, and push. The thread then goes to the owner.
+
+**2. Build** (only if step 1 agrees).
+- A function in `src/signal_lab/harness/` (your choice of module and name, stated) that builds `SignalInputs` for a run from params alone: `macro` from `JPMaQSLoader(params).load_macro()` (grade exclusions as the loader applies them), `prices` as the weekly total-return levels on the run's rebalance dates from the Bloomberg universe `run_experiment` already uses for `Phase2Inputs` (the levels task 112's `trend_index_report` read, as a DataFrame of dates by tickers), `fred` None (no module reads it; M4 is not built). Nothing past the day before `HOLDOUT_START` reaches a module (`enforce_holdout`, or the loaders' own cut: say which).
+- Build lazily: only the fields the resolved module reads. State how you know which (for example a field on `SignalSpec`, or a per-module mapping); your choice, stated. Reading a whole macro panel for the trend module is a cost, not an error, if you choose not to make it lazy: say so.
+- `run_experiment` (and `build_weight_rule`, which shares `_phase2_build`) calls it when `signal_inputs` is None and the module resolves. Handed `SignalInputs` are accepted only if they carry the same source identity and params hash the function would give; otherwise raise a specific error (as `Phase2InputsMissing`'s sibling for mismatched `Phase2Inputs` does today, if it exists; else a new one). State the identity you used and its limits (task 111's reviewer noted the Bloomberg `snapshot_id` is a constant label).
+- **Unchanged:** a module's `ValueError` still propagates (`0077` ruling (a) of 2026-12-18); `scripts/nightly_cycle.py` is not edited; no `blocked:` status is added or renamed. If the build cannot be done without changing one of these, stop and say why: it goes to the owner with M8.
+
+**3. Tests** (synthetic or hand-built data only; no test may call the real loaders: monkeypatch the builder's loader calls, and add one test that fails if a test run reaches `JPMaQSLoader.load_macro` unpatched, if that is cheap; your choice, stated).
+- With no inputs handed and the loaders monkeypatched to synthetic frames, `run_experiment` on a stand-in hypothesis whose signal is the trend (and one for growth) hands the module the built fields; assert the module saw them (for example through a spy spec in `modules=`).
+- Handed inputs with a different params hash or source identity are refused with the new error's text; matching handed inputs are used without a rebuild.
+- `run_experiment` on a real pending hypothesis with no module still blocks at the first missing link (`test_a_real_hypothesis_blocks_on_the_first_missing_link` unchanged and passing).
+- The step-3 refusal tests of task 116 (`test_the_resolved_module_handed_no_data_refuses`) still pass unedited.
+
+**4. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. An existing test may be edited only if its docstring's guarantee is kept and the receipt names it with the reason; a golden that moves is a stop. Gate fails twice on the same cause: stop.
+
+**5. Say whether the search is still shut.** `grep` (no run) for callers of `run_experiment(` and `build_weight_rule(` outside `tests/`: state in the receipt which of them would now build real `SignalInputs`, and on what snapshot. `make` runs the cycle only on `--snapshot synthetic-v1`; if any script or `make` target would now run a module on real data without the owner's release, stop before committing.
+
+**6. Commit, receipt, push.** One commit for the build, the tests, the reviewer line and the receipt, with Cowork's step-0 records, citing `HANDOFF task 119, decisions/0077`. The receipt states: the reviewer's verdict; the function's name and where it lives; the laziness choice; the identity used for handed inputs; the tests added and any existing test edited; the gate's rc, tier and seconds; step 5's answer; and "Choices the text did not settle" with a basis each. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; the reviewer disagrees (step 1); the build needs a change step 2 leaves unchanged; a golden moves; the gate fails twice on the same cause; step 5 finds a real-data path; a task-named command is denied; the push is rejected.
+
+**Not in this task:** how a module's refusal is recorded in the cycle (part 2, with M8); any real-data run, score or gate run; `results/m7/`; the JPMaQS request (`decisions/proposed/0081`, the owner's); H-2026-0006 and H-2026-0011 (no module, no data yet); OWNER-QUEUE L12.
+
+Expected (a guess, from tasks 109 to 111 and 116): 60 to 120 minutes, $4 to $9 on Opus.
+
+Written and released by Cowork under decisions/0067 and 0069.
+
+
 ### 118. The JPMaQS name check for H-2026-0011's equity yield (`decisions/0077` owner ruling of 2026-12-19 11:35): equity and short-rate names for USD, EUR, GBP, JPY, DEM, uncapped; names only, from the cached catalogue; then push
 
 Added 2026-12-19 by Claude (chat, linked session), at the owner's request ("let's go with recommendation", 11:35 ET). **Written and released under decisions/0064, 0067 and 0069.** Release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_name_search.py`, `tests/test_jpmaqs_name_search.py`, a new CSV under `data/requests/`. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call, no pull, no catalogue refresh: the cached catalogue only, read by the script itself. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`. Print counts and ticker names only. No choice among series: that is the owner's.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7668,6 +7714,44 @@ run would have said.
 
 ## Done
 
+### 2026-12-19 -- task 119: done; reviewer agrees with the `0077` ruling of 2026-12-19; `run_experiment` builds its own `SignalInputs` (`harness/signal_inputs.py`), lazily; synthetic tests only, no real-data run; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-19T16:50)
+- **Step 0 held:** `date` 16:47 EST, before the last start; task 118's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...` (all four committed with this receipt; `0081` not edited); `0077` ended with the 2026-12-19 paragraph and `Review pending: HANDOFF task 119 step 1`.
+- **Step 1, the reviewer's verdict: agrees.** The line replaces `Review pending` under the ruling: (i) the basis holds. It is the 2026-12-04 (b) ruling applied to the module's inputs. Q1's "handed, never loaded" holds, and the readers are task 112's. (ii) No `0069` item 2 item is decided. One caveat: the newest pull is read, so the owner's `0081` pull will change what growth reads, and the identity makes that visible. (iii) No test pins the default through a registered module. The contract tests and `m7_gate.py` hand planted modules with no `signal_inputs`, so the build must not call a loader for them.
+- **The function:** `signal_lab.harness.signal_inputs.build_signal_inputs(signal, params, universe, dates)`, reached through `resolve_signal_inputs` from `_phase2_build` (`harness/experiment.py`). `run_experiment` and `build_weight_rule` both go through it, after every refusal and after `resolve_phase2_inputs`, so a blocked hypothesis builds nothing.
+  - `macro` comes from `JPMaQSLoader(params).load_macro_with_counts("jpmaqs-v1")`, the call `load_macro()` wraps. It reads the newest pull, the loader excludes grade 3 and checks the sha256, and it is used for its pull id and hash.
+  - `prices` are the daily levels of the `Phase2Inputs` universe (`universe.panel.levels`) sampled at the rebalance dates: the last level on or before `t` if at most 6 days old (`trend.MAX_LEVEL_AGE`, as task 112 read them), else NaN. Every column is kept.
+  - `fred` is None.
+  - Holdout: both the loader's refusal (it raises on a knowledge date at or after HOLDOUT_START) and `enforce_holdout` here, on the macro knowledge dates, the price dates and the weekly index. The universe is already cut to the development window.
+- **Laziness:** a per-module mapping in `harness/`, `MODULE_READS = {trend: ("prices",), growth: ("macro",)}`. A signal it does not name (the planted modules) is built nothing and gets `params` alone. A test pins that every `REGISTRY` entry is named. Basis: `SignalSpec` is in `signals/__init__.py`, outside this task's lane, so a field on it was not open.
+- **Identity for handed inputs:** `BuiltSignalInputs`, a `SignalInputs` subclass in `harness/`, records `params_hash` and `sources` per field:
+  - `macro`: `jpmaqs:jpmaqs-v1:<pull id>:<raw file sha256>`, read from the pull's manifest without loading;
+  - `prices`: `<panel snapshot_id>:sha256:<hash of the weekly levels frame>`.
+  - Handed inputs pass only if the params hash and the source of every field the module reads are equal, and that field is present. Otherwise the run raises `SignalInputsMismatch` (a `ValueError`, not an `ExperimentBlocked`; no `blocked:` status added). A plain `SignalInputs` carries no identity and is refused.
+  - Limits: the declared ids are compared and the handed frames are not re-hashed, so an object altered after it was built passes. The macro id covers the raw file, not the loader's code; the params hash covers the grade rule. The prices id is a content hash, which goes past the `bloomberg-v1` label caveat of task 111.
+- **Tests:** a new file, `tests/test_signal_inputs_build.py`, 17 tests, about 12 s, not marked slow:
+  - the mapping covers `REGISTRY`; the macro label equals the loader's default;
+  - an autouse guard patches `JPMaQSLoader.load_macro_with_counts` and `find_pull` to fail, so any unpatched reach of the real pull (including `load_macro`) fails the test, and a test checks the guard;
+  - a module that reads nothing is built nothing;
+  - the weekly-level sampling, checked by hand (6-day rule, never a later close);
+  - trend and growth spies through `run_experiment` with no inputs handed see the built fields, and trend never loads the macro panel;
+  - matching handed inputs are used with no rebuild (both modules);
+  - six mismatches (params hash, source, missing source, missing field; trend and growth) and a plain `SignalInputs` are refused with the error's text;
+  - a pending (blocked) module builds no signal inputs.
+  - No existing test edited. `test_a_real_hypothesis_blocks_on_the_first_missing_link` and both `test_the_resolved_module_handed_no_data_refuses` pass unedited. No golden moved.
+- **Gate:** `make lint` clean (after two ruff format fixes of my own new code); `scripts/unattended.sh check-scoped` rc 0, 434 s, SCOPED (`_unattended/20261219-165235-check-scoped`; slow files left out: `test_audit`, `test_engine`, `test_measurement_estimators`, `test_measurement_fidelity`, `test_multiple_testing`; load 0.33 at start, 1.34 at end).
+- **Step 5, the search is still shut** (grep, no run). Callers outside `tests/`:
+  - `scripts/nightly_cycle.py` l. 173 is the only one that would now build real `SignalInputs`: the newest raw JPMaQS pull and the `bloomberg-v1` universe levels, for a ready H-2026-0001 or 0009. Its only `make` target (`make cycle`, `build.mk` l. 291) passes `--snapshot synthetic-v1`, where both triage `blocked:data`. Nothing in `scripts/nightly/` or `scripts/exec_server/` names it.
+  - `scripts/m7_gate.py` l. 307 and 538 hand `planted_axis_signal_m7_gate` through `modules=`, which `MODULE_READS` does not name, so nothing is built.
+  - No script or `make` target runs a module on real data.
+- **Choices the text did not settle:**
+  1. The laziness is a mapping in `harness/`, not a `SignalSpec` field, because `signals/` is outside the lane.
+  2. The prices are sampled with the trend module's own 6-day rule. An exact-date reindex would turn every non-US holiday Friday into a NaN, and the 52-week volatility window would lose a year of scores for each one. Task 112 counted availability under the 6-day rule.
+  3. All panel columns go into `prices`, not just the trend's five, so the builder holds no ticker list. Its cost is trivial.
+  4. The macro identity uses the pull's content hash rather than only the snapshot label, so a new pull is a visible mismatch.
+  5. `SignalInputsMismatch` is a `ValueError` subclass, as the `Phase2Inputs` sibling raises a `ValueError`.
+  6. The guard against real loaders is file-local (autouse in the new file), not lab-wide in `conftest.py`. Editing `conftest.py` would edit an existing test file.
+- **Cowork must check first:** the search gate in `nightly_cycle.py` (l. 111) is printed, not enforced. That predates this task. A manual `python scripts/nightly_cycle.py --snapshot <a real snapshot>` that triages H-2026-0001 or 0009 ready would now run the module on real data and record the run. Before, the same call built the real `Phase2Inputs` and then stopped on the module's `ValueError`. No script or target makes that call. Whether the cycle should refuse a real snapshot while the search is shut goes with M8 part 2 (`0069` item 1).
+
 ### 2026-12-19 -- task 118: done; `--set h0011eq` added to `scripts/jpmaqs_name_search.py`, `data/requests/jpmaqs_name_search_H-2026-0011_eq.csv` written; names only, no choice among series; rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-19T11:50)
 - **Step 0 held:** task 117's receipt is in `## Done`; `git status --short` was empty (Cowork's records already committed); `build.mk`'s recipe passes `$(ARGS)`.
 - **Steps 1 and 2:** `H0011EQ_PATTERNS` (five one-cid `EQ` rows plus one row of five cids with six short-rate prefixes), `H0011EQ_NAMES` (5 cids x 5 = 25), `OUT_CSV_H0011EQ`, the `h0011eq` entry of `SETS`, and `SET_CAPS = {"h0011eq": 400}` (a set-level cap; `CAP` stays 60 and the other three sets use it). Three tests added (own path only and cap 400 with a 450-ticker row; the other sets' cap still 60; 25 names, no duplicates); existing tests unedited. Step 3: `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (262 s, SCOPED, load 0.36 at start, 1.63 at end).
@@ -7681,6 +7765,7 @@ run would have said.
 - **Push:** `git push origin main` printed `3797f62..a0606d1  main -> main` (a fast-forward).
 - **(iv)** What a name measures is the vendor documentation's: (i) to (iii) are leads for the owner, not findings; nothing here chooses a series.
 - **Choices the text did not settle:** the set-level cap is a `SET_CAPS` dict beside `SETS` rather than a fifth tuple member, so `SETS`' shape and the other three sets are unchanged; the cap in the printed "CAP HIT" note now follows the set's cap (the other sets print `>60` as before).
+- Update (Cowork review, 2026-12-19 afternoon): choices accepted: the set-level `SET_CAPS` keeps `SETS`' shape and the other three sets byte for byte (step 4 shows their CSVs unchanged). The two denials (a Python heredoc edit and a `cut`/`awk` over the new CSV) were the worker's own commands, not task-named ones; the receipt's work does not depend on them. Verified: `git show --stat a0606d1` (4 files, none owner-only), `_unattended/20261219-114754-check-scoped/status.txt` (rc 0, 262 s, SCOPED). Leads (i) to (iii) went into `decisions/proposed/0081`.
 
 ### 2026-12-19 -- owner's ruling recorded (lane 1, `decisions/0064`): H-2026-0011's equity yield (i), the bond leg's fallback to JPMaQS `GB05YRYLD_NSA`; task 118 written and released (Claude, chat, linked session)
 
@@ -7697,6 +7782,7 @@ run would have said.
 - **Choices the text does not settle:** none; the tests' catalogue is hand-written in the test.
 - **Cowork must check first:** nothing blocks. L47 (the choice of series and form, and H-2026-0006's 6-month change against the forms that exist) stays the owner's.
 - **Push line:** `git push origin main` printed `77178ab..3797f62` (fast-forward; carries `1b762c4`, `68cb148` and `3797f62`, which holds the script, the test, the CSV and this receipt); this line's commit is local only.
+- Update (Cowork review, 2026-12-19 afternoon): no open choice; accepted. The one denial (a heredoc append to the test file) was the worker's own command; the two tests are in `3797f62`. Verified: `git show --stat 3797f62` (4 files, none owner-only), `_unattended/20261219-113034-check-scoped/status.txt` (rc 0, 276 s, SCOPED).
 
 ### 2026-12-19 -- task 114: done (revision note 1); `decisions/proposed/0080-the-bloomberg-puller-design.md` written for the owner; no code, no install, no connection, no pull; rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-19T05:50)
 - **Step 0 held:** `date` 05:47 EST, before the last start; task 113's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (Cowork's note, release line, 116's update line, 114's revision note 1; committed with this receipt); no `decisions/0080-*` or `decisions/proposed/0080-*` existed.
@@ -7720,6 +7806,7 @@ run would have said.
 - **Column of `decisions/0062` item 8:** not a stop.
 - **Push line:** `git push origin main` printed `7e1f2df..a80ab6f` (carries `7d23eba`, `9c515ae`, the build `52b7e37` and the receipt `a80ab6f`); this line's commit is local only.
 - Update (Cowork review, 2026-12-19 morning): choices (1) to (3) accepted. (1) and (2) follow the owner ruling of 2026-12-07 and keep the allow-list out of the code under test; (3) keeps the refusal tests inside the development window, so the holdout guard is not what they test. The rename of the gate's JSON field needs no ruling: committed `results/m7/*.json` stay as recorded, and a reader of an old file uses its old field name. Verified: `git show --stat 52b7e37` (8 files, none owner-only), `_unattended/20261218-164929-check-scoped/status.txt` (rc 0, 494 s, SCOPED), remote `main` `a80ab6f` over https. L12's trigger is noted in the queue note; it stays the owner's.
+- Update (Cowork review, 2026-12-19 afternoon): accepted. Running `make check` (not named by the task) follows `CLAUDE.md` for a commit touching only `HANDOFF.md` and `decisions/`. Verified: `git show --stat 77178ab` (2 files: `HANDOFF.md`, `decisions/proposed/0080-...`), `_unattended/20261219-055151-check`. `decisions/proposed/0080` is the owner's (the board's review list).
 
 ### 2026-12-18 -- task 116: STOPPED at step 3, before any edit: clearing the lock fails two existing tests outside step 2's list (Claude Code, opus, nightly 2026-12-18T05:55)
 - **What failed:** the stop condition "an existing test outside step 2's list fails". This is read from the code, not from a test run. In `tests/test_experiment.py` the fixture `a_hypothesis` (l. 27-29) is `HypothesisRegistry(params=params).load("pending")[0]`. `paths()` is `sorted(...glob("*.yaml"))` (`harness/hypotheses.py` l. 793), so that is **H-2026-0001**, signal `growth_surprise_vs_trend_3m`, one of the two modules this task unlocks. With `pending_owner` None, `resolve_signal_module` (`harness/experiment.py` l. 115-128) returns the spec instead of raising, so:

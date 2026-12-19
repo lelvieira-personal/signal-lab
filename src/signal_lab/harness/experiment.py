@@ -213,7 +213,11 @@ def _phase2_build(
     universe = inputs.universe
     dates = pd.DatetimeIndex(universe.dates)
     enforce_holdout(dates, params, "signal module dates")
-    handed = signal_inputs if signal_inputs is not None else SignalInputs(params=params)
+    # decisions/0077, delegated ruling of 2026-12-19 (HANDOFF task 119): built from params when
+    # none are handed, only the fields the module reads; handed ones checked, never rebuilt
+    from signal_lab.harness.signal_inputs import resolve_signal_inputs
+
+    handed = resolve_signal_inputs(hypothesis.signal, signal_inputs, params, universe, dates)
     signal = spec.build(hypothesis, handed, dates)
     if not isinstance(signal, SignalScores) or not isinstance(signal.scores, pd.DataFrame):
         raise ValueError(f"the module for {hypothesis.signal!r} must return SignalScores")
@@ -277,7 +281,9 @@ def build_weight_rule(
     direction sign once, reindexes `sigma` to the scores' columns and returns a `Phase2Rule` on
     the decisions/0070 defaults, built with `phase2_run_setup`'s universe, costs and settings.
     `inputs` is the run's `Phase2Inputs`: built from params when `None`, else checked
-    (`resolve_phase2_inputs`).
+    (`resolve_phase2_inputs`). `signal_inputs` is the module's `SignalInputs`: built from params
+    when `None`, only the fields the module reads, else checked
+    (`harness.signal_inputs.resolve_signal_inputs`, HANDOFF task 119).
     """
     return _phase2_build(hypothesis, snapshot, params, inputs, modules, signal_inputs).rule
 
@@ -323,7 +329,9 @@ def run_experiment(
 
     `inputs=None` builds the run's `Phase2Inputs` from params; handed inputs must match that
     build's `snapshot_id` and params hash (`resolve_phase2_inputs`, HANDOFF task 111).
-    A phase-2 hypothesis (decisions/0077 Q2 and Q3) runs on the universe of `inputs`: the engine
+    `signal_inputs=None` builds the module's `SignalInputs` from params, only the fields it reads;
+    handed ones must match that build's sources and params hash, else `SignalInputsMismatch`
+    (`harness.signal_inputs`, HANDOFF task 119). A phase-2 hypothesis (decisions/0077 Q2 and Q3) runs on the universe of `inputs`: the engine
     on `universe.engine_panel()` clipped to the last score date, `universe.benchmark_weekly` as
     the benchmark, the `ExposureMap` as the exposure rule, and the rebalance day and cash
     instrument as `audit.pilot.run_pilot_cell` passes them. A caller `panel` is kept for the
