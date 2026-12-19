@@ -19,32 +19,12 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
-### L48. Duration directional after (a3): read the 20-seed result against (a2) and (b1) (`decisions/0072`)
-Added 2026-12-18 by Cowork (morning review), from HANDOFF task 101's receipt (`HANDOFF.md`, `## Done`, the 2026-12-17 task 101 entry). Reserved under `decisions/0069` item 2 (the planted-signal pilot's acceptance thresholds). Blocks nothing on the roadmap: M7 goes on with region cross-sectional, accepted on 2026-11-20 (task 100). It decides only whether a duration directional expression is accepted on the pilot.
-**What the run gives** (`results/pilot_a3/report.md`, `results/pilot_a3/bar2_20.md`; arithmetic only):
-- (a2) on 100 pairs (20 seeds x 5 ICs): slope 0.189, t 2.63 (meets t >= 2); gap +0.070 (does not meet >= 0.10).
-- (b1) read with the full bar 2, as you ruled on 2026-12-07: **3 of 20** false passes (15%; seeds 11, 15, 16), against 10%. Seeds 0 to 14 give 1, as task 106 did; the five new seeds add 2. Bar 1 alone: 10 of 20.
-- Precision (Cowork's arithmetic, a rough guide): the gap's 95% interval is about +0.005 to +0.135 (treating the IC levels as independent, which they are not quite); 3 of 20 has an exact 95% interval of 3% to 38%. The 20 gate p-values fit a uniform distribution (mean 0.45, KS p 0.44), so the gate itself looks calibrated; under a true 5% rate, 3 or more of 20 happens about 7.5% of the time.
-- The 25 pre-97 pairs pooled in (a2) move a net IR by about 7e-4 (`decisions/0075`), far below the 0.03 shortfall: they do not change the reading.
-**Options:** (a) read it as written: duration directional fails (a2)'s gap and (b1), so it is **not accepted** on the pilot; directional expressions stay out of the first search; the (a3) thread closes. (b) Treat it as underpowered and add seeds (runs now take about 23 s, so 20 more seeds is about 2 hours, a guess). Adding seeds after seeing a near miss is optional stopping: it needs a stopping rule written first (for example: 40 seeds, read once, no further extension). (c) Accept on the slope alone (t 2.63): that changes (a2)'s rule after the result, so Cowork does not recommend it.
-**Cowork's recommendation: (a).** Both bars were set before this run and the run misses both; (b)'s extra power would mostly narrow intervals that already straddle the bars; nothing on the roadmap waits on directional duration.
-**Files to open:** `results/pilot_a3/report.md` (the (a2) table), `results/pilot_a3/bar2_20.md` (the per-seed (b1) table), `decisions/0072-the-pilots-acceptance-thresholds.md` l. 113 (your 2026-12-07 ruling).
-
-### L46. H-2026-0011's data pull: which equity-yield and real 10-year yield series (`decisions/0077` owner ruling of 2026-12-07 09:20)
-Added 2026-12-07 by Claude (chat), out of the L44 ruling (b). Reserved under `decisions/0069` item 2 (a new data pull). Blocks H-2026-0011 only.
-**What has to exist:** for US, euro area, UK and Japan, the equity yield and the real 10-year government yield, both point-in-time and weekly-observable, from 2004 at the latest (EUR and JPY `EQCRR` start 2004-01-22). The lab holds `DFII10` (US, market TIPS) and none of the others. A grep of `params/`, `hypotheses/` and `decisions/` found no real-yield or equity-yield tickers.
-**What is known (Claude, from Macrosynergy's public notes):**
-- JPMaQS publishes real government yields only at 1, 2 and 5 years (`GB01YRYLD_NSA`, `GB02YRYLD_NSA`, `GB05YRYLD_NSA`). These are the nominal zero-coupon yield less Macrosynergy's formulaic inflation expectation, **not a market linker yield**. It has nominal 10-year yields but no 10-year real yield.
-- JPMaQS equity carry is the equity yield (the average of 12-month forward earnings and dividend yields) less a short rate. The equity yield alone could be rebuilt as `EQCRY_NSA` plus the nominal short rate it nets, if JPMaQS publishes that rate. **Not verified.**
-- Market 10-year linker yields for Germany, the UK and Japan would come from Bloomberg (your Excel pulls, `0071` (c)). Japan's linker market is thin, and its issuance paused for several years after 2008. Expect gaps (a guess, from memory).
-**Options:** (a) market linkers: Bloomberg 10-year real yields for EUR, GBP and JPY, with `DFII10` for the US. This is closest to the ruling, but JPY coverage is a risk. (b) JPMaQS formulaic real yields for all four markets at the 5-year tenor (`GB05YRYLD_NSA`). This is one vendor, point-in-time and consistent, but it is 5 years rather than 10 and an estimate rather than a market yield, so `DFII10` would be dropped for consistency. (c) JPMaQS formulaic real 10-year yields built from `GB10YYLD_NSA` less a matching inflation expectation, if one exists for that horizon (not verified).
-For the equity yield in all three: JPMaQS (`EQCRY` plus the short rate) if it rebuilds exactly, otherwise Bloomberg forward earnings and dividend yields for `SPXT`, `MXEUG`, `NDDUUK` and `NDDUJN`.
-**Claude's recommendation:** first check (c)'s inflation expectation and the short rate in JPMaQS's catalogue, which a task can do without a pull. Then (c) if both exist, else (a), and (b) only if JPY linkers prove too sparse. Mixing market TIPS for the US with formulaic yields elsewhere would make the US gap a different measurement from the other three. Whichever is chosen, all four markets use the same kind of series.
-
-### L47. H-2026-0006's data pull: commodity terms of trade for the other regions (`decisions/0077` owner ruling of 2026-12-07 08:44, item 3)
+### L47. H-2026-0006's data pull: commodity terms of trade for the other regions (`decisions/0077` owner ruling of 2026-12-07 08:44, item 3) — RULED 2026-12-19, open until the request is written
 Added 2026-12-17 by Claude (chat), so that a ruled pull is not lost. The owner ruled (b) then (c): pull CTOT for the US, euro area, UK, Japan, China, Korea and India, then re-register with a stated construction. A new data pull is the owner's (`0069` item 2). Blocks H-2026-0006 only.
 **What is open:** the exact tickers are not written down, and nobody has checked that JPMaQS carries them for all seven. The lab holds CTOT for Australia, Brazil, Canada and South Africa, as a 12-month change, while the hypothesis names a 6-month change.
 **Claude's recommendation:** a names-only catalogue check first, like task 115's; then one JPMaQS request that covers this and L46 together.
+
+**Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"; `decisions/0077` owner ruling of 2026-12-19):** the recommendation is taken. HANDOFF task 117 (the names-only check) is released. Closes when the one JPMaQS request covering this and L46's JPMaQS part is written from 117's receipt.
 
 ---
 
@@ -235,6 +215,12 @@ directory that gets cloned and archived. Hygiene, owner's call.
 ---
 
 ## Closed
+
+### L48. Duration directional after (a3) — CLOSED 2026-12-19 (ruled: (a); `decisions/0072` owner ruling of 2026-12-19)
+**Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"):** option (a). Slope t 2.63 meets t >= 2, gap +0.070 misses >= 0.10; (b1) under the full bar 2 is 3 of 20 (15% against 10%). Duration directional is not accepted on the pilot; directional expressions stay out of the first search; the (a3) thread closes. (b) and (c) not taken.
+
+### L46. H-2026-0011's data pull: which equity-yield and real 10-year yield series — CLOSED 2026-12-19 (ruled: the recommendation's rule, which gives (a); `decisions/0077` owner ruling of 2026-12-19)
+**Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"):** task 115 found no 10-year inflation expectation in JPMaQS, so (c) is out and the rule gives **(a): Bloomberg 10-year linker yields for EUR, GBP, JPY, `DFII10` for the US**; fallback to (b) (`GB05YRYLD_NSA` for all four) only if the JPY series is too sparse from 2004. Equity yield: Bloomberg forward earnings and dividend yields unless the short rate `EQCRY_NSA` nets is shown to be published and to rebuild it exactly (not established). Still to do: name the Bloomberg tickers (owner, via ASKB) and re-edit H-2026-0011's `data_required`.
 
 ### L44. M7's region hypotheses: six points the files do not settle — CLOSED 2026-12-07 (items 1-5 at 08:44 ET; item 6 (b) at 09:20 ET; `decisions/0077` owner rulings)
 **Ruled 2026-12-07 (owner, chat):** items 1a, 2b, 3 (b) then (c), 4a, 5 drop ("agree with all recommendations"); item 6 (b) ("agree with b as recommended"): the gap is the equity yield less the own-market real 10-year yield; `EQCRR` is not the input; `DFII10` is the US leg. The series and vendor for the pull are L46.

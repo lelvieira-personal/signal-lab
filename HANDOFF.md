@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 114 @2026-12-19T05:50 by=cowork push=yes model=opus
+Nightly-release: 117 @2026-12-19T11:25 by=cowork push=yes model=sonnet
+
+**As of 2026-12-19 (11:25 ET, Claude, chat, the owner present): task 114 done and pushed (`decisions/proposed/0080`, receipt `77178ab`; push line `1b762c4` local only). The owner ruled "follow the recommendations for the pending decisions" (11:13 ET): OWNER-QUEUE L48 closed, (a), recorded in `decisions/0072`; L46 closed, the recommendation's rule, which after task 115's catalogue check gives (a), Bloomberg 10-year linkers, recorded in `decisions/0077`; L47 ruled, recommendation taken, recorded in `decisions/0077`. Task 117 RELEASED on the line above, `model=sonnet`, as written.** Step 0 of 117: these records are committed before the release (`git status --short` empty). `decisions/proposed/0080` (the Bloomberg puller) is not ruled: it carries no single recommendation and its item (f) 6, the Desktop API licence terms, is the owner's to read. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 **As of 2026-12-19 (05:50 ET, Cowork review, morning slot): task 116 done and pushed (run 16:47 to 16:59 ET, rc 0, $2.25, 65 turns, 0 denials; build `52b7e37`, receipt `a80ab6f`; the push printed `7e1f2df..a80ab6f`; the remote's `main` read over https is `a80ab6f`; the push-line commit `d7821a6` is local only, ahead 1); `check-scoped` rc 0 (494 s, SCOPED). Its choices (1) to (3) accepted (update line under its receipt). M7-3 is closed. Task 114 RELEASED on the line above (revision note 1, `model=opus`).** Step 0 of 114: the only uncommitted path is ` M HANDOFF.md` (this note, the line, the update line under 116's receipt, 114's revision note 1); commit it with its receipt. Then 117 (Sonnet), after 114's receipt. OWNER-QUEUE L12's trigger has fired (116's receipt); it stays the owner's (the multiple-testing gate, `0069` item 2). Released by Cowork under decisions/0067 and 0069.
 
@@ -7625,6 +7627,8 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-19 -- owner's rulings recorded (lane 1, `decisions/0064`): OWNER-QUEUE L48 (a), L46 (the rule, giving (a)), L47 (recommendation taken); task 117 released (Claude, chat, linked session)
 
 ### 2026-12-19 -- task 114: done (revision note 1); `decisions/proposed/0080-the-bloomberg-puller-design.md` written for the owner; no code, no install, no connection, no pull; rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-19T05:50)
 - **Step 0 held:** `date` 05:47 EST, before the last start; task 113's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (Cowork's note, release line, 116's update line, 114's revision note 1; committed with this receipt); no `decisions/0080-*` or `decisions/proposed/0080-*` existed.
