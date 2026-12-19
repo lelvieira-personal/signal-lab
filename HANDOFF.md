@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 117 @2026-12-19T11:25 by=cowork push=yes model=sonnet
+Nightly-release: 118 @2026-12-19T11:50 by=cowork push=yes model=sonnet
+
+**As of 2026-12-19 (11:50 ET, Claude, chat, the owner present): task 117 done and pushed (receipt `3797f62`; the push printed `77178ab..3797f62`; the push-line commit `2e25452` is local only). The owner chose (i) for H-2026-0011's equity yield (`decisions/0077` owner ruling of 11:35), and the Japan coverage he read from ASKB triggers the bond leg's fallback to JPMaQS `GB05YRYLD_NSA` (same record). Task 118 RELEASED on the line above, `model=sonnet`, as written.** Step 0 of 118: these records are committed before the release (`git status --short` empty). After 118: Cowork drafts the one JPMaQS request (L47) for the owner's approval. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 **As of 2026-12-19 (11:25 ET, Claude, chat, the owner present): task 114 done and pushed (`decisions/proposed/0080`, receipt `77178ab`; push line `1b762c4` local only). The owner ruled "follow the recommendations for the pending decisions" (11:13 ET): OWNER-QUEUE L48 closed, (a), recorded in `decisions/0072`; L46 closed, the recommendation's rule, which after task 115's catalogue check gives (a), Bloomberg 10-year linkers, recorded in `decisions/0077`; L47 ruled, recommendation taken, recorded in `decisions/0077`. Task 117 RELEASED on the line above, `model=sonnet`, as written.** Step 0 of 117: these records are committed before the release (`git status --short` empty). `decisions/proposed/0080` (the Bloomberg puller) is not ruled: it carries no single recommendation and its item (f) 6, the Desktop API licence terms, is the owner's to read. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
@@ -4332,6 +4334,44 @@ Expected (a guess, from task 115's 16 minutes and $0.76): 15 to 30 minutes, $0.5
 
 Written and released by Cowork under decisions/0067 and 0069.
 
+### 118. The JPMaQS name check for H-2026-0011's equity yield (`decisions/0077` owner ruling of 2026-12-19 11:35): equity and short-rate names for USD, EUR, GBP, JPY, DEM, uncapped; names only, from the cached catalogue; then push
+
+Added 2026-12-19 by Claude (chat, linked session), at the owner's request ("let's go with recommendation", 11:35 ET). **Written and released under decisions/0064, 0067 and 0069.** Release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_name_search.py`, `tests/test_jpmaqs_name_search.py`, a new CSV under `data/requests/`. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call, no pull, no catalogue refresh: the cached catalogue only, read by the script itself. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`. Print counts and ticker names only. No choice among series: that is the owner's.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** The owner chose to build H-2026-0011's equity yield from JPMaQS (`EQCRR_NSA + RIR_NSA`, if `EQCRR` nets exactly `RIR`), checked on pulled data before use. Task 115's `EQ` prefix hit the 60 cap on 884 matches and its CSV showed only DEM, so nobody knows whether JPMaQS also publishes an equity yield directly, or a nominal short rate that would make the check exact. This pass lists those names, so the one JPMaQS request (OWNER-QUEUE L47) can carry what the check needs.
+
+**0. Check.**
+- Task 117's receipt is in `## Done`.
+- `git status --short` is empty or shows only Cowork's records (` M HANDOFF.md`, ` M OWNER-QUEUE.md`, files under `decisions/`); commit them with this task's receipt.
+- `make jpmaqs-name-search ARGS="--set h0006"` is the form task 117 left (read `build.mk`, do not run it here).
+
+Anything else: stop.
+
+**1. A fourth set**, `--set h0011eq`, in `scripts/jpmaqs_name_search.py`, built like `h0006`; `default`, `h0011` and `h0006` keep today's behaviour and outputs byte for byte.
+- Output `data/requests/jpmaqs_name_search_H-2026-0011_eq.csv` (same columns).
+- `H0011EQ_PATTERNS`, hypothesis `H-2026-0011`: **one row per cid** (USD, EUR, GBP, JPY, DEM), each with xcat prefix `("EQ",)`; plus one row with the five cids and prefixes `("RIR", "RPIR", "IR", "NIR", "FXCRR", "FXCRY")`.
+- **Cap for this set only: 400 per row** (a set-level cap; `CAP` stays 60 for the other three). If a row still hits 400, say so in the receipt; do not raise it further.
+- `H0011EQ_NAMES` (exact membership): each of the five cids with each of `EQCRY_NSA`, `EQCRR_NSA`, `RIR_NSA`, `RIRB_NSA`, `GB05YRYLD_NSA` (25 names). Print "k of 25 resolve" and the list of the missing.
+
+**2. Tests** (hand-written catalogue, no vendor data) in `tests/test_jpmaqs_name_search.py`: `--set h0011eq` writes its own path and leaves the other three CSVs untouched (`tmp_path`, monkeypatched paths); its cap is 400 and the other sets' is still 60; `H0011EQ_NAMES` has 25 entries and no duplicates; the existing tests pass unedited.
+
+**3. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. Otherwise stop.
+
+**4. Run** `make jpmaqs-name-search ARGS="--set h0011eq"`: rc 0. Then the default, `--set h0011` and `--set h0006` runs, and check that `git status --short data/requests/` shows only the new CSV. If an existing CSV changed, stop.
+
+**5. Commit, receipt, push.** Commit the script, the test, the new CSV and the receipt (with Cowork's records from step 0), citing `HANDOFF task 118, decisions/0077`. The receipt states: the catalogue's modification time as the script prints it; per row, `n_matches` and whether the cap was hit; "k of 25" and the missing names; and in one line each, from names only and with no choice among them: (i) per cid, the distinct `EQ*` xcats (the part after `<cid>_`), grouped by stem (for example `EQCRY`, `EQCRR`, `EQXR`), with one line on whether any stem looks like an equity yield or an earnings or dividend yield rather than a carry or a return; (ii) the short-rate xcats found, per cid, and whether any looks nominal rather than real; (iii) whether `EQCRR_NSA` exists for GBP and DEM; (iv) that what a name measures is the vendor documentation's, so (i) to (iii) are leads for the owner, not findings. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; the gate fails twice on the same cause; an existing CSV changes; a task-named command is denied; the push is rejected.
+
+**Not in this task:** any choice of series; any vendor call, pull or catalogue refresh; the numeric check of `EQCRR + RIR` (it needs `EQCRY` and the GBP and DEM `EQCRR`, which the lab does not hold: it runs after the L47 request lands); any edit of H-2026-0011's file.
+
+Expected (a guess, from tasks 115 and 117): 15 to 30 minutes, $0.50 to $1.50 on Sonnet.
+
+Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
+
+
 ### 116. M7-3, the close: clear `pending_owner` on H-2026-0009 (trend) and H-2026-0001 (growth), as the owner ruled on 2026-12-07 (`decisions/0077`); no real-data run; then push
 
 Added 2026-12-17 by Claude (chat), at the owner's word ("yes", 16:05 ET, to writing this task to run ahead of 114). **Written by Cowork under decisions/0067 and 0069. NOT released:** after task 101's receipt. Suggested release: `push=yes by=cowork model=opus` (it changes `src/`). Lane: `src/signal_lab/signals/{__init__,trend,growth}.py`, `scripts/m7_gate.py`, the four test files named in step 2, and this file. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No real-data run of a module, no score, no pull, nothing under `data/raw/` or `data/snapshots/`.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7627,6 +7667,8 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-19 -- owner's ruling recorded (lane 1, `decisions/0064`): H-2026-0011's equity yield (i), the bond leg's fallback to JPMaQS `GB05YRYLD_NSA`; task 118 written and released (Claude, chat, linked session)
 
 ### 2026-12-19 -- owner's rulings recorded (lane 1, `decisions/0064`): OWNER-QUEUE L48 (a), L46 (the rule, giving (a)), L47 (recommendation taken); task 117 released (Claude, chat, linked session)
 

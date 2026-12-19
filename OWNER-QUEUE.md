@@ -25,6 +25,7 @@ Added 2026-12-17 by Claude (chat), so that a ruled pull is not lost. The owner r
 **Claude's recommendation:** a names-only catalogue check first, like task 115's; then one JPMaQS request that covers this and L46 together.
 
 **Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"; `decisions/0077` owner ruling of 2026-12-19):** the recommendation is taken. HANDOFF task 117 (the names-only check) is released. Closes when the one JPMaQS request covering this and L46's JPMaQS part is written from 117's receipt.
+**Task 117 done (2026-12-19):** CTOT exists for USD, EUR, GBP, JPY, CNY, KRW, INR (not DEM) in forms `P1M1ML12`, `P1M12ML1`, `P1M60ML1`, `P1W4WL1`, `PI`; **no 6-month change form for any cid**, while H-2026-0006 names a 6-month change. How to get it (for example from `PI`) is part of the stated construction, the owner's. The request also carries H-2026-0011's JPMaQS series (`decisions/0077` owner ruling of 2026-12-19 11:35).
 
 ---
 
@@ -221,6 +222,7 @@ directory that gets cloned and archived. Hygiene, owner's call.
 
 ### L46. H-2026-0011's data pull: which equity-yield and real 10-year yield series — CLOSED 2026-12-19 (ruled: the recommendation's rule, which gives (a); `decisions/0077` owner ruling of 2026-12-19)
 **Ruled 2026-12-19 11:13 ET (owner, chat: "follow the recommendations"):** task 115 found no 10-year inflation expectation in JPMaQS, so (c) is out and the rule gives **(a): Bloomberg 10-year linker yields for EUR, GBP, JPY, `DFII10` for the US**; fallback to (b) (`GB05YRYLD_NSA` for all four) only if the JPY series is too sparse from 2004. Equity yield: Bloomberg forward earnings and dividend yields unless the short rate `EQCRY_NSA` nets is shown to be published and to rebuild it exactly (not established). Still to do: name the Bloomberg tickers (owner, via ASKB) and re-edit H-2026-0011's `data_required`.
+**Update 2026-12-19 11:35 ET (owner, chat; `decisions/0077` owner ruling of 11:35):** Japan's 10-year linker has no data 2009-06 to 2013, so the fallback applies: JPMaQS `GB05YRYLD_NSA` for all four, DEM for the euro area, `DFII10` dropped. Equity yield: (i), the JPMaQS rebuild `EQCRR_NSA + RIR_NSA`, checked on pulled data first (task 118, then the L47 request). No Bloomberg pull for H-2026-0011.
 
 ### L44. M7's region hypotheses: six points the files do not settle — CLOSED 2026-12-07 (items 1-5 at 08:44 ET; item 6 (b) at 09:20 ET; `decisions/0077` owner rulings)
 **Ruled 2026-12-07 (owner, chat):** items 1a, 2b, 3 (b) then (c), 4a, 5 drop ("agree with all recommendations"); item 6 (b) ("agree with b as recommended"): the gap is the equity yield less the own-market real 10-year yield; `EQCRR` is not the input; `DFII10` is the US leg. The series and vendor for the pull are L46.
