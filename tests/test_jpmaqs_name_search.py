@@ -128,6 +128,25 @@ def test_mtime_line_is_printed(monkeypatch, tmp_path, capsys):
     assert lines and " mtime 20" in lines[0] and lines[0].endswith("Z")
 
 
+def test_h0006_set_writes_its_own_path_only(monkeypatch, tmp_path, capsys):
+    cat = tmp_path / "cat.json"
+    cat.write_text(json.dumps(["USD_CTOT_NSA_P1M1ML12", "EUR_MTOT_NSA"]), encoding="utf-8")
+    paths = {n: tmp_path / f"{n}.csv" for n in ("default", "h0011", "h0006")}
+    monkeypatch.setattr(script, "RAW_CATALOGUE", cat)
+    monkeypatch.setattr(script, "OUT_CSV", paths["default"])
+    monkeypatch.setattr(script, "OUT_CSV_H0011", paths["h0011"])
+    monkeypatch.setattr(script, "OUT_CSV_H0006", paths["h0006"])
+    assert script.main(["--set", "h0006"]) == 0
+    assert paths["h0006"].exists()
+    assert not paths["default"].exists() and not paths["h0011"].exists()
+    assert "H-2026-0006: 1 of 32 resolve" in capsys.readouterr().out
+
+
+def test_h0006_names_are_32_and_unique():
+    assert len(script.H0006_NAMES) == 32
+    assert len(set(script.H0006_NAMES)) == 32
+
+
 def test_membership_is_exact_and_case_insensitive():
     assert script.membership(CATALOGUE, ["USD_ALPHA1_NSA", "usd_beta_sa"]) == []
     assert script.membership(CATALOGUE, ["USD_ALPHA1_NSA", "USD_ALPHA"]) == ["USD_ALPHA"]

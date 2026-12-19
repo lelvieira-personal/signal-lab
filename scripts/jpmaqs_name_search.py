@@ -38,6 +38,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_CATALOGUE = REPO_ROOT / "data" / "raw" / "jpmaqs_catalogue.json"
 OUT_CSV = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search.csv"
 OUT_CSV_H0011 = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0011.csv"
+OUT_CSV_H0006 = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0006.csv"
 
 CAP = 60
 FIELDS = ["hypothesis", "cids", "xcat_prefix", "n_matches", "ticker"]
@@ -87,10 +88,25 @@ H0011_XCATS = (
 )
 H0011_NAMES = [f"{c}_{x}" for c in H0011_CIDS for x in H0011_XCATS]
 
+# H-2026-0006 (HANDOFF task 117, OWNER-QUEUE L47): guesses at names, not known tickers.
+H0006_CIDS = ("USD", "EUR", "GBP", "JPY", "CNY", "KRW", "INR", "DEM")
+H0006_PATTERNS: list[tuple[str, tuple[str, ...] | None, tuple[str, ...]]] = [
+    ("H-2026-0006", H0006_CIDS, ("CTOT", "MTOT", "TOT")),
+    ("H-2026-0006", ("AUD", "BRL", "CAD", "ZAR"), ("CTOT",)),
+]
+H0006_XCATS = (
+    "CTOT_NSA_P1M1ML12",
+    "CTOT_NSA_P1M6ML6",
+    "CTOT_NSA_P1M12ML1",
+    "CTOT_NSA_P1W4WL1",
+)
+H0006_NAMES = [f"{c}_{x}" for c in H0006_CIDS for x in H0006_XCATS]
+
 # set name -> (label, patterns, names, module attribute holding the output path)
 SETS = {
     "default": ("H-2026-0001", PATTERNS, H0001_NAMES, "OUT_CSV"),
     "h0011": ("H-2026-0011", H0011_PATTERNS, H0011_NAMES, "OUT_CSV_H0011"),
+    "h0006": ("H-2026-0006", H0006_PATTERNS, H0006_NAMES, "OUT_CSV_H0006"),
 }
 
 
