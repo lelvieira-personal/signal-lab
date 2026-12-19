@@ -39,6 +39,7 @@ RAW_CATALOGUE = REPO_ROOT / "data" / "raw" / "jpmaqs_catalogue.json"
 OUT_CSV = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search.csv"
 OUT_CSV_H0011 = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0011.csv"
 OUT_CSV_H0006 = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0006.csv"
+OUT_CSV_H0011EQ = REPO_ROOT / "data" / "requests" / "jpmaqs_name_search_H-2026-0011_eq.csv"
 
 CAP = 60
 FIELDS = ["hypothesis", "cids", "xcat_prefix", "n_matches", "ticker"]
@@ -102,12 +103,29 @@ H0006_XCATS = (
 )
 H0006_NAMES = [f"{c}_{x}" for c in H0006_CIDS for x in H0006_XCATS]
 
+# H-2026-0011's equity yield (HANDOFF task 118, decisions/0077 owner ruling of 2026-12-19):
+# one row per cid for the EQ prefix, so no cid crowds another out of the cap.
+H0011EQ_CAP = 400
+H0011EQ_PATTERNS: list[tuple[str, tuple[str, ...] | None, tuple[str, ...]]] = [
+    *[("H-2026-0011", (c,), ("EQ",)) for c in H0011_CIDS],
+    (
+        "H-2026-0011",
+        H0011_CIDS,
+        ("RIR", "RPIR", "IR", "NIR", "FXCRR", "FXCRY"),
+    ),
+]
+H0011EQ_XCATS = ("EQCRY_NSA", "EQCRR_NSA", "RIR_NSA", "RIRB_NSA", "GB05YRYLD_NSA")
+H0011EQ_NAMES = [f"{c}_{x}" for c in H0011_CIDS for x in H0011EQ_XCATS]
+
 # set name -> (label, patterns, names, module attribute holding the output path)
 SETS = {
     "default": ("H-2026-0001", PATTERNS, H0001_NAMES, "OUT_CSV"),
     "h0011": ("H-2026-0011", H0011_PATTERNS, H0011_NAMES, "OUT_CSV_H0011"),
     "h0006": ("H-2026-0006", H0006_PATTERNS, H0006_NAMES, "OUT_CSV_H0006"),
+    "h0011eq": ("H-2026-0011", H0011EQ_PATTERNS, H0011EQ_NAMES, "OUT_CSV_H0011EQ"),
 }
+# a set-level cap; a set not named here uses CAP
+SET_CAPS = {"h0011eq": H0011EQ_CAP}
 
 
 def search(
@@ -195,7 +213,8 @@ def main(argv=None) -> int:
         print("the catalogue is not a JSON list of ticker strings.", file=sys.stderr)
         return 2
 
-    rows, summary = search(catalogue, patterns)
+    cap = SET_CAPS.get(args.which, CAP)
+    rows, summary = search(catalogue, patterns, cap=cap)
     with out_csv.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDS)
         writer.writeheader()
@@ -203,7 +222,7 @@ def main(argv=None) -> int:
 
     print(f"wrote {len(rows)} rows to {out_csv}.")
     for s in summary:
-        note = f" CAP HIT (>{CAP})" if s["capped"] else ""
+        note = f" CAP HIT (>{cap})" if s["capped"] else ""
         print(
             f"  {s['hypothesis']} cids={s['cids']} prefix={s['xcat_prefix']}: n_matches={s['n_matches']}{note}"
         )

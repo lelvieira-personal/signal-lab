@@ -6,6 +6,7 @@ The catalogue here is hand-written, not vendor data.
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -145,6 +146,38 @@ def test_h0006_set_writes_its_own_path_only(monkeypatch, tmp_path, capsys):
 def test_h0006_names_are_32_and_unique():
     assert len(script.H0006_NAMES) == 32
     assert len(set(script.H0006_NAMES)) == 32
+
+
+def test_h0011eq_set_writes_its_own_path_only_and_caps_at_400(monkeypatch, tmp_path, capsys):
+    cat = tmp_path / "cat.json"
+    many = [f"USD_EQX{i:03d}" for i in range(450)]
+    cat.write_text(json.dumps([*many, "EUR_EQCRY_NSA", "USD_RIR_NSA"]), encoding="utf-8")
+    names = ("default", "h0011", "h0006", "h0011eq")
+    attrs = ("OUT_CSV", "OUT_CSV_H0011", "OUT_CSV_H0006", "OUT_CSV_H0011EQ")
+    paths = {n: tmp_path / f"{n}.csv" for n in names}
+    monkeypatch.setattr(script, "RAW_CATALOGUE", cat)
+    for n, a in zip(names, attrs, strict=True):
+        monkeypatch.setattr(script, a, paths[n])
+    assert script.main(["--set", "h0011eq"]) == 0
+    assert paths["h0011eq"].exists()
+    assert not any(paths[n].exists() for n in names[:3])
+    out = capsys.readouterr().out
+    assert "cids=USD prefix=EQ: n_matches=450 CAP HIT (>400)" in out
+    assert "H-2026-0011: 2 of 25 resolve; missing:" in out
+    with paths["h0011eq"].open(encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert sum(r["cids"] == "USD" and r["xcat_prefix"] == "EQ" for r in rows) == 400
+
+
+def test_other_sets_keep_the_cap_of_60():
+    assert script.CAP == 60
+    assert script.SET_CAPS == {"h0011eq": 400}
+    assert set(script.SETS) - set(script.SET_CAPS) == {"default", "h0011", "h0006"}
+
+
+def test_h0011eq_names_are_25_and_unique():
+    assert len(script.H0011EQ_NAMES) == 25
+    assert len(set(script.H0011EQ_NAMES)) == 25
 
 
 def test_membership_is_exact_and_case_insensitive():

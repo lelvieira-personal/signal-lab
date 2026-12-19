@@ -7668,6 +7668,19 @@ run would have said.
 
 ## Done
 
+### 2026-12-19 -- task 118: done; `--set h0011eq` added to `scripts/jpmaqs_name_search.py`, `data/requests/jpmaqs_name_search_H-2026-0011_eq.csv` written; names only, no choice among series; rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-19T11:50)
+- **Step 0 held:** task 117's receipt is in `## Done`; `git status --short` was empty (Cowork's records already committed); `build.mk`'s recipe passes `$(ARGS)`.
+- **Steps 1 and 2:** `H0011EQ_PATTERNS` (five one-cid `EQ` rows plus one row of five cids with six short-rate prefixes), `H0011EQ_NAMES` (5 cids x 5 = 25), `OUT_CSV_H0011EQ`, the `h0011eq` entry of `SETS`, and `SET_CAPS = {"h0011eq": 400}` (a set-level cap; `CAP` stays 60 and the other three sets use it). Three tests added (own path only and cap 400 with a 450-ticker row; the other sets' cap still 60; 25 names, no duplicates); existing tests unedited. Step 3: `make lint` clean; `scripts/unattended.sh check-scoped` rc 0 (262 s, SCOPED, load 0.36 at start, 1.63 at end).
+- **Step 4:** `--set h0011eq` rc 0; default, `--set h0011`, `--set h0006` rc 0; `git status --short` showed only the new CSV under `data/requests/` (the three existing CSVs did not change).
+- **Catalogue mtime as the script prints it:** `2026-09-28T13:21:36Z`.
+- **Per row (`n_matches`, cap 400 hit?):** `EQ` USD 195, EUR 169, GBP 169, JPY 182, DEM 169, none capped. Short-rate row (five cids): `RIR` 8, `RPIR` 8, `IR` 36, `NIR` 0, `FXCRR` 15, `FXCRY` 17; none capped. The CSV has 969 rows.
+- **"22 of 25 resolve"; missing:** `EUR_GB05YRYLD_NSA`, `DEM_RIR_NSA`, `DEM_RIRB_NSA`.
+- **(i) `EQ*` stems per cid (names only):** every cid carries the same sector family, `EQC<ALL|COD|COS|CSR|ENR|FIN|HLC|IND|ITE|MAT|REL|UTL>` with `R`, `XR`, `RUSD`, `XRUSD`, `XREASD`/`XRLEV10` and `UNTRADABLE` forms, plus `EQR`/`EQXR`/`EQRUSD`/`EQXRUSD`, plus `EQCRR` and `EQCRY`, each as `_NSA` and `_VT10`. Extras: JPY `EQTOPIX*` (`CRR`, `CRY`, `R`, `XR`), USD `EQNASDAQ*` and `EQRUSSELL*` (same forms). No stem is spelled as an earnings, dividend or book yield; `EQCRY` is the only yield-like stem name and `EQCRR` its pair.
+- **(ii) Short-rate xcats found, per cid:** USD, EUR, GBP, JPY each carry `RIR_NSA`, `RIRB_NSA`, `RPIR_NSA`, `RPIRB_NSA` and nine `IRVRP<tenor><tenor>_NSA`; DEM carries none of `RIR*`/`RPIR*`/`IR*`. `NIR*` matched nothing. No name found is spelled as a nominal short rate; the `R` in `RIR`/`RPIR` reads as real, but that is a reading of the name.
+- **(iii) `EQCRR_NSA` exists for GBP and for DEM:** yes, both (also `EQCRY_NSA` for both, and `_VT10` forms). FXCRY exists for DEM (`DEM_FXCRY_NSA`, `_VT10`), not FXCRR.
+- **(iv)** What a name measures is the vendor documentation's: (i) to (iii) are leads for the owner, not findings; nothing here chooses a series.
+- **Choices the text did not settle:** the set-level cap is a `SET_CAPS` dict beside `SETS` rather than a fifth tuple member, so `SETS`' shape and the other three sets are unchanged; the cap in the printed "CAP HIT" note now follows the set's cap (the other sets print `>60` as before).
+
 ### 2026-12-19 -- owner's ruling recorded (lane 1, `decisions/0064`): H-2026-0011's equity yield (i), the bond leg's fallback to JPMaQS `GB05YRYLD_NSA`; task 118 written and released (Claude, chat, linked session)
 
 ### 2026-12-19 -- owner's rulings recorded (lane 1, `decisions/0064`): OWNER-QUEUE L48 (a), L46 (the rule, giving (a)), L47 (recommendation taken); task 117 released (Claude, chat, linked session)
