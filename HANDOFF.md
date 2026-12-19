@@ -7751,6 +7751,7 @@ run would have said.
   5. `SignalInputsMismatch` is a `ValueError` subclass, as the `Phase2Inputs` sibling raises a `ValueError`.
   6. The guard against real loaders is file-local (autouse in the new file), not lab-wide in `conftest.py`. Editing `conftest.py` would edit an existing test file.
 - **Cowork must check first:** the search gate in `nightly_cycle.py` (l. 111) is printed, not enforced. That predates this task. A manual `python scripts/nightly_cycle.py --snapshot <a real snapshot>` that triages H-2026-0001 or 0009 ready would now run the module on real data and record the run. Before, the same call built the real `Phase2Inputs` and then stopped on the module's `ValueError`. No script or target makes that call. Whether the cycle should refuse a real snapshot while the search is shut goes with M8 part 2 (`0069` item 1).
+- **Push line:** `git push origin main` printed `a0606d1..70897fb  main -> main` (a fast-forward; it carries `f5a867e`, task 118's push line, and `70897fb`, which holds the build, the tests, the reviewer line, Cowork's records and this receipt). This line's commit is local only.
 
 ### 2026-12-19 -- task 118: done; `--set h0011eq` added to `scripts/jpmaqs_name_search.py`, `data/requests/jpmaqs_name_search_H-2026-0011_eq.csv` written; names only, no choice among series; rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-19T11:50)
 - **Step 0 held:** task 117's receipt is in `## Done`; `git status --short` was empty (Cowork's records already committed); `build.mk`'s recipe passes `$(ARGS)`.
