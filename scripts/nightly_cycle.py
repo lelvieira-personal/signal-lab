@@ -132,6 +132,19 @@ def main(argv=None) -> int:
         print("dry run: nothing recorded")
         return 0
 
+    # --- the search is shut until the owner's M8 release -----------------------
+    # decisions/0077, delegated ruling of 2026-12-20 (HANDOFF task 120): before anything is
+    # recorded (the --validate run included), a snapshot whose source is not synthetic is
+    # refused, because the store is append-only and the first real-data run is the owner's
+    # (decisions/0069 item 1). The owner's M8 release removes or replaces this guard.
+    source = snapshot.manifest.get("source", "synthetic")
+    if source != "synthetic":
+        print(
+            f"refusing snapshot {snapshot.snapshot_id} (source {source!r}): the search is shut "
+            f"until the owner's M8 release (decisions/0069 item 1); nothing recorded"
+        )
+        return 3
+
     # --- pipeline validation, if asked ---------------------------------------
     recorded = 0
     if args.validate:

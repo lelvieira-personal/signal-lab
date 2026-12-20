@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 119 @2026-12-19T16:50 by=cowork push=yes model=opus
+Nightly-release: 120 @2026-12-20T05:50 by=cowork push=yes model=opus
+
+**As of 2026-12-20 (05:45 ET, Cowork review, morning slot): task 119 done and pushed (run 16:47 to 17:01 ET, Opus, rc 0, $3.93, 74 turns, 0 denials; build and receipt `70897fb`; the push printed `a0606d1..70897fb`; the push-line commit `a9983e7` is local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values); `check-scoped` rc 0 (434 s, SCOPED). The reviewer agreed with the `0077` ruling of 2026-12-19. Its choices (1) to (6) accepted (update line under its receipt). Its "Cowork must check first" (the cycle prints the search gate and does not enforce it) is ruled by Cowork as the `0077` delegated ruling of 2026-12-20: the cycle refuses a non-synthetic snapshot until the owner's M8 release. Task 120 (review that ruling, then the guard; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 120: uncommitted ` M HANDOFF.md`, ` M decisions/0077-...`; commit both with its receipt. `decisions/proposed/0081` (the JPMaQS request) and `0080` (the Bloomberg puller) still wait on the owner. Released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-19 (16:45 ET, Cowork review, afternoon slot): tasks 114, 117 and 118 done and pushed (runs 05:47 Opus $2.38, 11:30 Sonnet $0.41, 11:47 Sonnet $0.51, all rc 0; the last push printed `3797f62..a0606d1`; local `origin/main` `a0606d1`, the push-line commit `f5a867e` local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The one JPMaQS request of OWNER-QUEUE L47 is DRAFTED for the owner as `decisions/proposed/0081-the-jpmaqs-request-for-h0006-and-h0011.md` (a new pull: his, `0069` item 2); nothing edits `data/jpmaqs/request.txt`. Task 119 (the pre-M8 wiring, part 1: review Cowork's `0077` delegated ruling of 2026-12-19, then `run_experiment` builds its own `SignalInputs`; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 119: uncommitted ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...`; commit all four with its receipt. Released by Cowork under decisions/0067 and 0069.
 
@@ -4336,6 +4338,44 @@ Expected (a guess, from task 115's 16 minutes and $0.76): 15 to 30 minutes, $0.5
 
 Written and released by Cowork under decisions/0067 and 0069.
 
+### 120. The cycle refuses a non-synthetic snapshot while the search is shut (`decisions/0077` delegated ruling of 2026-12-20): review that ruling, then the guard in `scripts/nightly_cycle.py`; synthetic tests only; then push
+
+Added 2026-12-20 by Cowork (morning review). **Written and released by Cowork under decisions/0067 and 0069.** Release: `push=yes by=cowork model=opus` (step 1 is the second-agent review of `0069` item 4; the guard sits in front of the results store). Lane: `scripts/nightly_cycle.py`, `tests/` (new tests only, unless step 3 allows), `decisions/0077` (the reviewer's line only), and this file. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/`, `scripts/nightly/`, `scripts/exec_server/`, `build.mk` or `SUBSTRATE.md`. No cycle run outside a test (`make cycle` is not run), no real-data run, no pull, no audit. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** Task 119's receipt ("Cowork must check first"): the cycle prints its search gate and does not enforce it, and since 119 a manual cycle on a real snapshot that triages H-2026-0001 or 0009 ready would run the module on real data and record it. Opening the search is the owner's (`0069` item 1).
+
+**0. Check.**
+- Task 119's receipt is in `## Done`.
+- `git status --short` shows exactly ` M HANDOFF.md` and ` M decisions/0077-the-first-signal-modules-and-the-wiring.md` (Cowork's records: commit both with this task's receipt).
+- `decisions/0077` ends with the `**Delegated ruling, 2026-12-20, Cowork review` paragraph and its line `Review pending: HANDOFF task 120 step 1`.
+
+Anything else: stop.
+
+**1. Review the ruling (you did not make it).** Read the 2026-12-20 paragraph of `decisions/0077`, the ruling (a) of 2026-12-18 above it, task 119's receipt, `scripts/nightly_cycle.py`, `search_is_open` (`src/signal_lab/loaders/jpmaqs.py` l. 474), and how `build_snapshot` writes a manifest's `source` (`src/signal_lab/harness/snapshot.py`). Check (i) the basis, (ii) that nothing in it decides an item of `0069` item 2 (in particular that it does not change what the §5.6 gate or a `blocked:` status means), (iii) which existing tests build snapshots and with what `source`. Write one reviewer line under the ruling in place of `Review pending: ...`: `**Reviewer (Claude Code, opus, a fresh session that did not make it; HANDOFF task 120 step 1, nightly <stamp>): agrees.**` or `disagrees`, with (i) to (iii). **If you disagree, stop after writing the line**: commit it and the step-0 records with a STOPPED receipt, and push. The thread then goes to the owner.
+
+**2. Build** (only if step 1 agrees). In `scripts/nightly_cycle.py`, after the snapshot is verified and after the `--dry-run` return, and before anything is recorded (the `--validate` run included): if the manifest's `source` (default `"synthetic"`, as `_load_panel_and_benchmark` reads it) is not `"synthetic"`, print one line naming the snapshot, its source, and `decisions/0069` item 1 (the search is shut until the owner's M8 release), record nothing, and return a non-zero code (your choice, stated). A short comment at the guard names this ruling and says the owner's M8 release removes it. The printed search gate stays as it is.
+
+**3. Tests** (new, in `tests/test_scripts.py` or a new file, your choice, stated; snapshots built in `tmp_path` only; no real loader reached).
+- A snapshot whose manifest `source` is not `synthetic` (write a hand-built manifest in `tmp_path`, or build a synthetic one and rewrite its `source` and recompute what `verify_snapshot` checks; your choice, stated) is refused: non-zero rc, the message names `0069`, and the `--db` in `tmp_path` holds no run row (with and without `--validate`).
+- The same snapshot with `--dry-run` still triages and returns 0.
+- Every existing `nightly_cycle` test in `tests/test_scripts.py` passes unedited. An existing test may be edited only if its docstring's guarantee is kept and the receipt names it with the reason.
+
+**4. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. A golden that moves is a stop. Gate fails twice on the same cause: stop.
+
+**5. Say what is still open** (read, no run): whether any path other than the cycle can record a real-data run before M8 (`grep` for `record_run(` outside `tests/`, and say for each caller what snapshot or data it can reach); and whether a ready hypothesis on a synthetic snapshot can reach the real builders of task 119 (`resolve_signal_inputs`, `resolve_phase2_inputs`). State it in the receipt; fix nothing beyond step 2.
+
+**6. Commit, receipt, push.** One commit for the guard, the tests, the reviewer line and the receipt, with Cowork's step-0 records, citing `HANDOFF task 120, decisions/0077`. The receipt states: the reviewer's verdict; the guard's place and return code; the tests added and any existing test edited; the gate's rc, tier and seconds; step 5's answer; and "Choices the text did not settle" with a basis each. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; the reviewer disagrees (step 1); the guard cannot be placed without changing what an existing test guarantees; a golden moves; the gate fails twice on the same cause; a task-named command is denied; the push is rejected.
+
+**Not in this task:** how a module's refusal is recorded (part 2, with M8); enforcing or changing the §5.6 gate; any real-data run; the JPMaQS request (`decisions/proposed/0081`, the owner's); OWNER-QUEUE L12.
+
+Expected (a guess, from tasks 116 and 119): 30 to 60 minutes, $2.50 to $5 on Opus.
+
+Written and released by Cowork under decisions/0067 and 0069.
+
 ### 119. The pre-M8 wiring, part 1 (`decisions/0077` delegated ruling of 2026-12-19): review that ruling, then `run_experiment` builds its own `SignalInputs` when none is handed; synthetic tests only; no real-data run; then push
 
 Added 2026-12-19 by Cowork (afternoon review). **Written and released by Cowork under decisions/0067 and 0069.** Release: `push=yes by=cowork model=opus` (step 1 is the second-agent review of `0069` item 4, and the task changes `src/`). Lane: `src/signal_lab/harness/` (the experiment path and a new or existing input-building module there), `tests/` (new tests, and existing tests only as step 4 allows), `decisions/0077` (the reviewer's line only), and this file. **Nothing under `params/`, `vetoes/`, `hypotheses/`, `scripts/nightly/`, `scripts/exec_server/` or `SUBSTRATE.md`. No real-data run of a module, no score on real data, no pull, no audit. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7714,6 +7754,34 @@ run would have said.
 
 ## Done
 
+### 2026-12-20 -- task 120: done; reviewer agrees with the `0077` ruling of 2026-12-20; `scripts/nightly_cycle.py` refuses a non-synthetic snapshot before recording anything (rc 3); 5 new synthetic tests; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-20T05:50)
+- **Step 0 held:** `date` 05:47 EST, before the last start; task 119's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` and ` M decisions/0077-...` (both committed with this receipt); `0077` ended with the 2026-12-20 paragraph and `Review pending: HANDOFF task 120 step 1`.
+- **Step 1, the reviewer's verdict: agrees.** The line replaces `Review pending` under the ruling. (i) The basis holds: the gate is printed (l. 111 to 112) and the cycle records regardless. (b) would open on `data.jpmaqs.status: loaded`, not on the owner's release. One caveat, not a disagreement: the ruling says a snapshot that passes the guard "can only be read through the synthetic backend". That is true of the cycle's panel, but `run_experiment` builds `Phase2Inputs` and `SignalInputs` from params whatever the snapshot. What keeps a synthetic snapshot off real data is triage: its `available_ids()` are synthetic, so a real hypothesis's `data_required` does not resolve. A hand-written `synthetic` manifest listing real ids would pass the guard (a deliberate bypass). (ii) No `0069` item 2 item is decided: the §5.6 gate is untouched, and no `blocked:` status is added, renamed or recorded. (iii) Every cycle test builds `source: synthetic`. `build_macro_snapshot` writes `jpmaqs` but never reaches the cycle, and the hand-built manifests in `test_audit.py` say `synthetic`.
+- **The guard:** in `main()`, after `verify_snapshot`, the printed gates, triage and the `--dry-run` return, and before the `--validate` block. It reads `snapshot.manifest.get("source", "synthetic")`, as `_load_panel_and_benchmark` does. If the source is not `synthetic`, it prints one line naming the snapshot, its source and `decisions/0069 item 1`, records nothing and returns **3**. A comment cites the 2026-12-20 ruling and says the owner's M8 release removes or replaces it. The printed search gate is unchanged.
+- **Tests:** a new file, `tests/test_cycle_search_guard.py`, 5 tests, all passed in the gate (about 3.3 s):
+  - a synthetic build relabelled `bloomberg` is refused: rc 3, `0069` in the message, no run row in the `tmp_path` db, no artifacts. Run plain and with `--validate`.
+  - the same snapshot with `--dry-run` triages and returns 0.
+  - a `synthetic` snapshot passes the guard and records.
+  - the guard's comment names the ruling and the release.
+  - A fixture patches `_load_panel_and_benchmark`, `run_experiment` and `validate_pipeline` to fail, so a refused cycle cannot reach a data path.
+  - No existing test edited; every existing `nightly_cycle` test in `tests/test_scripts.py` passed unedited. No golden moved.
+- **Gate:** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0, 420 s, SCOPED (`_unattended/20261220-054836-check-scoped`).
+  - Slow files left out: `test_audit`, `test_baseline`, `test_engine`, `test_experiment`, `test_measurement_estimators`, `test_measurement_fidelity`, `test_multiple_testing`, `test_phase2_pilot`, `test_phase2_rule`, `test_pilot_first_dates_probe`, `test_signals_contract`.
+  - 1224 passed in the fast pass, 24 in the slow pass. Load 0.38 at start, 1.55 at end.
+- **Step 5, what is still open** (grep, no run):
+  - `record_run(` outside `tests/` is called only by `scripts/nightly_cycle.py` (now guarded) and `harness/budgets.py` l. 310. The budgets call is the ledger's cost row. Its `CycleBudget`/`cycle_budget` is constructed by no script, and it records cost, not data.
+  - `scripts/run_measurement.py` and `scripts/digest.py` open a `ResultsStore` but call no `record_run`. `run_measurement` hands it to the registry, which writes `record_transition` rows only.
+  - So no other path records a real-data run before M8.
+  - A ready hypothesis on a synthetic snapshot: its `data_required` must resolve in the snapshot's synthetic ids. H-2026-0001 and 0009 triage `blocked:data` on `synthetic-v1` (receipts of tasks 116 and 119). Ready hypotheses without a module stop at `resolve_signal_module` (`blocked:no_signal_module`), before any build.
+  - If one did reach the build, `_phase2_build` would build the real `Phase2Inputs` and `SignalInputs` from params (`experiment.py` l. 206, 220) and run the module in memory. `run_experiment` would then raise a `ValueError` at the panel check (l. 349: the cycle's synthetic panel is not the universe's snapshot). The cycle fails loud and records nothing.
+  - `scripts/m7_gate.py` calls `build_phase2_inputs` (real Bloomberg) but hands a planted module and records nothing to the store. Nothing fixed here, as step 5 says.
+- **Choices the text did not settle:**
+  1. Return code 3. 1 is the tampered-snapshot refusal and 2 is argparse's usage error, so 3 is distinguishable from both.
+  2. The tests are in a new file, so `tests/test_scripts.py` stays unedited, as step 3 asks of the existing tests.
+  3. The non-synthetic snapshot is a synthetic build with its manifest `source` rewritten. `hash_directory` leaves `manifest.yaml` out, so nothing needs recomputing and `verify_snapshot` passes (the fixture asserts it). No real loader is reached.
+  4. The guard sits after triage and the `--dry-run` return, as step 2 says. Triage on a refused snapshot still writes its request files, which is also what `--dry-run` does: requests are the owner's queue, not results.
+  5. A test that a `synthetic` snapshot passes the guard was added, so the guard cannot silently refuse everything.
+
 ### 2026-12-19 -- task 119: done; reviewer agrees with the `0077` ruling of 2026-12-19; `run_experiment` builds its own `SignalInputs` (`harness/signal_inputs.py`), lazily; synthetic tests only, no real-data run; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-19T16:50)
 - **Step 0 held:** `date` 16:47 EST, before the last start; task 118's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...` (all four committed with this receipt; `0081` not edited); `0077` ended with the 2026-12-19 paragraph and `Review pending: HANDOFF task 119 step 1`.
 - **Step 1, the reviewer's verdict: agrees.** The line replaces `Review pending` under the ruling: (i) the basis holds. It is the 2026-12-04 (b) ruling applied to the module's inputs. Q1's "handed, never loaded" holds, and the readers are task 112's. (ii) No `0069` item 2 item is decided. One caveat: the newest pull is read, so the owner's `0081` pull will change what growth reads, and the identity makes that visible. (iii) No test pins the default through a registered module. The contract tests and `m7_gate.py` hand planted modules with no `signal_inputs`, so the build must not call a loader for them.
@@ -7752,6 +7820,7 @@ run would have said.
   6. The guard against real loaders is file-local (autouse in the new file), not lab-wide in `conftest.py`. Editing `conftest.py` would edit an existing test file.
 - **Cowork must check first:** the search gate in `nightly_cycle.py` (l. 111) is printed, not enforced. That predates this task. A manual `python scripts/nightly_cycle.py --snapshot <a real snapshot>` that triages H-2026-0001 or 0009 ready would now run the module on real data and record the run. Before, the same call built the real `Phase2Inputs` and then stopped on the module's `ValueError`. No script or target makes that call. Whether the cycle should refuse a real snapshot while the search is shut goes with M8 part 2 (`0069` item 1).
 - **Push line:** `git push origin main` printed `a0606d1..70897fb  main -> main` (a fast-forward; it carries `f5a867e`, task 118's push line, and `70897fb`, which holds the build, the tests, the reviewer line, Cowork's records and this receipt). This line's commit is local only.
+- **Update (Cowork review, 2026-12-20 morning):** choices (1) to (6) accepted: (1) `signals/` was outside the lane; (2) the 6-day rule is the module's own `MAX_LEVEL_AGE` and the rule task 112 counted availability under; (3) and (5) match the `Phase2Inputs` precedent of task 111; (4) is the reviewer's caveat met; (6) keeps existing test files unedited, as the task required. Checked: `_unattended/20261219-165235-check-scoped` started 16:52:35 on head `f5a867e`, after the run's start (16:47), rc 0. The "Cowork must check first" item is ruled in `decisions/0077` (delegated ruling of 2026-12-20) and built by task 120.
 
 ### 2026-12-19 -- task 118: done; `--set h0011eq` added to `scripts/jpmaqs_name_search.py`, `data/requests/jpmaqs_name_search_H-2026-0011_eq.csv` written; names only, no choice among series; rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-19T11:50)
 - **Step 0 held:** task 117's receipt is in `## Done`; `git status --short` was empty (Cowork's records already committed); `build.mk`'s recipe passes `$(ARGS)`.
