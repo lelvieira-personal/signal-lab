@@ -7781,6 +7781,7 @@ run would have said.
   3. The non-synthetic snapshot is a synthetic build with its manifest `source` rewritten. `hash_directory` leaves `manifest.yaml` out, so nothing needs recomputing and `verify_snapshot` passes (the fixture asserts it). No real loader is reached.
   4. The guard sits after triage and the `--dry-run` return, as step 2 says. Triage on a refused snapshot still writes its request files, which is also what `--dry-run` does: requests are the owner's queue, not results.
   5. A test that a `synthetic` snapshot passes the guard was added, so the guard cannot silently refuse everything.
+- **Push line:** `git push origin main` printed `70897fb..e14028b  main -> main` (a fast-forward; it carries `a9983e7`, task 119's push line, and `e14028b`, which holds the guard, the tests, the reviewer line, Cowork's records and this receipt). This line's commit is local only.
 
 ### 2026-12-19 -- task 119: done; reviewer agrees with the `0077` ruling of 2026-12-19; `run_experiment` builds its own `SignalInputs` (`harness/signal_inputs.py`), lazily; synthetic tests only, no real-data run; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-19T16:50)
 - **Step 0 held:** `date` 16:47 EST, before the last start; task 118's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...` (all four committed with this receipt; `0081` not edited); `0077` ended with the 2026-12-19 paragraph and `Review pending: HANDOFF task 119 step 1`.
