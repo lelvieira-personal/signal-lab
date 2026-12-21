@@ -7927,6 +7927,7 @@ run would have said.
 - Nothing under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md` touched; nothing under `data/` read.
 - **Gate:** `scripts/unattended.sh check` rc 0 (247 s, `make check`, load 0.06 at start, 1.53 at end). `make check` is `CLAUDE.md`'s bar for a commit touching only `HANDOFF.md` and `decisions/`.
 - **Cowork must check first:** F4. On today's code no registered run can pass all nine vetoes, because `coverage` and `multiple_testing` get no input from `run_experiment`. That is not a fault of this task, but M8 cannot produce a candidate until (d) 4a and the gate's wiring are ruled and built. Column of `decisions/0062` item 8: not a stop.
+- **Push line:** `git push origin main` printed `c451f7b..f203535` (fast-forward; it carries `aba5049` and the record and receipt `f203535`); this line's commit is local only.
 
 ### 2026-12-21 -- task 123: done; the probe report reads every pull, lists exact grades and has section (e), the 5-year real-yield rebuild; `make jpmaqs-probe REQUEST=<file>`; 7 new tests; `check-scoped` rc 0; report run rc 0 and committed; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T16:00)
 - **Step 0 held:** `date` 16:02 EST; task 122's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line and note, committed with this receipt); `make -n jpmaqs-probe-report` printed the report command.
