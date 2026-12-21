@@ -11382,3 +11382,5 @@ vetoes" -> "three" in three places (markdown and HTML renderers) and
 `required_ic`'s docstring.
 
 Per the task's own instruction: **stopping here.** No audit runs in this task.
+
+- 2026-12-21 17:15 ET, direct lane (Claude, chat): owner rulings recorded (0081 final list and bond leg (d); 0082 (e)), 23 names appended to `data/jpmaqs/request.txt`, L47 closed. No pull, no release, no push.

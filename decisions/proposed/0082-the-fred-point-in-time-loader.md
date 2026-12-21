@@ -1,6 +1,6 @@
 # 0082 -- The FRED point-in-time loader (M4), part 1: its specification
 
-**Status:** PROPOSED by Claude Code (HANDOFF task 122). Delegated build choices are marked **Build choice** with their basis (`decisions/0069` item 3); the items reserved to the owner (`0069` item 2) are collected in section (e), each with a recommendation. Nothing here is applied.
+**Status:** section (e) RULED by the owner, 2026-12-21 17:11 ET, as recommended (last paragraph); part 2 waits on the metadata check of (f), and item 4 stays open until then. As written: PROPOSED by Claude Code (HANDOFF task 122). Delegated build choices are marked **Build choice** with their basis (`decisions/0069` item 3); the items reserved to the owner (`0069` item 2) are collected in section (e), each with a recommendation. Nothing here is applied.
 
 Written 2026-12-21 by Claude Code (opus, nightly, HANDOFF task 122). **No code. No call to FRED or ALFRED. No pull.** No vendor file, snapshot or secrets file was opened to write it. Of `data/universe/fred_coverage.csv` only the dates, statuses and counts of the four rows below were read.
 
@@ -186,3 +186,10 @@ done
 - The observation-date convention and release lag of the three weekly indices.
 - The ALFRED API's parameters, its earliest real-time date and any paging limits, as used in (c) and (f).
 - The 991 and 542 week counts were counted from the dates by hand; part 2 recounts them in code.
+
+**Owner ruling, 2026-12-21 17:11 ET (chat, linked session): section (e) as recommended ("i want to follow the recommendation in what is pending my decision").** Recorded by Claude (chat).
+1. The metadata check of (f) runs first; the owner runs it, and the pull later.
+2. No exception to the holdout lock for a series with no vintage before 2020-01-01: it is unavailable in the development window.
+3. Option (ii) is refused: the loader constructs no knowledge date.
+4. How `H-2026-0008` runs is decided after (f). Not ruled here.
+5. No `params/` change.
