@@ -1,0 +1,22 @@
+# JPMaQS PROBE, round 2 (decisions/proposed/0081, owner ruling of 2026-12-21 15:38 ET: option (a)).
+# Can H-2026-0011's 5-year real yield be rebuilt as the nominal 5-year yield less JPMaQS's
+# 5-year inflation expectation, with a longer history than GB05YRYLD (UK from 2007, Japan from 2012)?
+# Pulled into data/raw/jpmaqs_probe/, never into data/raw/jpmaqs/. THE OWNER RUNS THE PULL.
+# The GB05YYLD names are a GUESS by analogy with GB10YYLD_NSA (which exists for USD, GBP, JPY, DEM);
+# if the pull refuses them, it prints the missing names and writes nothing.
+#
+# Nominal 5-year government yields (name guessed)
+USD_GB05YYLD_NSA
+GBP_GB05YYLD_NSA
+JPY_GB05YYLD_NSA
+DEM_GB05YYLD_NSA
+# 5-year inflation expectations (names found by task 115; DEM has none, EUR does)
+USD_INFE5Y_JA
+EUR_INFE5Y_JA
+GBP_INFE5Y_JA
+JPY_INFE5Y_JA
+# The published 5-year real yields, again, so the rebuild is checked inside one pull
+USD_GB05YRYLD_NSA
+GBP_GB05YRYLD_NSA
+JPY_GB05YRYLD_NSA
+DEM_GB05YRYLD_NSA

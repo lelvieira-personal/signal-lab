@@ -4464,6 +4464,49 @@ Expected (a guess, from tasks 115 and 117): 15 to 30 minutes, $0.50 to $1.50 on 
 Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 
+### 123. The JPMaQS probe report, round 2 (`decisions/proposed/0081`, owner ruling of 2026-12-21 15:38 ET, option (a)): every probe pull, exact grade values, and the rebuild of the 5-year real yield; `make jpmaqs-probe REQUEST=...`; synthetic tests; run; counts and statistics only; then push
+
+Added 2026-12-21 by Claude (chat, linked session), at the owner's request ("let's go with option a", 15:38 ET). **Written and released under decisions/0064, 0067 and 0069.** Release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_probe_report.py`, `tests/test_jpmaqs_probe_report.py`, `build.mk` (the `jpmaqs-probe` recipe only), `results/jpmaqs_probe/report.md` and `.json`. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call, no pull. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`. Counts, dates, grade values and statistics of differences only, never a series value (CLAUDE.md, hard rule 1).** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** Round 1 (`P-20261221T191257Z`, task 121) found the ruled bond leg `GB05YRYLD_NSA` starting 2007-03-30 for GBP and 2012-03-14 for JPY. The owner chose to test whether the 5-year real yield can be rebuilt with a longer history as `GB05YYLD_NSA - INFE5Y_JA`. He pulled round 2 (`data/requests/jpmaqs_probe_request_r2.txt`, `P-20261221T204920Z`, 12 tickers). Round 1 also binned most terms-of-trade grades as "other"; the lab's grade rule excludes grade 3 and above, so the exact values are needed.
+
+**0. Check.**
+- Task 122's receipt is in `## Done`.
+- `git status --short` is empty or shows only Cowork's records (` M HANDOFF.md`, ` M OWNER-QUEUE.md`, files under `decisions/`, `data/requests/`); commit them with this task's receipt.
+- `make -n jpmaqs-probe-report` prints the report command.
+
+Anything else: stop.
+
+**1. The report reads every probe pull.** `scripts/jpmaqs_probe_report.py` now reads each pull folder under the probe root (oldest first), each checked against its manifest's sha256 as now, and takes each pull's tickers from its manifest. Sections (a), (c) and (d) are written per pull, headed by its `pull_id`. Section (b) runs on any pull that holds its tickers. The existing behaviour on one pull is unchanged apart from the heading; the existing tests pass, edited only for the heading if they must be.
+
+**2. Exact grade values.** In section (a), replace the binned grade columns by one column listing each distinct `grading` value with its row count (for example `1.0:973; 1.25:5549`), sorted, plus a column `rows_grade_ge_3` (rows the lab's grade rule would exclude). Same in the JSON.
+
+**3. A new section (e), the 5-year real-yield rebuild.** For each cid in USD, GBP, JPY, DEM, from whichever pulls hold them (the newest pull wins on a ticker in two pulls): `n = <cid>_GB05YYLD_NSA`, `r = <cid>_GB05YRYLD_NSA`, `X = <cid>_INFE5Y_JA`, and for DEM `X = EUR_INFE5Y_JA` (DEM has none). Then:
+- **The identity**, as section (b) does it: `resid = (n - X) - r` on common dates, for lags 0, one business day and one week of `X`; n; shares within 1e-6, 0.01, 0.10; median and 95th percentile of `|resid|`; the correlation of `n - X` with `r`. One line per cid: the best lag and whether the share within 0.01 is 1.000.
+- **The history**: the first and last dates with a value of `n`, `X`, `r`, and of the rebuilt series `n - X` (dates where both have one); the rebuilt series' weekly coverage and longest gap, overall and before `r`'s first date; and the number of W-FRI weeks the rebuilt series adds before `r` starts.
+- **Also for DEM**, the same identity with `X = USD_INFE5Y_JA` and with `X = GBP_INFE5Y_JA` (to see whether the euro-area expectation is the one `DEM_GB05YRYLD_NSA` uses or none of them fits). Report these as statistics only.
+
+**4. `make jpmaqs-probe` takes a request file**: `REQUEST ?= data/requests/jpmaqs_probe_request.txt`, the recipe passing `--request $(REQUEST)`; the target's help text and the comment at the top of `build.mk` say `make jpmaqs-probe REQUEST=<file>`. Nothing else in `build.mk` changes.
+
+**5. Tests** (hand-made frames in `tmp_path`, never vendor data): two pulls are both reported, each with its own tickers; the newest pull wins a ticker in both; the grade column lists planted values (1.0, 1.25, 3.5) with counts and `rows_grade_ge_3` counts the 3.5 rows; section (e) finds an exact rebuild when `n - X` is built equal to `r`, finds a planted one-week lag, reports the rebuilt series starting earlier than `r` and counts the added weeks; DEM uses `EUR_INFE5Y_JA`; no planted value appears in stdout, `report.md` or `report.json` (sentinels, as task 121's test does).
+
+**6. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. Otherwise stop.
+
+**7. Run** `make jpmaqs-probe-report`: rc 0. Commit `results/jpmaqs_probe/report.md` and `.json`. Any other exit: stop.
+
+**8. Commit, receipt, push.** One commit citing `HANDOFF task 123, decisions/0081`, with Cowork's records from step 0. The receipt states, in one line each: the pulls read; how many tickers have any rows at grade 3 or above, and which; per cid of section (e), the best lag, the share within 0.01, the first date of the rebuilt series against `r`'s, and the weeks added; for DEM, which expectation fits best; and that what a series measures is the vendor documentation's. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; the gate fails twice on the same cause; step 7 does not exit 0; a task-named command is denied; the push is rejected.
+
+**Not in this task:** any pull; any choice of series or edit of `data/jpmaqs/request.txt`; any edit of a hypothesis file.
+
+Expected (a guess, from task 121's 8 minutes): 20 to 45 minutes, $1 to $3 on Sonnet.
+
+Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
+
+
 ### 122. The FRED point-in-time loader (M4), part 1: its specification as a proposed record; no code, no pull, no network; then push
 
 Added 2026-12-21 by Cowork (morning review, fired late at 14:01 ET), from "Not queued yet" ("FRED point-in-time ... needs its own spec") and `SUBSTRATE.md` §5.4 and §16. It waited on the M6 thresholds, closed 2026-12-19. **Written by Cowork under decisions/0067 and 0069. NOT released:** after task 121's receipt (one line, one model; it does not use 121's results). Suggested release: `push=yes by=cowork model=opus` (a specification). Lane: one new file, `decisions/proposed/0082-the-fred-point-in-time-loader.md`, and this file's receipt. **No code. No edit under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No call to FRED or ALFRED, no pull. Name no path under `data/raw/` or `data/snapshots/`, nor `.env`.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the record, and go on.
@@ -7835,6 +7878,8 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-21 -- owner's ruling recorded (lane 1, `decisions/0064`): 0081 option (a), a second JPMaQS probe round; the owner pulled it (`P-20261221T204920Z`, 12 tickers); `data/requests/jpmaqs_probe_request_r2.txt` committed; task 123 written and released (Claude, chat, linked session)
 
 ### 2026-12-21 -- task 122: done; `decisions/proposed/0082-the-fred-point-in-time-loader.md` written (no code, no call, no pull); pushed (see the push line) (Claude Code, opus, nightly 2026-12-21T15:25)
 - **Step 0 held:** `date` 15:32 EST; task 121's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line and the 15:25 note, committed with this receipt); no `decisions/0082-*` or `decisions/proposed/0082-*` existed.
