@@ -237,6 +237,9 @@ jpmaqs-pull: ## the vendor pull -- THE OWNER RUNS THIS, with .env sourced in the
 jpmaqs-probe: ## the exploratory vendor pull of data/requests/jpmaqs_probe_request.txt into data/raw/jpmaqs_probe/ -- THE OWNER RUNS THIS, with .env sourced (decisions/proposed/0081, owner ruling 2026-12-21)
 	$(PY) --group dev python scripts/jpmaqs_pull.py --request data/requests/jpmaqs_probe_request.txt --out-root data/raw/jpmaqs_probe
 
+jpmaqs-probe-report: ## counts and difference statistics of the newest probe pull, no values (HANDOFF task 121)
+	$(PY) --group dev python scripts/jpmaqs_probe_report.py
+
 macro-snapshot: ## freeze a raw JPMaQS pull as an immutable macro snapshot (HANDOFF task 44)
 	$(PY) --group dev python scripts/build_macro_snapshot.py --id $(MACRO_SNAPSHOT) $(if $(PULL_ID),--pull-id $(PULL_ID))
 
