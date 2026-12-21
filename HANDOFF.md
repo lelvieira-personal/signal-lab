@@ -7852,6 +7852,7 @@ run would have said.
 - Nothing under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md` touched; no call to FRED or ALFRED; no vendor file opened.
 - **Gate:** `scripts/unattended.sh check` rc 0 (257 s, `make check`, load 0.15 at start, 1.65 at end): the task names no check, but `CLAUDE.md` makes `make check` the bar for a commit touching only `HANDOFF.md` and `decisions/` (as task 114 did).
 - **Cowork must check first:** nothing needs a ruling before it goes to the owner; the record moves out of `proposed/` only with his ruling. Column of `decisions/0062` item 8: not a stop.
+- **Push line:** `git push origin main` printed `b5fee26..381d08d` (fast-forward; carries `061c876` and the record and receipt `381d08d`); this line's commit is local only.
 
 ### 2026-12-21 -- task 121: done; `scripts/jpmaqs_probe_report.py`, `make jpmaqs-probe-report`, 6 synthetic tests; the probe existed (`P-20261221T191257Z`), report run rc 0 and committed; `check-scoped` rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T14:15)
 - **Step 0 held:** `date` 14:17 EST; task 120's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line, committed with this receipt); `make -n jpmaqs-probe` printed the pull command; the request file lists 42 tickers.
