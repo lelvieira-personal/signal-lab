@@ -1,16 +1,34 @@
 # The allowlist SUBSTRATE section 2 refers to: "Call any external API not
 # listed in params/data_sources.yaml" is forbidden. Owner-only.
 # Secrets are read from environment variables only; no key is ever written here.
-params_version: "0.11.3"
+params_version: "0.11.4"
 
 sources:
   bloomberg:
-    kind: file
+    kind: sdk
     enabled: true
     path: data/raw/bloomberg/
     manifest: data/universe/raw_manifest.csv
-    network: false
+    network: localhost
     env_keys: []
+    # decisions/0080 (draft; decisions/0071 option (c), guardrails (1) to (4)).
+    # The Desktop API on the owner's own licensed terminal, reached from WSL over
+    # mirrored networking. scripts/bbg_pull.py refuses any other host, reads host
+    # and port from here only (no command-line override), and runs only
+    # interactively in the owner's shell: never under scripts/nightly/ or the
+    # exec server. Excel pulls saved under `path` are read exactly as before.
+    sdk:
+      package: blpapi
+      host: localhost
+      port: 8194
+      allowed_hosts: ["localhost", "127.0.0.1", "::1"]
+      service: "//blp/refdata"
+      request_types: ["HistoricalDataRequest"]
+      requests_dir: data/requests/bloomberg/
+      pulls_dir: data/raw/bloomberg/pulls/
+      pull_log: data/universe/bbg_pull_log.csv
+      max_securities: 50
+      max_fields: 10
   fred:
     kind: http
     enabled: true
