@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 123 @2026-12-21T16:00 by=cowork push=yes model=sonnet
+Nightly-release: 124 @2026-12-21T16:50 by=cowork push=yes model=opus
+
+**As of 2026-12-21 (16:50 ET, Cowork review, afternoon slot): tasks 121, 122 and 123 done and pushed (runs 14:17 Sonnet $0.65, 15:32 Opus $1.64, 16:02 Sonnet $1.05, all rc 0; the last push printed `381d08d..c451f7b`; the push-line commit `aba5049` is local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The 0081 final list and `decisions/proposed/0082` are with the owner in the chat session; nothing here touches them. Task 124 (the pre-M8 wiring, part 2: how a module's refusal is recorded, as a proposed record; no code) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 124: the only uncommitted path is ` M HANDOFF.md` (this note, the line, task 124, the three update lines); commit it with the receipt. Released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-21 (16:00 ET, Claude, chat, the owner present): task 122 done and pushed (`381d08d`; `decisions/proposed/0082`, the FRED spec, now waits on the owner). The owner chose option (a) for H-2026-0011's bond leg and pulled the second probe (`P-20261221T204920Z`); records committed in the commit before this line. Task 123 (the round-2 probe report) RELEASED on the line above, `model=sonnet`.** Step 0 of 123: the only uncommitted path is ` M HANDOFF.md` (this note and the line); commit it with the receipt. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
@@ -4466,6 +4468,40 @@ Expected (a guess, from tasks 115 and 117): 15 to 30 minutes, $0.50 to $1.50 on 
 Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 
+### 124. The pre-M8 wiring, part 2: how a signal module's refusal is recorded; the options and whether the choice bears on what a `blocked:` verdict means, as a proposed record; no code; then push
+
+Added 2026-12-21 by Cowork (afternoon review), from the `decisions/0077` delegated ruling of 2026-12-18 ("How a module's refusal is recorded is decided with the pre-M8 wiring ... if that choice bears on what a `blocked:` verdict means once the search is open, it goes to the owner with M8") and the ruling of 2026-12-19 ("how a module's refusal is recorded is not decided here"). Part 1 (task 119) and the cycle guard (task 120) are done. **Written and released by Cowork under decisions/0067 and 0069.** Lane: one new file, `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md`, and this file's receipt. **No code. No edit under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No data read, no pull. Name no path under `data/raw/` or `data/snapshots/`, nor `.env`.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the record, and go on.
+
+**Why.** Once the search opens, a registered module can raise on real inputs for reasons that are not a coding error: too few values for its burn-in (growth's 52-value minimum), a stale component (the 100-day rule), every input excluded by the grade-3 rule, a holdout date. Today a module's `ValueError` stops the cycle loud and no run is recorded (`0077` ruling of 2026-12-18). Before M8 the lab must decide whether some of these are recorded, under which status, and whether that changes what a `blocked:` row (or a missing row) means in the digest and in the multiple-testing count.
+
+**0. Check.**
+- Task 123's receipt is in `## Done` (it is).
+- `git status --short` shows at most ` M HANDOFF.md`, ` M OWNER-QUEUE.md` and files under `decisions/`; commit them with this task's receipt.
+- No file `decisions/0083-*` or `decisions/proposed/0083-*` exists. If one does, take the next free number and say so.
+
+Anything else: stop.
+
+**1. Read** (code and records, no data): `decisions/0077` (all of it, above all the rulings of 2026-12-18, 2026-12-19 and 2026-12-20 and their reviewer lines), `0069` items 1 and 2, `0034`; `SUBSTRATE.md` §5.6 and §9; `src/signal_lab/harness/experiment.py` (the `blocked:` statuses, `ExperimentBlocked`, `_phase2_build`), `src/signal_lab/harness/signal_inputs.py`, `src/signal_lab/signals/__init__.py`, `signals/growth.py`, `signals/trend.py` (every `raise`); `scripts/nightly_cycle.py` (how a run and a blocked hypothesis are recorded, l. 160 to 235); the store's writer and the digest's reader of `status` (find them from `nightly_cycle.py`'s imports); `tests/test_experiment.py::test_every_blocked_status_is_distinct_and_specific`.
+
+**2. Write the record**, status `PROPOSED by Claude Code (HANDOFF task 124)`. Sections:
+- (a) **Every way a registered module or its input build can refuse today**, by file and line: the exception, its message, and whether it can happen on honest real inputs (a data condition) or only on a coding error. A table.
+- (b) **Options**, at least: (i) keep the loud stop for all; (ii) a typed refusal (a subclass the modules raise for data conditions only) recorded under a new status, every other exception still a loud stop; (iii) record data conditions as the existing `blocked:data`. For each: what the store holds, what the digest shows, and whether the row counts as a test in the multiple-testing gate (`SUBSTRATE.md` §9): say what the code does now, with lines, and what each option would change.
+- (c) **Does the choice bear on what a verdict means once the search is open?** Answer per option, with the basis. The test: does it change which runs count as tests, which hypotheses can be killed or parked, or what a `blocked:` row tells the owner. If yes for the recommended option, say plainly that it goes to the owner with M8 (`0069` item 2, last line); if no, say it is delegated and Cowork rules it.
+- (d) **A recommendation**, with its basis (a decided record, a cited paper, or first principles), the numbers it can move (none on synthetic data, if so), and what would reverse it.
+- (e) **Part 2's build task**, in this file's format, for Cowork to transcribe: the files, the tests (each on synthetic inputs; one must show a coding error is never recorded as a data condition), the check (`check-scoped`), and its stop conditions.
+
+**3. Commit, receipt, push.** One commit citing `HANDOFF task 124`, with Cowork's records from step 0. Gate: `scripts/unattended.sh check` (`make check` is the bar for a commit touching only `HANDOFF.md` and `decisions/`, `CLAUDE.md`). Receipt: the record's path, its recommendation, the answer to (c), the choices the text did not settle in one line each. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; a section cannot be written without data or the network (write what you can, name the gap); a task-named command is denied; the push is rejected.
+
+**Not in this task:** any code or test; a new `blocked:` status in `src/`; any change to the multiple-testing gate; opening the search.
+
+Expected (a guess, from tasks 114 and 122): 20 to 50 minutes, $2 to $4 on Opus.
+
+Written and released by Cowork under decisions/0067 and 0069.
+
 ### 123. The JPMaQS probe report, round 2 (`decisions/proposed/0081`, owner ruling of 2026-12-21 15:38 ET, option (a)): every probe pull, exact grade values, and the rebuild of the 5-year real yield; `make jpmaqs-probe REQUEST=...`; synthetic tests; run; counts and statistics only; then push
 
 Added 2026-12-21 by Claude (chat, linked session), at the owner's request ("let's go with option a", 15:38 ET). **Written and released under decisions/0064, 0067 and 0069.** Release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_probe_report.py`, `tests/test_jpmaqs_probe_report.py`, `build.mk` (the `jpmaqs-probe` recipe only), `results/jpmaqs_probe/report.md` and `.json`. **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call, no pull. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`. Counts, dates, grade values and statistics of differences only, never a series value (CLAUDE.md, hard rule 1).** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7881,6 +7917,17 @@ run would have said.
 
 ## Done
 
+### 2026-12-21 -- task 124: done; `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md` written (no code, no data, no run); pushed (see the push line) (Claude Code, opus, nightly 2026-12-21T16:50)
+- **Step 0 held:** `date` 16:47 EST; task 123's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line, the 16:50 note and the update line under 123, committed with this receipt); no `decisions/0083-*` or `decisions/proposed/0083-*` existed.
+- **Record:** sections (a) to (e) as the task lists them. (a) is a table of 21 refusal paths by file and line. **Finding:** the conditions the task names (growth's 52-value burn-in, the 100-day staleness rule, grade-3 exclusion, trend's 52-week burn-in) do not raise. The modules return NaN and count them in `notes`, as `0077` Q1 rules. Every path that does raise is a fault, a missing link that is already recorded as `blocked:*`, a vendor-file defect or the `0047` checkpoint (refused by SUBSTRATE §5.6 and `0047`), or `HoldoutViolation`. One path (`factor_covariance`'s "no factor history" in `reports`) may be data; that is unverified.
+- **Recommendation:** option (i). Every exception stays a loud stop; no new `blocked:` status; `blocked:data` keeps its §7 meaning. Part 2 records the cycle's `blocked:data` rows before the ready loop (today a loud stop loses them) and keeps `SignalScores.notes` as a counts artifact. Basis: the table, `0077` ruling (a) of 2026-12-18, `0034`. Numbers moved: none.
+- **(c):** (i) does not bear on a verdict's meaning: delegated, Cowork rules it. (ii) and (iii) do: they move a hypothesis out of the gate's `m`, and (iii) changes what `blocked:data` tells the owner. Option (iv), added because thin data is NaN and not an exception (a thin run completes and the `coverage` veto judges it), is partly reserved. Three items go to the owner with M8 (`0083` (d) 4): 4a how a grouped signal's `signal_availability` is defined; 4b whether a blocked or vetoed hypothesis counts in the search's `m`; 4c `killed_by = "coverage"` on `blocked:data` rows.
+- **Choices the text did not settle:** (1) added option (iv) beside (i) to (iii); (2) vendor and checkpoint refusals (`RawPullMissing`, ticker absent, missing metric columns, `NegativeLagCheckpoint`) classed as loud stops, not data statuses; (3) existing gaps named and not fixed: F3 (a `blocked:data` row reads "Stopped by coverage" in the digest and leaderboard) and F4 (no code sets `signal_availability` or `romano_wolf` on a registered run, so `coverage` and `multiple_testing` fail as missing inputs on every one today); (4) part 2's `notes` artifact is flattened counts, not a metric.
+- **Unverified:** whether `Phase2Rule` and the engine complete on a scores frame that is all NaN (part 2's test T3 stops if not).
+- Nothing under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md` touched; nothing under `data/` read.
+- **Gate:** `scripts/unattended.sh check` rc 0 (247 s, `make check`, load 0.06 at start, 1.53 at end). `make check` is `CLAUDE.md`'s bar for a commit touching only `HANDOFF.md` and `decisions/`.
+- **Cowork must check first:** F4. On today's code no registered run can pass all nine vetoes, because `coverage` and `multiple_testing` get no input from `run_experiment`. That is not a fault of this task, but M8 cannot produce a candidate until (d) 4a and the gate's wiring are ruled and built. Column of `decisions/0062` item 8: not a stop.
+
 ### 2026-12-21 -- task 123: done; the probe report reads every pull, lists exact grades and has section (e), the 5-year real-yield rebuild; `make jpmaqs-probe REQUEST=<file>`; 7 new tests; `check-scoped` rc 0; report run rc 0 and committed; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T16:00)
 - **Step 0 held:** `date` 16:02 EST; task 122's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line and note, committed with this receipt); `make -n jpmaqs-probe-report` printed the report command.
 - **Built:** `scripts/jpmaqs_probe_report.py` (each pull oldest first, sha256-checked, tickers from its manifest; `--request` is now only a fallback for a manifest with no tickers; sections (a) to (d) per pull under its `pull_id`; (b) skips a cid the pull has no EQCRR/EQCRY pair for; new section (e); the JSON is now `{pulls_read, held_pull_id, pulls: [...], rebuild_5y: [...]}`), `build.mk` (`REQUEST ?=` and `--request $(REQUEST)` in the `jpmaqs-probe` recipe, its help text and the header comment; nothing else), `tests/test_jpmaqs_probe_report.py` (the six task-121 tests edited only for the new JSON shape, the grade columns and a `tickers=` argument to the pull writer; 7 new tests: two pulls, exact grades with `rows_grade_ge_3`, exact rebuild with earlier start and added weeks, one-week lag, DEM with `EUR_INFE5Y_JA` and the two other expectations, newest pull wins, no value in section (e) output).
@@ -7894,6 +7941,7 @@ run would have said.
 - **What a series measures is the vendor documentation's,** not this report's.
 - **Cowork must check first:** the finding for H-2026-0011's bond leg is that option (a) gains no weeks (the rebuild starts where `r` starts for GBP and JPY); that is the owner's to read with `0081`. Column of `decisions/0062` item 8: not a stop.
 - **Push line:** `git push origin main` printed `381d08d..c451f7b` (fast-forward; carries the build, the report and this receipt in `c451f7b`); this line's commit is local only.
+- Update (Cowork review, 2026-12-21 afternoon): choices (1) to (5) accepted; each follows step 2's text or reuses section (b)'s rule from task 121. The fractional grades are the vendor's composite grades; `decisions/0006` addendum of 2026-10-07 (exclude at exactly 3.0, no lower threshold) already rules how the loader treats them, so nothing new to rule. The finding that option (a) adds no weeks for GBP or JPY is the owner's to read with `0081` (in the chat session).
 
 ### 2026-12-21 -- owner's ruling recorded (lane 1, `decisions/0064`): 0081 option (a), a second JPMaQS probe round; the owner pulled it (`P-20261221T204920Z`, 12 tickers); `data/requests/jpmaqs_probe_request_r2.txt` committed; task 123 written and released (Claude, chat, linked session)
 
@@ -7914,6 +7962,7 @@ run would have said.
 - **Gate:** `scripts/unattended.sh check` rc 0 (257 s, `make check`, load 0.15 at start, 1.65 at end): the task names no check, but `CLAUDE.md` makes `make check` the bar for a commit touching only `HANDOFF.md` and `decisions/` (as task 114 did).
 - **Cowork must check first:** nothing needs a ruling before it goes to the owner; the record moves out of `proposed/` only with his ruling. Column of `decisions/0062` item 8: not a stop.
 - **Push line:** `git push origin main` printed `b5fee26..381d08d` (fast-forward; carries `061c876` and the record and receipt `381d08d`); this line's commit is local only.
+- Update (Cowork review, 2026-12-21 afternoon): choices 1 to 6 accepted as a proposed record's choices; they stand or fall with the owner's ruling on `0082`, and 1 and 2 are marked delegated with a basis. The denied `date` arithmetic was not task-named; part 2 recounts in code, as the receipt says.
 
 ### 2026-12-21 -- task 121: done; `scripts/jpmaqs_probe_report.py`, `make jpmaqs-probe-report`, 6 synthetic tests; the probe existed (`P-20261221T191257Z`), report run rc 0 and committed; `check-scoped` rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T14:15)
 - **Step 0 held:** `date` 14:17 EST; task 120's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line, committed with this receipt); `make -n jpmaqs-probe` printed the pull command; the request file lists 42 tickers.
@@ -7927,6 +7976,7 @@ run would have said.
 - **Choices the text does not settle:** (1) "best candidate" is the best over both candidates, both signs and all three lags, ranked by the share within 0.01, ties by n. (2) A lag of one business day shifts `X`'s index forward with `BDay(1)`, a week with 7 calendar days, then the identity is `d_t` against `X_(t-lag)`. (3) Weekly coverage counts W-FRI periods from the first to the last valued date. (4) Residual statistics are of `|d - X|` and `|d + X|`, never a level. (5) A pandas `DeprecationWarning` on `pd.Timedelta`/`BDay` (a pandas-internal "generic unit" message) prints at import; harmless, left.
 - **Push:** `git push origin main` printed `e14028b..b5fee26` (fast-forward, build and receipt `b5fee26`).
 - **What a series measures is the vendor documentation's, not this report's.** Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md` touched; no pull, no vendor call; the script prints counts, dates and difference statistics only.
+- Update (Cowork review, 2026-12-21 afternoon): choices (1) to (5) accepted (they follow the task's (b) and (a) text). "Cowork's to check": the "other" grades are fractional composite grades (task 123 lists them exactly); `decisions/0006` addendum of 2026-10-07 rules them. The strict word "exact" stays as written: the report prints the share within 1e-6 and the residual's 95th percentile beside it, which is enough to read the vendor's six-decimal rounding; no change to `TOLERANCES`.
 
 ### 2026-12-21 -- owner's ruling recorded (lane 1, `decisions/0064`): JPMaQS probe first (`decisions/proposed/0081`); probe request and `make jpmaqs-probe` added; task 121 written and released; exec server's job folder cleared of two review helper folders (moved to `results/audit/_cowork_helpers/`, ignored) (Claude, chat, linked session)
 
