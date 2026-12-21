@@ -7893,6 +7893,7 @@ run would have said.
 - **DEM:** the euro-area expectation (`EUR_INFE5Y_JA`) is the one `DEM_GB05YRYLD_NSA` uses; with `USD_INFE5Y_JA` the share within 0.01 is 0.0073 and with `GBP_INFE5Y_JA` 0.015 (best lag 1 week), so neither fits.
 - **What a series measures is the vendor documentation's,** not this report's.
 - **Cowork must check first:** the finding for H-2026-0011's bond leg is that option (a) gains no weeks (the rebuild starts where `r` starts for GBP and JPY); that is the owner's to read with `0081`. Column of `decisions/0062` item 8: not a stop.
+- **Push line:** `git push origin main` printed `381d08d..c451f7b` (fast-forward; carries the build, the report and this receipt in `c451f7b`); this line's commit is local only.
 
 ### 2026-12-21 -- owner's ruling recorded (lane 1, `decisions/0064`): 0081 option (a), a second JPMaQS probe round; the owner pulled it (`P-20261221T204920Z`, 12 tickers); `data/requests/jpmaqs_probe_request_r2.txt` committed; task 123 written and released (Claude, chat, linked session)
 
