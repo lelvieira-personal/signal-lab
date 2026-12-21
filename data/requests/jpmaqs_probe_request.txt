@@ -1,0 +1,54 @@
+# JPMaQS PROBE request (decisions/proposed/0081, owner ruling of 2026-12-21: probe first).
+# Pulled by `make jpmaqs-probe` into data/raw/jpmaqs_probe/, never into data/raw/jpmaqs/,
+# so no snapshot, loader or coverage report reads it. THE OWNER RUNS THE PULL.
+# Every name below was checked against the cached catalogue's name searches (tasks 115, 117, 118).
+#
+# 0081 group A: H-2026-0006, commodity terms of trade, index level and 12-month change
+USD_CTOT_NSA_PI
+EUR_CTOT_NSA_PI
+GBP_CTOT_NSA_PI
+JPY_CTOT_NSA_PI
+CNY_CTOT_NSA_PI
+KRW_CTOT_NSA_PI
+INR_CTOT_NSA_PI
+USD_CTOT_NSA_P1M1ML12
+EUR_CTOT_NSA_P1M1ML12
+GBP_CTOT_NSA_P1M1ML12
+JPY_CTOT_NSA_P1M1ML12
+CNY_CTOT_NSA_P1M1ML12
+KRW_CTOT_NSA_P1M1ML12
+INR_CTOT_NSA_P1M1ML12
+# 0081 group B: the four regions already held, index level
+AUD_CTOT_NSA_PI
+BRL_CTOT_NSA_PI
+CAD_CTOT_NSA_PI
+ZAR_CTOT_NSA_PI
+# 0081 group C: H-2026-0011 bond leg
+USD_GB05YRYLD_NSA
+GBP_GB05YRYLD_NSA
+JPY_GB05YRYLD_NSA
+DEM_GB05YRYLD_NSA
+# 0081 group D: H-2026-0011 equity yield rebuild
+USD_EQCRY_NSA
+EUR_EQCRY_NSA
+GBP_EQCRY_NSA
+JPY_EQCRY_NSA
+GBP_EQCRR_NSA
+# 0081 group E, widened for the probe: both candidate inflation expectations
+USD_INFE1Y_JA
+EUR_INFE1Y_JA
+GBP_INFE1Y_JA
+JPY_INFE1Y_JA
+USD_INFE2Y_JA
+EUR_INFE2Y_JA
+GBP_INFE2Y_JA
+JPY_INFE2Y_JA
+# Already held (P-20261002T032635Z): re-pulled so the rebuild check runs inside one pull,
+# and as an integrity check against the held pull
+USD_EQCRR_NSA
+EUR_EQCRR_NSA
+JPY_EQCRR_NSA
+USD_RIR_NSA
+EUR_RIR_NSA
+GBP_RIR_NSA
+JPY_RIR_NSA

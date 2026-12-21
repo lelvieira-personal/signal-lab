@@ -1,6 +1,6 @@
 # 0081 -- The one JPMaQS request for H-2026-0006 and H-2026-0011 (OWNER-QUEUE L47)
 
-**Status:** PROPOSED, for the owner. Drafted by Cowork (afternoon review, 2026-12-19) as the queue note of 2026-12-19 11:50 ET asks ("After 118: Cowork drafts the one JPMaQS request (L47) for the owner's approval"). A new data pull is the owner's (`decisions/0069` item 2). Nothing here edits `data/jpmaqs/request.txt`, runs a pull, or opens anything under `data/raw/`.
+**Status:** PROPOSED, for the owner; **probe first, ruled 2026-12-21** (below). The final ticker list is still the owner's, after the probe report. Drafted by Cowork (afternoon review, 2026-12-19) as the queue note of 2026-12-19 11:50 ET asks ("After 118: Cowork drafts the one JPMaQS request (L47) for the owner's approval"). A new data pull is the owner's (`decisions/0069` item 2). Nothing here edits `data/jpmaqs/request.txt`, runs a pull, or opens anything under `data/raw/`.
 
 **Sources:** `decisions/0077` owner rulings of 2026-12-07, 2026-12-19 11:13 and 11:35; HANDOFF tasks 115, 117 and 118 receipts; the names-only CSVs `data/requests/jpmaqs_name_search_H-2026-0006.csv`, `..._H-2026-0011.csv`, `..._H-2026-0011_eq.csv` (every ticker below was checked to appear in them, 2026-12-19 afternoon); `results/jpmaqs_coverage.md` for what the lab already holds; `scripts/jpmaqs_pull.py` and `data/jpmaqs/request.txt` for how a pull runs.
 
@@ -47,3 +47,9 @@ Why these two forms: no 6-month change form (`P1M6ML6`) exists for any cid (task
 
 ## What this record does not decide
 Any series' use in a signal; H-2026-0006's construction; whether the rebuild passes; the Bloomberg puller (`decisions/proposed/0080`).
+
+**Owner ruling, 2026-12-21 13:53 ET (chat, linked session): probe first.** The owner said on 2026-12-19 (16:31 ET) that he does not know JPMaQS's ticker conventions and has no JPMaQS web access, and asked that agents explore before a full pull; on 2026-12-21 he approved the loop Claude proposed ("yes, let's go with this loop"). Recorded by Claude (chat):
+- **The probe pull is approved** (a new pull, `0069` item 2): the 42 tickers of `data/requests/jpmaqs_probe_request.txt`, which are groups A to D above, group E widened to both `INFE1Y_JA` and `INFE2Y_JA`, and seven tickers the lab already holds (`EQCRR_NSA` for USD, EUR, JPY; `RIR_NSA` for USD, EUR, GBP, JPY) so the rebuild check runs inside one pull and the re-pulled values can be compared with the held pull. Every name was checked against the name-search CSVs of tasks 115, 117 and 118.
+- **Where it goes:** `make jpmaqs-probe` runs the unchanged `scripts/jpmaqs_pull.py` with `--request data/requests/jpmaqs_probe_request.txt --out-root data/raw/jpmaqs_probe`. Its own folder: no snapshot, loader or coverage report reads `data/raw/jpmaqs_probe/`. The owner runs it in his shell with `.env` sourced, as every pull. Same holdout cut and refusals as the real pull.
+- **Then:** HANDOFF task 121 builds `make jpmaqs-probe-report`, which prints counts and summary statistics only (per ticker: dates, rows, weekly coverage, longest gap, grades, publication lag; the rebuild identity `EQCRR - EQCRY` against each inflation expectation; the re-pulled held tickers against the held pull), never a series value. Cowork reads the report and brings the owner the final list for this record, with what to drop and why. Another probe round if the report says so.
+- **Not decided here:** the final request, H-2026-0006's construction, whether the rebuild passes.

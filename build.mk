@@ -27,6 +27,7 @@
 #   make audit-halflife                          volatility-overlay halflife sweep, h4/13/26 x IC 0.35/0.70 x seeds 0-9 x halflife None/13/26/52 (240 cells, task 35)
 #   make audit-phase2-pilot / -smoke             the phase-2 planted-signal pilot, 140 runs / 8 runs (HANDOFF task 90, decisions/0059 G)
 #   make jpmaqs-pull                             THE OWNER RUNS THIS: set -a; source .env; set +a; make jpmaqs-pull (HANDOFF task 44)
+#   make jpmaqs-probe                            THE OWNER RUNS THIS: set -a; source .env; set +a; make jpmaqs-probe (0081 probe; its own folder, never loaded)
 #   make macro-snapshot                          freeze the newest raw JPMaQS pull as a macro snapshot
 #   make jpmaqs-coverage                         coverage report from the macro snapshot -- dates and counts only
 #   make jpmaqs-catalogue                        the 27 registered JPMaQS tickers against the vendor catalogue
@@ -56,7 +57,7 @@
 # expect it. Override with UV_PROJECT_ENVIRONMENT=... if you keep the repo on a
 # native Linux path.
 .DEFAULT_GOAL := check
-.PHONY: report cycle digest snapshot clean lock install help inspect-raw coverage universe audit audit-lean audit-baseline-pilot audit-baseline audit-knee audit-power audit-power10 audit-friction audit-friction-created audit-halflife audit-phase2-pilot audit-phase2-pilot-smoke audit-phase2-pilot-diag audit-phase2-pilot-horizon audit-phase2-pilot-0070 jpmaqs-catalogue jpmaqs-candidates jpmaqs-name-search jpmaqs-pull macro-snapshot jpmaqs-coverage measurement-loadings describe-loadings describe-fit characteristics exposures-check exusd-analytics-coverage fx-check japan-report exusd-extra-report fdr-study impvol-coverage registry-names
+.PHONY: report cycle digest snapshot clean lock install help inspect-raw coverage universe audit audit-lean audit-baseline-pilot audit-baseline audit-knee audit-power audit-power10 audit-friction audit-friction-created audit-halflife audit-phase2-pilot audit-phase2-pilot-smoke audit-phase2-pilot-diag audit-phase2-pilot-horizon audit-phase2-pilot-0070 jpmaqs-catalogue jpmaqs-candidates jpmaqs-name-search jpmaqs-pull jpmaqs-probe macro-snapshot jpmaqs-coverage measurement-loadings describe-loadings describe-fit characteristics exposures-check exusd-analytics-coverage fx-check japan-report exusd-extra-report fdr-study impvol-coverage registry-names
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -232,6 +233,9 @@ PULL_ID ?=
 
 jpmaqs-pull: ## the vendor pull -- THE OWNER RUNS THIS, with .env sourced in their own shell (HANDOFF task 44)
 	$(PY) --group dev python scripts/jpmaqs_pull.py
+
+jpmaqs-probe: ## the exploratory vendor pull of data/requests/jpmaqs_probe_request.txt into data/raw/jpmaqs_probe/ -- THE OWNER RUNS THIS, with .env sourced (decisions/proposed/0081, owner ruling 2026-12-21)
+	$(PY) --group dev python scripts/jpmaqs_pull.py --request data/requests/jpmaqs_probe_request.txt --out-root data/raw/jpmaqs_probe
 
 macro-snapshot: ## freeze a raw JPMaQS pull as an immutable macro snapshot (HANDOFF task 44)
 	$(PY) --group dev python scripts/build_macro_snapshot.py --id $(MACRO_SNAPSHOT) $(if $(PULL_ID),--pull-id $(PULL_ID))

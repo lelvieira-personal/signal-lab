@@ -85,6 +85,8 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 Nightly-release: 120 @2026-12-20T05:50 by=cowork push=yes model=opus
 
+**As of 2026-12-21 (14:30 ET, Claude, chat, the owner present): tasks 119 and 120 done and pushed (receipts above). The owner chose to probe JPMaQS before the full pull (`decisions/proposed/0081`, owner ruling of 2026-12-21). Committed with this note: `data/requests/jpmaqs_probe_request.txt` (42 tickers) and `build.mk`'s `jpmaqs-probe` target (the owner runs it). Task 121 (the probe report) RELEASED on the line above, `model=sonnet`.** Step 0 of 121: these records are committed before the release (`git status --short` empty). The 05:30 and 16:30 reviews were suspended since 2026-12-20 16:30 (laptop absent); they resume by themselves. Released by Claude (chat) under decisions/0064, 0067 and 0069.
+
 **As of 2026-12-20 (05:45 ET, Cowork review, morning slot): task 119 done and pushed (run 16:47 to 17:01 ET, Opus, rc 0, $3.93, 74 turns, 0 denials; build and receipt `70897fb`; the push printed `a0606d1..70897fb`; the push-line commit `a9983e7` is local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values); `check-scoped` rc 0 (434 s, SCOPED). The reviewer agreed with the `0077` ruling of 2026-12-19. Its choices (1) to (6) accepted (update line under its receipt). Its "Cowork must check first" (the cycle prints the search gate and does not enforce it) is ruled by Cowork as the `0077` delegated ruling of 2026-12-20: the cycle refuses a non-synthetic snapshot until the owner's M8 release. Task 120 (review that ruling, then the guard; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 120: uncommitted ` M HANDOFF.md`, ` M decisions/0077-...`; commit both with its receipt. `decisions/proposed/0081` (the JPMaQS request) and `0080` (the Bloomberg puller) still wait on the owner. Released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-19 (16:45 ET, Cowork review, afternoon slot): tasks 114, 117 and 118 done and pushed (runs 05:47 Opus $2.38, 11:30 Sonnet $0.41, 11:47 Sonnet $0.51, all rc 0; the last push printed `3797f62..a0606d1`; local `origin/main` `a0606d1`, the push-line commit `f5a867e` local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The one JPMaQS request of OWNER-QUEUE L47 is DRAFTED for the owner as `decisions/proposed/0081-the-jpmaqs-request-for-h0006-and-h0011.md` (a new pull: his, `0069` item 2); nothing edits `data/jpmaqs/request.txt`. Task 119 (the pre-M8 wiring, part 1: review Cowork's `0077` delegated ruling of 2026-12-19, then `run_experiment` builds its own `SignalInputs`; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 119: uncommitted ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/0077-...`, `?? decisions/proposed/0081-...`; commit all four with its receipt. Released by Cowork under decisions/0067 and 0069.
@@ -4458,6 +4460,45 @@ Expected (a guess, from tasks 115 and 117): 15 to 30 minutes, $0.50 to $1.50 on 
 Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 
+### 121. The JPMaQS probe report (`decisions/proposed/0081`, owner ruling of 2026-12-21: probe first): `scripts/jpmaqs_probe_report.py`, `make jpmaqs-probe-report`, synthetic tests; run it if the owner's probe pull exists; counts and summary statistics only; then push
+
+Added 2026-12-21 by Claude (chat, linked session), at the owner's request ("yes, let's go with this loop", 13:53 ET). **Written and released under decisions/0064, 0067 and 0069.** Release: `push=yes by=cowork model=sonnet`. Lane 2: `scripts/jpmaqs_probe_report.py`, `tests/test_jpmaqs_probe_report.py`, `build.mk` (one target), `results/jpmaqs_probe/report.md` and `.json` (only if step 4 finds a probe). **Nothing under `src/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No vendor call, no pull, no catalogue refresh, no snapshot. No worker command names a path under `data/raw/` or `data/snapshots/`, nor `.env`: the script finds the pulls itself. The script prints and writes counts, dates and summary statistics of differences only, never a series value (CLAUDE.md, hard rule 1).** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**Why.** The owner does not know JPMaQS's conventions and asked that agents explore before the full pull. He runs `make jpmaqs-probe` (committed with this task's records: the unchanged `scripts/jpmaqs_pull.py` with `--request data/requests/jpmaqs_probe_request.txt --out-root data/raw/jpmaqs_probe`, 42 tickers). This report tells Cowork which of the 42 are usable and whether H-2026-0011's equity-yield rebuild holds (`decisions/0077` owner ruling of 2026-12-19 11:35), so the final request comes to the owner with evidence.
+
+**0. Check.**
+- Task 120's receipt is in `## Done`.
+- `git status --short` is empty or shows only Cowork's records (` M HANDOFF.md`, ` M OWNER-QUEUE.md`, files under `decisions/`); commit them with this task's receipt.
+- `make -n jpmaqs-probe` prints the pull command above; `data/requests/jpmaqs_probe_request.txt` exists and lists 42 tickers.
+
+Anything else: stop.
+
+**1. `scripts/jpmaqs_probe_report.py`.** Reads, through `signal_lab.loaders.jpmaqs` (`find_pull`, `read_request_tickers`, `QDF_NAME`, `RAW_ROOT`), the newest pull under `data/raw/jpmaqs_probe/` (module constant `PROBE_ROOT`, overridable by `--probe-root`) and the newest held pull under `RAW_ROOT` (`--held-root`). No probe pull: print `probe: none` and exit 2, writing nothing. It keeps only the tickers of the probe request (the API returns a cross product). It writes `results/jpmaqs_probe/report.md` and `report.json` and prints the same tables. Sections:
+- **(a) Per ticker** (all 42, request order): present or not; first and last `real_date` with a value; rows with a value; **weekly coverage** = the share of W-FRI weeks between first and last date that hold at least one value; the longest run of business days without a value; grade counts (`grading` 1, 2, 3, other); the median and the 95th percentile of `eop_lag` (days); a flag `starts_after_2004-01-23` (the date H-2026-0011's held `EQCRR` starts).
+- **(b) The rebuild identity**, per cid in USD, EUR, GBP, JPY: `d = EQCRR_NSA - EQCRY_NSA` on the dates where both have a value. For each candidate `X` in `INFE1Y_JA`, `INFE2Y_JA`, and for each sign (`d - X`, `d + X`), on common dates: n; share of `|resid| <= 1e-6`, `<= 0.01` and `<= 0.10`; median and 95th percentile of `|resid|`; the correlation of `d` with `X`. Also `d` against `X` lagged by one business day and by one week (same statistics) in case the expectation enters with a delay. Then one line per cid: the best candidate by the share within 0.01, with the words "exact" only if that share is 1.000 at 1e-6. These are statistics of differences, not values.
+- **(c) Re-pulled held tickers** (the seven `EQCRR_NSA`, `RIR_NSA` of the request that the held pull also holds): common dates, dates in one pull only (counts), count and share of common dates whose values differ by more than 1e-9, and the first and last such date. A difference is a vintage revision or a change of method; the report says which it cannot tell.
+- **(d) Totals**: tickers present 42 or fewer, rows, the probe's `pull_id`, the held `pull_id`, and the probe manifest's `call_shape` and `macrosynergy_version`.
+- `build.mk`: `jpmaqs-probe-report: ## counts and difference statistics of the newest probe pull, no values (HANDOFF task 121)` running the script with `$(PY) --group dev python`. Nothing else in `build.mk` changes.
+
+**2. Tests** in `tests/test_jpmaqs_probe_report.py`, on a hand-made qdf in `tmp_path` (never vendor data): no probe exits 2 and writes nothing; coverage and longest gap on a series with a planted four-week hole; the identity section finds an exact match when `EQCRR - EQCRY` is built equal to a planted `INFE1Y_JA` and reports `exact`, finds the sign, and finds the one-week lag when planted that way; section (c) counts a planted revised date; **no planted value appears in stdout, `report.md` or `report.json`** (sentinel values such as `7.654321` must not occur anywhere in the output); the cross-product rows outside the request are dropped.
+
+**3. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. Otherwise stop.
+
+**4. Run** `make jpmaqs-probe-report`. If it prints `probe: none` (exit 2): the owner has not run the probe yet; that is **not** a stop: say so in the receipt and commit without a report. If it exits 0: commit `results/jpmaqs_probe/report.md` and `.json`. Any other exit: stop.
+
+**5. Commit, receipt, push.** One commit citing `HANDOFF task 121, decisions/0081`, with Cowork's records from step 0. The receipt states: whether a probe existed and its `pull_id`; tickers present; per section the headline in one line each (how many tickers start after 2004-01-23, how many have weekly coverage below 0.95, the identity result per cid, how many held tickers differ); and that what a series measures is the vendor documentation's. Then `git push origin main` (report the range it prints).
+
+**Use only task-named commands and `make` targets.** Plain `git ...`, not `git -C <path> ...`. To drop an uncommitted edit of your own, edit it back.
+
+**Stop conditions:** step 0 differs; the gate fails twice on the same cause; step 4 exits other than 0 or 2; a task-named command is denied; the push is rejected.
+
+**Not in this task:** any pull (the probe is the owner's); any choice of series or edit of `request.txt`; the macro snapshot; any edit of a hypothesis file.
+
+Expected (a guess, from tasks 115 to 118): 30 to 60 minutes, $1 to $3 on Sonnet.
+
+Written and released by Claude (chat) under decisions/0064, 0067 and 0069.
+
+
 ### 116. M7-3, the close: clear `pending_owner` on H-2026-0009 (trend) and H-2026-0001 (growth), as the owner ruled on 2026-12-07 (`decisions/0077`); no real-data run; then push
 
 Added 2026-12-17 by Claude (chat), at the owner's word ("yes", 16:05 ET, to writing this task to run ahead of 114). **Written by Cowork under decisions/0067 and 0069. NOT released:** after task 101's receipt. Suggested release: `push=yes by=cowork model=opus` (it changes `src/`). Lane: `src/signal_lab/signals/{__init__,trend,growth}.py`, `scripts/m7_gate.py`, the four test files named in step 2, and this file. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`. No real-data run of a module, no score, no pull, nothing under `data/raw/` or `data/snapshots/`.** Where the text does not settle a build choice outside `0069` item 2, choose, state the basis in the receipt, and go on.
@@ -7753,6 +7794,8 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-21 -- owner's ruling recorded (lane 1, `decisions/0064`): JPMaQS probe first (`decisions/proposed/0081`); probe request and `make jpmaqs-probe` added; task 121 written and released; exec server's job folder cleared of two review helper folders (moved to `results/audit/_cowork_helpers/`, ignored) (Claude, chat, linked session)
 
 ### 2026-12-20 -- task 120: done; reviewer agrees with the `0077` ruling of 2026-12-20; `scripts/nightly_cycle.py` refuses a non-synthetic snapshot before recording anything (rc 3); 5 new synthetic tests; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-20T05:50)
 - **Step 0 held:** `date` 05:47 EST, before the last start; task 119's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` and ` M decisions/0077-...` (both committed with this receipt); `0077` ended with the 2026-12-20 paragraph and `Review pending: HANDOFF task 120 step 1`.
