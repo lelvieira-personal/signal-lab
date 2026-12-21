@@ -1,6 +1,6 @@
 # 0080 -- The lab's own Bloomberg puller: its design and the draft `params/data_sources.yaml` change (part 1 of `decisions/0071` option (c))
 
-**Status:** PROPOSED by Claude Code (HANDOFF task 114) for the owner; reserved under decisions/0069 item 2 (the vendor-data rule; params/data_sources.yaml)
+**Status:** RULED by the owner, 2026-12-21 17:30 ET: (a), (b), (c) approved with three additions to (c) (last paragraph). As written: PROPOSED by Claude Code (HANDOFF task 114) for the owner; reserved under decisions/0069 item 2 (the vendor-data rule; params/data_sources.yaml)
 
 Written 2026-12-19 by Claude Code (opus, nightly, HANDOFF task 114) from `decisions/0071` (owner ruling of 2026-11-13: option (c); guardrails (1) to (4) of option (b) approved as the shape; "the exact patch still comes to the owner as a draft before any build"). **Nothing here is applied.** No code, no `blpapi` install, no connection to `localhost:8194`, no pull. No file under `data/raw/`, `data/snapshots/` or `.env` was opened to write it; of `data/universe/raw_manifest.csv` only the header line was read.
 
@@ -247,3 +247,12 @@ To approve, each separately:
 > **Not in it:** the install; any connection or pull; the first request file and its approval (the owner's, a new pull under `0069` item 2); wiring a pull into the loader; the first-use comparison run; the optional hardenings of `0080` (f) 4; M8.
 >
 > Expected (a guess): 2 to 3 hours, $3 to $6 on Sonnet; `check-scoped` about 8 to 15 minutes.
+
+**Owner confirmation of the licence terms, 2026-12-21 17:28 ET (chat; answers (f) item 6 in part; this is not an approval of (a) to (c)).** Asked whether the Desktop API terms allow scripted historical requests and local storage of the values, the owner answered: "yes, these are allowed". Recorded by Claude (chat) on his statement; no agent has read the terms. The daily or monthly data limit for API requests is not stated.
+
+**Owner ruling, 2026-12-21 17:30 ET (chat, linked session): (a), (b) and (c) approved, with three additions to (c), and part 2 released ("yes, approved").** Recorded by Claude (chat).
+1. Any request-level error (`responseError`, including a data-limit error) refuses the whole pull: nothing is written, no log row.
+2. The dry run and the confirmation print an estimate of data points (securities x fields x weekdays in the window).
+3. Each successful pull logs its data-point count: a column `n_data_points` in `data/universe/bbg_pull_log.csv` (**build choice:** equal to `n_rows`, the points returned; how Bloomberg counts against its limit is not known).
+
+No daily or monthly budget of the lab's own is set. The hardenings of (f) 4 are not approved or refused here.

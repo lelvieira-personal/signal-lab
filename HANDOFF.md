@@ -83,7 +83,7 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 124 @2026-12-21T16:50 by=cowork push=yes model=opus
+Nightly-release: 125 @2026-12-21T17:33 by=owner push=yes model=sonnet
 
 **As of 2026-12-21 (16:50 ET, Cowork review, afternoon slot): tasks 121, 122 and 123 done and pushed (runs 14:17 Sonnet $0.65, 15:32 Opus $1.64, 16:02 Sonnet $1.05, all rc 0; the last push printed `381d08d..c451f7b`; the push-line commit `aba5049` is local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The 0081 final list and `decisions/proposed/0082` are with the owner in the chat session; nothing here touches them. Task 124 (the pre-M8 wiring, part 2: how a module's refusal is recorded, as a proposed record; no code) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 124: the only uncommitted path is ` M HANDOFF.md` (this note, the line, task 124, the three update lines); commit it with the receipt. Released by Cowork under decisions/0067 and 0069.
 
@@ -7829,6 +7829,30 @@ commit 35's receipt first, then go on to task 39 in the same session only if
    `check-full`. So start it only if it's before 04:30 ET.
 
 If any of them fails, stop, and say in the receipt which one.
+
+### 125. The lab's own Bloomberg puller, part 2 (`decisions/0080`, ruled; `0071` option (c)): the params patch, `scripts/bbg_pull.py`, `loaders/bbg_pulled.py`, `scripts/bbg_compare.py`, their tests; no install, no connection, no pull; then push
+
+Added 2026-12-21 17:33 ET by Claude (chat) from `decisions/0080` section (g), on the owner's approval and release of 17:30 ET ("yes, approved"). Lane 2 with an owner-only path. **No `blpapi` install, no connection to `localhost:8194`, no pull, no file under `data/raw/` created or opened.** Do not edit `scripts/nightly/`, `scripts/exec_server/`, `.claude/`, `CLAUDE.md`, `SUBSTRATE.md` or `vetoes/`. **Do not edit `params/` yourself:** the change arrives as the patch of step 2.
+
+**0. Check.** Task 124's receipt is in `## Done`. `git status --short` shows at most ` M HANDOFF.md`, ` M data/jpmaqs/request.txt` (23 names approved by the owner, `decisions/proposed/0081`), ` M decisions/proposed/0080-...` and other record edits under `decisions/` or `OWNER-QUEUE.md`. `params/data_sources.yaml` reads `params_version: "0.11.3"`. No `scripts/bbg_pull.py` exists. `patches/0080/0001-params-v0.11.4-bloomberg-sdk.patch` exists (ignored by git, so not in status). Anything else: stop.
+
+**1. Records first.** `git mv decisions/proposed/0080-the-bloomberg-puller-design.md decisions/`, then one commit of the pending files of step 0, citing `HANDOFF task 125, decisions/0080`.
+
+**2. The params change.** `git am patches/0080/0001-params-v0.11.4-bloomberg-sdk.patch` (`decisions/0080` (a) exactly, and `params_version` 0.11.4 in the seven files; dry-run by Claude (chat) on a CRLF checkout of the seven files). If it does not apply, `git am --abort` and stop. Then the pin in `tests/test_params.py` to `0.11.4`, and any other test whose only failure is the new version or params hash (list each in the receipt).
+
+**3. `pyproject.toml`:** an optional group `bbg = ["blpapi"]` with Bloomberg's package index as an explicit, non-default index for that package only. The `dev` group must not gain `blpapi`. **If this needs `make lock` (denied) or a call to Bloomberg's index, leave `pyproject.toml` and `uv.lock` unchanged, say so in the receipt, give the owner the install line instead, and go on.**
+
+**4. The code**, as `0080` (b) to (d) specify: `scripts/bbg_pull.py` (injectable `session_factory`, lazy `import blpapi`), `src/signal_lab/loaders/bbg_pulled.py`, `scripts/bbg_compare.py`, `build.mk` targets `bbg-pull-dry`, `bbg-pull` (marked "THE OWNER RUNS THIS"), `bbg-compare`; `data/requests/bloomberg/.keep`; `data/universe/bbg_pull_log.csv` with its header line only. Not wired into `BloombergLoader`. **With the three additions of the owner ruling at the end of `0080`** (request-level error refuses the whole pull; data-point estimate before the confirmation; `n_data_points` logged).
+
+**5. Tests:** every one of `0080` (e), plus one for each of the three additions (a fake session returning a `responseError` after some data: nothing written, no log row). `make lint` clean; `scripts/unattended.sh check-scoped` rc 0.
+
+**6. Commit, receipt, push.** Cite `HANDOFF task 125, decisions/0080, decisions/0071`. Receipt: files, test counts, the check's tier and runtime, the new params hash if a test prints it, choices the text did not settle, and for the owner (not run) the `blpapi` install line and `make bbg-pull-dry REQUEST=<id>`. `git push origin main`.
+
+**Stop conditions:** step 0 differs; any check is not rc 0; a test can be written only by importing `blpapi` or opening a file under `data/raw/`; a task-named command is denied; the push is rejected.
+
+**Not in it:** the install; any connection or pull; the first request file and its approval; wiring a pull into the loader; the first-use comparison run; the hardenings of `0080` (f) 4; M8.
+
+Expected (a guess): 2 to 3 hours, $3 to $6 on Sonnet.
 
 ---
 
