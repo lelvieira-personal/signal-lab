@@ -83,7 +83,9 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 121 @2026-12-21T14:15 by=cowork push=yes model=sonnet
+Nightly-release: 122 @2026-12-21T15:25 by=cowork push=yes model=opus
+
+**As of 2026-12-21 (15:25 ET, Claude, chat, scheduled board refresh): task 121 done and pushed (build and receipt `b5fee26`; the push printed `e14028b..b5fee26`; the push-line commit `061c876` is local only). Its report (`results/jpmaqs_probe/report.md`) goes to the owner with the 0081 list. Task 122 RELEASED on the line above, as its text suggests (`model=opus`); its condition (121's receipt) is met.** Step 0 of 122: the only uncommitted path is ` M HANDOFF.md` (this note and the line); commit it with the receipt. Released by Claude (chat) under decisions/0064, 0067 and 0069.
 
 **As of 2026-12-21 (14:15 ET, Cowork review; the morning slot, fired late): task 120 verified and its choices accepted (update line under its receipt); the remote's `main`, read over https, was `e14028b` at 14:05. The release line above (121) is the chat session's and is untouched. Task 122 (the FRED point-in-time loader's specification, M4; no code, no pull) WRITTEN, NOT released: after 121's receipt, `model=opus`.** Step 0 of 121: this edit is the ` M HANDOFF.md` it allows. Written by Cowork under decisions/0067 and 0069.
 
@@ -7833,6 +7835,23 @@ run would have said.
 ---
 
 ## Done
+
+### 2026-12-21 -- task 122: done; `decisions/proposed/0082-the-fred-point-in-time-loader.md` written (no code, no call, no pull); pushed (see the push line) (Claude Code, opus, nightly 2026-12-21T15:25)
+- **Step 0 held:** `date` 15:32 EST; task 121's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line and the 15:25 note, committed with this receipt); no `decisions/0082-*` or `decisions/proposed/0082-*` existed.
+- **Record:** `decisions/proposed/0082-the-fred-point-in-time-loader.md`, status PROPOSED, sections (a) to (g) as the task lists them, and a closing list of what is unverified.
+- **Choices, one line each:**
+  1. The loader never constructs a knowledge date: `knowledge_date = realtime_start`, no lag parameter; so (b)(i) and (iii) give the same panel and (ii) is refused by the loader (delegated, basis SUBSTRATE §5.6, `0014`, the grade-3 exclusion).
+  2. `VIXCLS` dated by observation like `BAA10Y` (`0058` item 4), conditional on the metadata check showing one vintage (delegated).
+  3. `period_may_follow_knowledge` stays off for FRED (`0047` item 2: "every other source keeps it").
+  4. Raw layout mirrors `jpmaqs.py` (`fred_alfred/P-<stamp>/vintages.parquet` + `pull_manifest.json`); request file `data/requests/fred_alfred_request.txt`; the pull is the owner's (`make fred-alfred-pull`, part 2).
+  5. The holdout cut is in the request (`realtime_end` and `observation_end` 2019-12-31) and again in the loader on both dates; nine refusals listed; 14 tests listed for part 2, the first failing if `knowledge_date` is keyed on the observation date.
+  6. No `params/` change needed on this reading (same host as `fred.base_url`); an optional fenced diff naming the endpoints is in (e) 5, not applied.
+- **Numbers:** the development window is 991 Friday weeks; if `NFCI`/`ANFCI`'s first vintage is 2011-05-25, (i) costs 542 of them (449 left). Counted from the dates by hand (a `date` arithmetic call was denied as not task-named; I did not retry it); part 2 recounts in code.
+- **Unverified:** the 2011-05-25 first vintage (state-of-play, 2026-10-07, not re-checked); `STLFSI4`'s first vintage and whether it is before 2020; whether `VIXCLS` is ever revised; how much history each index release revises; the weekly indices' release lags; ALFRED's parameters, earliest real-time date and paging.
+- **The owner's questions (`0082` (e)):** (1) run the metadata check of (f), then the pull; (2) if `STLFSI4` has no vintage before 2020, its first knowledge date is in the holdout (recommendation: no exception, the series is unavailable); (3) option (ii) (recommendation: refuse; it hides revision look-ahead from the `lookahead` veto); (4) how `H-2026-0008` runs, (i) a shorter window, (iii) a thinner composite, or parking/re-registration if `STLFSI4` starts after 2019 (recommendation: decide after (f)); (5) whether to name the endpoints in `params/data_sources.yaml`.
+- Nothing under `src/`, `scripts/`, `tests/`, `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md` touched; no call to FRED or ALFRED; no vendor file opened.
+- **Gate:** `scripts/unattended.sh check` rc 0 (257 s, `make check`, load 0.15 at start, 1.65 at end): the task names no check, but `CLAUDE.md` makes `make check` the bar for a commit touching only `HANDOFF.md` and `decisions/` (as task 114 did).
+- **Cowork must check first:** nothing needs a ruling before it goes to the owner; the record moves out of `proposed/` only with his ruling. Column of `decisions/0062` item 8: not a stop.
 
 ### 2026-12-21 -- task 121: done; `scripts/jpmaqs_probe_report.py`, `make jpmaqs-probe-report`, 6 synthetic tests; the probe existed (`P-20261221T191257Z`), report run rc 0 and committed; `check-scoped` rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T14:15)
 - **Step 0 held:** `date` 14:17 EST; task 120's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line, committed with this receipt); `make -n jpmaqs-probe` printed the pull command; the request file lists 42 tickers.
