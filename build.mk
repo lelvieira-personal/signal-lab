@@ -57,7 +57,7 @@
 # expect it. Override with UV_PROJECT_ENVIRONMENT=... if you keep the repo on a
 # native Linux path.
 .DEFAULT_GOAL := check
-.PHONY: report cycle digest snapshot clean lock install help inspect-raw coverage universe audit audit-lean audit-baseline-pilot audit-baseline audit-knee audit-power audit-power10 audit-friction audit-friction-created audit-halflife audit-phase2-pilot audit-phase2-pilot-smoke audit-phase2-pilot-diag audit-phase2-pilot-horizon audit-phase2-pilot-0070 jpmaqs-catalogue jpmaqs-candidates jpmaqs-name-search jpmaqs-pull jpmaqs-probe macro-snapshot jpmaqs-coverage measurement-loadings describe-loadings describe-fit characteristics exposures-check exusd-analytics-coverage fx-check japan-report exusd-extra-report fdr-study impvol-coverage registry-names
+.PHONY: bbg-pull-dry bbg-pull bbg-compare report cycle digest snapshot clean lock install help inspect-raw coverage universe audit audit-lean audit-baseline-pilot audit-baseline audit-knee audit-power audit-power10 audit-friction audit-friction-created audit-halflife audit-phase2-pilot audit-phase2-pilot-smoke audit-phase2-pilot-diag audit-phase2-pilot-horizon audit-phase2-pilot-0070 jpmaqs-catalogue jpmaqs-candidates jpmaqs-name-search jpmaqs-pull jpmaqs-probe macro-snapshot jpmaqs-coverage measurement-loadings describe-loadings describe-fit characteristics exposures-check exusd-analytics-coverage fx-check japan-report exusd-extra-report fdr-study impvol-coverage registry-names
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -238,6 +238,18 @@ REQUEST ?= data/requests/jpmaqs_probe_request.txt
 
 jpmaqs-probe: ## make jpmaqs-probe REQUEST=<file>: the exploratory vendor pull of the request file into the probe folder -- THE OWNER RUNS THIS, with .env sourced (decisions/proposed/0081, owner ruling 2026-12-21)
 	$(PY) --group dev python scripts/jpmaqs_pull.py --request $(REQUEST) --out-root data/raw/jpmaqs_probe
+
+bbg-pull-dry: ## make bbg-pull-dry REQUEST=<BBG-id>: the checks of a Bloomberg request, no connection, no blpapi (decisions/0080, HANDOFF task 125)
+	@test "$(origin REQUEST)" = "command line" || { echo "usage: make bbg-pull-dry REQUEST=BBG-YYYY-NNNN" >&2; exit 2; }
+	$(PY) --group dev python scripts/bbg_pull.py --request $(REQUEST) --dry-run
+
+bbg-pull: ## THE OWNER RUNS THIS, interactively: make bbg-pull REQUEST=<BBG-id> -- the Bloomberg Desktop API pull (decisions/0080); blpapi is installed by the owner into the venv first (see the receipt of HANDOFF task 125)
+	@test "$(origin REQUEST)" = "command line" || { echo "usage: make bbg-pull REQUEST=BBG-YYYY-NNNN" >&2; exit 2; }
+	$(PY) --group dev python scripts/bbg_pull.py --request $(REQUEST) --pull
+
+bbg-compare: ## make bbg-compare REQUEST=<BBG-id> EXCEL=<file name>: a pull against its Excel copy, counts and hashes only (decisions/0080 (d))
+	@test "$(origin REQUEST)" = "command line" || { echo "usage: make bbg-compare REQUEST=BBG-YYYY-NNNN EXCEL=<file>" >&2; exit 2; }
+	$(PY) --group dev python scripts/bbg_compare.py --request $(REQUEST) --excel $(EXCEL)
 
 jpmaqs-probe-report: ## counts and difference statistics of the newest probe pull, no values (HANDOFF task 121)
 	$(PY) --group dev python scripts/jpmaqs_probe_report.py

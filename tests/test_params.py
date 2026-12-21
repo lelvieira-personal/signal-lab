@@ -127,12 +127,22 @@ def test_the_store_params_names_is_the_committed_one(params):
     assert doc["directory_hash"] == params.require("data.characteristics.directory_hash")
 
 
+def test_bloomberg_sdk_is_localhost_only(params):
+    """decisions/0080 (a): the Desktop API on this machine, nothing else (HANDOFF task 125)."""
+    src = params.require("data_sources.sources.bloomberg")
+    assert src["kind"] == "sdk" and src["network"] == "localhost"
+    assert src["sdk"]["host"] in src["sdk"]["allowed_hosts"]
+    assert set(src["sdk"]["allowed_hosts"]) == {"localhost", "127.0.0.1", "::1"}
+    assert src["sdk"]["request_types"] == ["HistoricalDataRequest"]
+
+
 def test_the_views_block_is_the_one_decisions_0059_names(params):
     """decisions/0059 item 1 and its 2026-10-16 addendum (HANDOFF task 60)."""
     # 0.11.1: decisions/0066 pins the label map with the five Japan rows (HANDOFF task 74)
     # 0.11.2: decisions/0066 names store huber6-v5 (HANDOFF task 77)
     # 0.11.3: decisions/0068 names store huber6-v6 and pins the label map with its rows (HANDOFF task 89)
-    assert params.params_version == "0.11.3"
+    # 0.11.4: decisions/0080 (a): sources.bloomberg becomes kind sdk, localhost only (HANDOFF task 125)
+    assert params.params_version == "0.11.4"
     assert params.require("constraints.views.ic_prior") == 0.05
     assert params.require("constraints.views.horizon_rule") == "geometric_mean_rounded"
     assert params.require("constraints.views.standardisation.window") == "expanding"
