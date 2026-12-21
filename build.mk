@@ -27,7 +27,7 @@
 #   make audit-halflife                          volatility-overlay halflife sweep, h4/13/26 x IC 0.35/0.70 x seeds 0-9 x halflife None/13/26/52 (240 cells, task 35)
 #   make audit-phase2-pilot / -smoke             the phase-2 planted-signal pilot, 140 runs / 8 runs (HANDOFF task 90, decisions/0059 G)
 #   make jpmaqs-pull                             THE OWNER RUNS THIS: set -a; source .env; set +a; make jpmaqs-pull (HANDOFF task 44)
-#   make jpmaqs-probe                            THE OWNER RUNS THIS: set -a; source .env; set +a; make jpmaqs-probe (0081 probe; its own folder, never loaded)
+#   make jpmaqs-probe REQUEST=<file>             THE OWNER RUNS THIS: set -a; source .env; set +a; make jpmaqs-probe REQUEST=<file> (0081 probe; its own folder, never loaded)
 #   make macro-snapshot                          freeze the newest raw JPMaQS pull as a macro snapshot
 #   make jpmaqs-coverage                         coverage report from the macro snapshot -- dates and counts only
 #   make jpmaqs-catalogue                        the 27 registered JPMaQS tickers against the vendor catalogue
@@ -234,8 +234,10 @@ PULL_ID ?=
 jpmaqs-pull: ## the vendor pull -- THE OWNER RUNS THIS, with .env sourced in their own shell (HANDOFF task 44)
 	$(PY) --group dev python scripts/jpmaqs_pull.py
 
-jpmaqs-probe: ## the exploratory vendor pull of data/requests/jpmaqs_probe_request.txt into data/raw/jpmaqs_probe/ -- THE OWNER RUNS THIS, with .env sourced (decisions/proposed/0081, owner ruling 2026-12-21)
-	$(PY) --group dev python scripts/jpmaqs_pull.py --request data/requests/jpmaqs_probe_request.txt --out-root data/raw/jpmaqs_probe
+REQUEST ?= data/requests/jpmaqs_probe_request.txt
+
+jpmaqs-probe: ## make jpmaqs-probe REQUEST=<file>: the exploratory vendor pull of the request file into the probe folder -- THE OWNER RUNS THIS, with .env sourced (decisions/proposed/0081, owner ruling 2026-12-21)
+	$(PY) --group dev python scripts/jpmaqs_pull.py --request $(REQUEST) --out-root data/raw/jpmaqs_probe
 
 jpmaqs-probe-report: ## counts and difference statistics of the newest probe pull, no values (HANDOFF task 121)
 	$(PY) --group dev python scripts/jpmaqs_probe_report.py
