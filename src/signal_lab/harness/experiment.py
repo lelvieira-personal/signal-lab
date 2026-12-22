@@ -32,6 +32,7 @@ tests the harness is not a result about markets.
 
 from __future__ import annotations
 
+import numbers
 from dataclasses import dataclass
 from typing import Any
 
@@ -301,6 +302,39 @@ def _observations(rule_usage: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def _flatten_notes(notes: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """`SignalScores.notes` as `key -> count`, a nested dict's keys joined with `.`."""
+    flat: dict[str, Any] = {}
+    for key, value in notes.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            flat.update(_flatten_notes(value, f"{name}."))
+            continue
+        if isinstance(value, bool) or not isinstance(value, numbers.Real):
+            raise ValueError(
+                f"SignalScores.notes holds counts only (signals/__init__.py); {name!r} is "
+                f"{type(value).__name__}"
+            )
+        flat[name] = value
+    return flat
+
+
+def notes_frame(notes: dict[str, Any]) -> pd.DataFrame:
+    """
+    The module's `notes` as an artifact (decisions/proposed/0083 (d) 3, delegated ruling of
+    2026-12-22, HANDOFF task 126): one column, `count`, indexed by the flattened key. Counts only;
+    no metric is made from it.
+    """
+    flat = _flatten_notes(notes or {})
+    counts = pd.Series(
+        list(flat.values()),
+        index=pd.Index(list(flat), name="key", dtype=object),
+        dtype=None if flat else "int64",
+        name="count",
+    )
+    return counts.to_frame()
+
+
 def _concat(frames: list[pd.DataFrame]) -> pd.DataFrame:
     kept = [f for f in frames if f is not None and len(f)]
     if not kept:
@@ -394,6 +428,8 @@ def run_experiment(
     result.metrics["equity_tracking_variance_share"] = (
         float(tv["equity"].mean()) if "equity" in tv.columns else float("nan")
     )
+    # decisions/proposed/0083 (d) 3: why a signal was thin, kept as counts, not as a metric
+    result.artifacts["notes"] = notes_frame(built.signal.notes)
     return result
 
 

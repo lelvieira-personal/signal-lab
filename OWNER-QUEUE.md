@@ -19,7 +19,14 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
-Nothing live.
+### L49. Three M8 questions from `decisions/proposed/0083` (d) 4: the `coverage` veto's input, who counts in the search's `m`, and `killed_by` on a `blocked:data` row — LIVE 2026-12-22
+Added 2026-12-22 by Cowork (morning review), from task 124's record. All three are reserved (`0069` item 2: every veto and the multiple-testing gate; anything that changes what a verdict means once the search is open). Options and a recommendation for each are in `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md`, section (d) item 4 (about line 127); the facts behind them are F3 to F5 in section (b) (about line 65).
+**Why it is live now, not at M8:** F4. On today's code the `coverage` veto and the `multiple_testing` veto get no input on a registered run (`signal_availability` and `romano_wolf` are never set), and `params/vetoes.yaml` fails a missing input. So no registered run can pass all nine vetoes, and M8 cannot produce a candidate until 4a and 4b are ruled and built.
+- **4a.** What "available" means for a grouped signal on the estimation universe. Recommendation (a): a series is available at `t` when its region's group score is not NaN.
+- **4b.** Does a hypothesis that is blocked, or vetoed before `multiple_testing`, count in `m`? Recommendation: yes, every hypothesis released for the search counts; one that cannot produce a statistic holds its family.
+- **4c.** `killed_by = "coverage"` on a `blocked:data` row reads as a coverage failure in the digest and leaderboard. Recommendation: `"data"`. If you call it clerical, Cowork rules it.
+Cowork ruled the delegated part, (d) 1 to 3 (option (i): loud stops, no new status), on 2026-12-22, review pending (HANDOFF task 126). Your answers here do not block task 126.
+
 
 ---
 

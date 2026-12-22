@@ -83,7 +83,11 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 ## Queue
 
-Nightly-release: 125 @2026-12-21T17:33 by=owner push=yes model=sonnet
+Nightly-release: 126 @2026-12-22T09:25 by=cowork push=yes model=opus
+
+**Owner instruction, 2026-12-22 (Claude, chat, the owner present). Read before releasing anything.** The computer is off from 21:00 to 08:00 ET every day, and the owner is not commuting with it for now. **No `long` release until Monday 2027-01-11**; short tasks and both reviews continue by day. The morning review moved from 05:30 to 08:41 ET. The 23:00 worker slot cannot run while the computer is off, so do not count it as a missed night. A `poll` run can last up to 5 h: after 16:00 ET, do not release a task that might still be running at 21:00.
+
+**As of 2026-12-22 (09:25 ET, Cowork review, morning slot, fired late: the laptop was away from 21:47 ET to about 09:00 ET, and the gate logged nothing in between; no release was pending, so no night was missed): tasks 124 (Opus, $2.32, rc 0) and 125 (Sonnet, $2.01, rc 0, released by the owner) done and pushed; the remote's `main`, read over https at 09:04 ET, is `ed81e61`; the push-line commit `4874b6e` is local only, ahead 1. Their choices accepted (update lines under both receipts). Cowork RULED `0083` (d) 1 to 3 (option (i)) as a delegated ruling, review pending; (d) 4a to 4c went to the owner as OWNER-QUEUE L49. Task 126 (review that ruling, then the pre-M8 wiring part 3; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`. Task 127 (the FRED loader, part 2, transcribed from `0082` (g)) WRITTEN, NOT released: it waits on the owner's metadata check of `0082` (f).** Step 0 of 126: uncommitted ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/proposed/0083-...`; commit all three with its receipt. Released by Cowork under decisions/0067 and 0069.
 
 **As of 2026-12-21 (16:50 ET, Cowork review, afternoon slot): tasks 121, 122 and 123 done and pushed (runs 14:17 Sonnet $0.65, 15:32 Opus $1.64, 16:02 Sonnet $1.05, all rc 0; the last push printed `381d08d..c451f7b`; the push-line commit `aba5049` is local only, ahead 1; the remote is over ssh and not reachable from Cowork, so local values). Their choices accepted (update lines under the three receipts). The 0081 final list and `decisions/proposed/0082` are with the owner in the chat session; nothing here touches them. Task 124 (the pre-M8 wiring, part 2: how a module's refusal is recorded, as a proposed record; no code) WRITTEN and RELEASED on the line above, `model=opus`.** Step 0 of 124: the only uncommitted path is ` M HANDOFF.md` (this note, the line, task 124, the three update lines); commit it with the receipt. Released by Cowork under decisions/0067 and 0069.
 
@@ -7854,6 +7858,62 @@ Added 2026-12-21 17:33 ET by Claude (chat) from `decisions/0080` section (g), on
 
 Expected (a guess): 2 to 3 hours, $3 to $6 on Sonnet.
 
+### 126. The pre-M8 wiring, part 3: review Cowork's `0083` ruling, then a module's refusal stays a loud stop and loses no other row, and a completed run keeps its module's counts (`decisions/proposed/0083` (d) 1 to 3, delegated ruling of 2026-12-22); synthetic tests only; then push
+
+Written and released by Cowork under decisions/0067 and 0069. Transcribed from `decisions/proposed/0083` section (e), with the review of `0069` item 4 as step 1. **Opus**, because step 1 is the second agent's review of a ruling on a number-making path; this run did not make the ruling, so it is that reviewer. Lane: `scripts/nightly_cycle.py`, `src/signal_lab/harness/experiment.py`, `tests/test_scripts.py`, `tests/test_experiment.py`, `tests/test_signals_contract.py`, the reviewer line in `decisions/proposed/0083`, and this task's receipt. **No edit to `vetoes/`, `params/`, `SUBSTRATE.md`, `signals/growth.py` or `signals/trend.py`. No new `blocked:` status. No change to `killed_by` values (`0083` (d) 4c, the owner's, OWNER-QUEUE L49). No `signal_availability` and no `romano_wolf` wiring ((d) 4a and 4b, the owner's). No real-data run; every snapshot built with source `synthetic`. Nothing under `data/` read.** The record stays in `decisions/proposed/` (its (d) 4 is open); do not move it. Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**0. Check.** `git status --short` shows at most ` M HANDOFF.md`, ` M OWNER-QUEUE.md` and ` M decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md` (Cowork's 2026-12-22 note, release line, this task, update lines, L49 and the ruling; commit all three with this task's receipt). HEAD is `4874b6e` or a later records commit. `decisions/proposed/0083-*` ends with the paragraph `**Delegated ruling, 2026-12-22, Cowork review`. Anything else: stop.
+
+**1. Review (`0069` item 4).** Read `decisions/proposed/0083` (all, above all (a), (c), (d) and the ruling at the end), `0069` items 2 to 4, `0077` rulings of 2026-12-18 to 2026-12-20 with their reviewer lines, `0034`, and `scripts/nightly_cycle.py` l. 179 to 239. Check: (a) the basis holds against the code (spot-check at least rows 3, 4, 14 and 21 of the table, and F1); (b) nothing in (d) 1 to 3 decides an item of `0069` item 2; (c) "numbers it can move" is right. Write one line under the ruling: `Reviewer (Claude Code, opus, HANDOFF task 126, <date>): agree | disagree -- <why, one or two sentences>`. **If you disagree:** do not build. Commit the records with the line and a receipt that states both positions, push, and stop: Cowork sends the disagreement to the owner (`0069` item 4).
+
+**2. Build** (only after an agreeing line).
+- `nightly_cycle.py`: record triage's `blocked:data` rows **before** the ready loop (today l. 224 to 236, after it), so a loud stop in the loop cannot lose them. Their content is unchanged (same `status`, `killed_by`, fields). `except ExperimentBlocked` stays the only catch.
+- `experiment.py`: `run_experiment` adds `notes` to `result.artifacts` as a one-column frame of the module's `SignalScores.notes`, flattened to `key -> count` (counts only; a nested dict flattened with `.` in its key). No metric is added.
+
+**3. Tests** (synthetic inputs; a planted module through `modules=`, as `tests/test_signals_contract.py` does):
+- T1 a coding error is never recorded as a data condition: a planted module raising `ValueError("bug")` (and one raising `KeyError`) through `nightly_cycle.main` on a synthetic snapshot: `main` raises the same exception; the store holds no `runs` row and no `hypothesis_transitions` row for that hypothesis, of any `blocked:*` status.
+- T2 `HoldoutViolation` raised by a planted module propagates out of `main`; no row is written for that hypothesis.
+- T3 a planted module returning a scores frame NaN in every cell: `run_experiment` completes (status `completed`), every view is zero, and the `notes` artifact holds the module's counts. **If it does not complete, stop** and report what raised (`0083` (a), the unverified line).
+- T4 recording order: a cycle with one `blocked:data` hypothesis and one ready hypothesis whose planted module raises: after `main` raises, the `blocked:data` row is in the store.
+- T5 `test_every_blocked_status_is_distinct_and_specific` unchanged and passing (still three statuses).
+- T6 a planted module whose scores are NaN on its first 52 dates: completed, no exception, `notes` artifact present.
+
+**4. Gate.** `make lint` clean; `scripts/unattended.sh check-scoped` rc 0. Report its tier, runtime and slow files left out.
+
+**5. Commit, receipt, push.** One commit (code, tests, the reviewer line, Cowork's pending records) citing `HANDOFF task 126, decisions/proposed/0083`. Receipt: the reviewer line verbatim, files, tests, the gate, choices the text did not settle. Then `git push origin main` (report the range it prints).
+
+**Stop conditions:** step 0 differs; the reviewer disagrees (step 1); T3 does not complete; an existing test changes expectation other than by the recording order (report which and why; a test that pinned the old order is a test fix under `0062` item 8 only if its meaning is unchanged); any check is not rc 0; a task-named command is denied; the push is rejected.
+
+**Not in this task:** `signal_availability`; `romano_wolf`; `killed_by` of `blocked:data`; any change to the gate or to `m`; a new status; the M8 guard of `0077` 2026-12-20 (it stays); moving `0083` out of `proposed/`.
+
+Expected (a guess): 45 to 90 minutes, $3 to $6 on Opus; `check-scoped` reaches the slow tests of `test_scripts.py` and `test_experiment.py`, so likely tier FULL (about 10 minutes).
+
+### 127. The FRED point-in-time loader (M4), part 2: `FredLoader.load_macro`, the ALFRED pull script, synthetic tests; no pull; then push
+
+Added 2026-12-22 by Cowork from `decisions/proposed/0082` section (g) (HANDOFF task 122), as written there; the owner ruled 0082 (e) as recommended on 2026-12-21 17:11 ET, so (e) 3 is "refuse option (ii)" and this text stands unchanged. **WRITTEN, NOT released. Waits on:** the owner's metadata check of `0082` (f) (his to run; the record's status line says part 2 waits on it). Once its result is recorded in `0082`, the next review releases it: `push=yes by=cowork model=sonnet`. If (f) shows `VIXCLS` with more than one vintage, the review first amends (b)'s `VIXCLS` line before releasing. Written by Cowork under decisions/0067 and 0069.
+
+Lane 2: `src/signal_lab/loaders/fred.py`, `scripts/fred_alfred_pull.py`, `build.mk` (one target, `fred-alfred-pull`, the owner runs it), `data/requests/fred_alfred_request.txt` (the four ids of 0082 (a)), `tests/test_fred_loader.py`. **Nothing under `params/`, `vetoes/`, `hypotheses/` or `SUBSTRATE.md`; `signal_inputs.py`'s `fred` stays `None`. No call to FRED or ALFRED; every test uses a fake opener. No worker command names a path under the raw data root or the snapshots, nor the secrets file.** Where the text does not settle a build choice outside `decisions/0069` item 2, choose, state the basis in the receipt, and go on.
+
+**0. Check.** `git status --short` shows at most ` M HANDOFF.md`, ` M OWNER-QUEUE.md` and files under `decisions/`; commit them with this task's receipt. `decisions/proposed/0082` is in history and records the (f) result. Anything else: stop.
+
+**1. Read:** `decisions/proposed/0082` (sections (b) to (d) are the specification; the owner ruling at the end), `src/signal_lab/loaders/fred.py`, `base.py`, `jpmaqs.py`, `holdout.py`, `scripts/fetch_fred_baa10y.py`, `scripts/jpmaqs_pull.py`.
+
+**2. Build** `scripts/fred_alfred_pull.py` and `FredLoader.load_macro` / `load_macro_with_counts` as 0082 (c) states, with the nine refusals. The pull script refuses to run without `FRED_API_KEY` and is never run by this task.
+
+**3. Tests:** the fourteen of 0082 (d). The first must fail if `knowledge_date` is keyed on `date`: show it by a one-line local edit that keys it so, run that one test (it fails), and edit it back; say so in the receipt.
+
+**4. Gate:** `make lint`; `scripts/unattended.sh check-scoped` rc 0.
+
+**5. Review** (`0069` item 4): the receipt carries a reviewer's line on 0082's delegated choices (no constructed knowledge date; `VIXCLS` by observation, conditional; `period_may_follow_knowledge` off; the raw layout), from a fresh Opus session reading 0082 and the diff, or names the review as pending for Cowork to release.
+
+**6. Commit, receipt, push.** One commit citing `HANDOFF task 127` and `decisions/proposed/0082`. Receipt: files, refusals, tests, the gate's tier and time, choices the text did not settle. Then `git push origin main` (report the range it prints).
+
+**Stop conditions:** step 0 differs; a test needs a vendor file, a key or the network; a task-named command is denied; the push is rejected.
+
+**Not in this task:** the pull; the metadata check; any params change; wiring `fred` into `signal_inputs.py`; `H-2026-0008`'s module or any edit of it; opening the search.
+
+Expected (a guess): 45 to 90 minutes, $2 to $5 on Sonnet.
+
 ---
 
 ## Not queued yet, and what each is waiting on
@@ -7941,6 +8001,16 @@ run would have said.
 
 ## Done
 
+### 2026-12-22 -- task 126: done; the reviewer agrees with Cowork's `0083` ruling; triage's `blocked:data` rows are recorded before the ready loop; a completed run carries a `notes` artifact; T1 to T6; `check-scoped` rc 0; pushed (see the push line) (Claude Code, opus, nightly 2026-12-22T09:25)
+- **Step 0 held:** `date` 09:17 EST; `git status --short` showed exactly ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/proposed/0083-...` (committed here); HEAD `4874b6e`; `0083` ends with the `**Delegated ruling, 2026-12-22, Cowork review` paragraph (and its "Not ruled here" and "Review pending" lines).
+- **Reviewer line (verbatim, under the ruling in `decisions/proposed/0083`):** Reviewer (Claude Code, opus, HANDOFF task 126, 2026-12-22): agree -- rows 3 (`trend.py` l. 72 to 74), 4 (`HoldoutViolation(Exception)`, `holdout.py` l. 24; `experiment.py` l. 215, 224), 14 (`RawPullMissing(FileNotFoundError)`, not an `ExperimentBlocked`), 21 (`phase2_inputs.py` l. 281 via `rule.reports`, `experiment.py` l. 384) and F1 (`nightly_cycle.py` l. 187 catches `ExperimentBlocked` only; the `blocked:data` loop at l. 224 runs after the ready loop) hold against the code at `4874b6e`; option (i) adds no status, moves nothing in or out of `m` and touches no veto or veto input, so nothing in `0069` item 2 is decided, and "numbers it can move: none" is right apart from the within-cycle row order the ruling already names (the `notes` artifact is a new artifact, not a metric).
+- **Files:** `scripts/nightly_cycle.py` (the `blocked:data` loop moved, unchanged, before the ready loop; `except ExperimentBlocked` still the only catch), `src/signal_lab/harness/experiment.py` (`notes_frame`, `_flatten_notes`; `run_experiment` sets `result.artifacts["notes"]`; no metric), `tests/test_signals_contract.py` (`module_of` takes `notes=`; T1 to T4, T6 and a flattening test), `decisions/proposed/0083-...` (the reviewer line; the record stays in `proposed/`). `tests/test_scripts.py` and `tests/test_experiment.py` not edited. No existing test changed expectation.
+- **Tests:** T1 `test_a_coding_error_is_never_recorded_as_a_data_condition` (`ValueError("bug")`, `KeyError`: `main` re-raises the same object, no `runs` and no `hypothesis_transitions` row for it); T2 `test_a_holdout_violation_from_a_module_propagates`; T3 `test_a_signal_nan_in_every_cell_completes_with_zero_views` (slow): **completes**, status `completed`, `notes` artifact holds the counts, no `notes` metric; T4 `test_blocked_data_rows_survive_a_loud_stop_in_the_ready_loop` (row present, `killed_by` still `coverage`); T5 `test_every_blocked_status_is_distinct_and_specific` unchanged and passing; T6 `test_a_burn_in_of_52_nan_dates_completes` (slow); plus `test_notes_are_flattened_to_counts`.
+- **Gate:** `make lint` clean (after one `ruff format` fix of my own line). `scripts/unattended.sh check-scoped` rc 0 (482 s, tier SCOPED, 1324 passed, 48 deselected; holdout 24 passed; slow files left out: test_audit, test_engine, test_measurement_estimators, test_measurement_fidelity, test_multiple_testing; load 1.58 at start, 2.56 at end).
+- **Choices the text did not settle:** (1) **T3's "every view is zero" holds only where `sigma` is known.** On the dates of `sigma`'s warm-up the view is NaN, because `alpha.cross_sectional_views` gives `v = scale * sigma * zc` and NaN times 0 is NaN; an honest planted signal has NaN views on exactly the same dates. The test pins that (same NaN mask as the honest rule; every other view 0.0). The run completes either way, so T3's stop does not fire. (2) The cycle tests plant the module with `monkeypatch.setitem(ex.SIGNAL_MODULES, ...)` (reverted after each test), not `modules=`, because `nightly_cycle.main` takes no `modules`; they also monkeypatch `HypothesisRegistry.triage` (to hand the planted hypotheses), `ex.resolve_phase2_inputs` (to the synthetic `wired_inputs`, so no loader is called) and `signal_lab.params.get_params` (to the fixture's params). (3) The cycle tests live in `tests/test_signals_contract.py`, where the `wired_inputs` fixture is, rather than `tests/test_scripts.py`. (4) `notes_frame` raises `ValueError` ("counts only") on a non-numeric or boolean leaf, enforcing the contract's "counts only" loudly rather than dropping it; neither real module puts one there. An empty `notes` gives an empty `count` column of `int64`. (5) The frame is indexed by `key` and the store's `write_artifact` writes it as two columns, `key` and `count`.
+- Nothing under `data/`, `params/`, `vetoes/`, `SUBSTRATE.md`, `signals/growth.py` or `signals/trend.py` touched; no real-data run.
+- **Cowork must check first:** choice (1), that NaN views on `sigma`'s warm-up are the rule's existing behaviour for every signal and not something `0083` (a) meant to exclude. Column of `decisions/0062` item 8: not a stop.
+
 ### 2026-12-21 -- task 125: done; params v0.11.4 applied by `git am`; `scripts/bbg_pull.py`, `loaders/bbg_pulled.py`, `scripts/bbg_compare.py`, three `make` targets and their tests built; no install, no connection, no pull, no vendor file touched; `check-scoped` rc 0; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T17:33)
 - **Step 0 held:** `date` 17:47 EST; 124's receipt in `## Done`; status was ` M HANDOFF.md`, ` M data/jpmaqs/request.txt`, ` M decisions/proposed/0080-...`; `params_version` read `0.11.3`; no `scripts/bbg_pull.py`; the patch file present.
 - **Step 1:** `git mv` of `0080` out of `proposed/` and one records commit `956f6d9`.
@@ -7953,6 +8023,7 @@ run would have said.
 - **Not tested here:** the real `blpapi` element API (the fake follows my reading of it); the first real `--dry-run` once a request is approved: `make bbg-pull-dry REQUEST=<id>`.
 - **Cowork must check first:** choice (4) and the install line before the owner's first pull. Column of `decisions/0062` item 8: not a stop.
 - **Push line:** `git push origin main` printed `f203535..ed81e61` (fast-forward; it carries the records commit, the patch, the build and this receipt); this line's commit is local only.
+- Update (Cowork review, 2026-12-22 morning): choices (1) to (7) accepted. (4) checked against Bloomberg's own documentation: `blpapi.Event.RESPONSE = 5`, `PARTIAL_RESPONSE = 6`, `TIMEOUT = 10` in the Python SDK (bloomberg.github.io/blpapi-docs/python, 3.13 and 3.20) and the C++ `Event::EventType` (3.22); the constants are right. The install line matches Bloomberg's API Library page (`python -m pip install --index-url=https://blpapi.bloomberg.com/repository/releases/python/simple/ blpapi`; Python 3.8 or later); `uv pip install` into the project's venv is the same index. Caution for the owner: `uv run` syncs inexactly and keeps a package it did not install, but an exact `uv sync` removes it, so reinstall after any exact sync. (5) follows `0080`'s first-use paragraph (the long layout `date,ticker,field,value`); the Excel copy must be saved as CSV. (7) departs from `0080` (b) ("the record's path"): accepted, because a record's path changes when it leaves `proposed/` (as `0080` did in this task) and its numbered file name does not. The real `blpapi` element API is untested until the owner's first `make bbg-pull-dry`.
 
 ### 2026-12-21 -- task 124: done; `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md` written (no code, no data, no run); pushed (see the push line) (Claude Code, opus, nightly 2026-12-21T16:50)
 - **Step 0 held:** `date` 16:47 EST; task 123's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line, the 16:50 note and the update line under 123, committed with this receipt); no `decisions/0083-*` or `decisions/proposed/0083-*` existed.
@@ -7965,6 +8036,7 @@ run would have said.
 - **Gate:** `scripts/unattended.sh check` rc 0 (247 s, `make check`, load 0.06 at start, 1.53 at end). `make check` is `CLAUDE.md`'s bar for a commit touching only `HANDOFF.md` and `decisions/`.
 - **Cowork must check first:** F4. On today's code no registered run can pass all nine vetoes, because `coverage` and `multiple_testing` get no input from `run_experiment`. That is not a fault of this task, but M8 cannot produce a candidate until (d) 4a and the gate's wiring are ruled and built. Column of `decisions/0062` item 8: not a stop.
 - **Push line:** `git push origin main` printed `c451f7b..f203535` (fast-forward; it carries `aba5049` and the record and receipt `f203535`); this line's commit is local only.
+- Update (Cowork review, 2026-12-22 morning): choices (1) to (4) accepted; (iv) is a fair reading of the code's NaN contract, and naming F3 and F4 without fixing them keeps the task in its lane. Section (d) 1 to 3 ruled by Cowork as a delegated ruling (end of `decisions/proposed/0083`; review pending, task 126). F4 and (d) 4a to 4c are the owner's (OWNER-QUEUE L49).
 
 ### 2026-12-21 -- task 123: done; the probe report reads every pull, lists exact grades and has section (e), the 5-year real-yield rebuild; `make jpmaqs-probe REQUEST=<file>`; 7 new tests; `check-scoped` rc 0; report run rc 0 and committed; pushed (see the push line) (Claude Code, sonnet, nightly 2026-12-21T16:00)
 - **Step 0 held:** `date` 16:02 EST; task 122's receipt is in `## Done`; `git status --short` showed exactly ` M HANDOFF.md` (the release line and note, committed with this receipt); `make -n jpmaqs-probe-report` printed the report command.

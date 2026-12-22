@@ -176,7 +176,27 @@ def main(argv=None) -> int:
         print("  tagged 'validation'; excluded from the leaderboard")
         recorded += 1
 
+    # --- blocked hypotheses are recorded too, so the digest can show them ----
+    # Before the ready loop (decisions/proposed/0083 (d) 1, delegated ruling of 2026-12-22,
+    # HANDOFF task 126): any exception other than ExperimentBlocked stops the cycle loudly,
+    # and recording these first means that stop cannot lose them.
+    for hyp, _check, _request in triage["blocked"]:
+        run_id = new_run_id(suffix=hyp.id)
+        store.record_run(
+            run_id,
+            status="blocked:data",
+            killed_by="coverage",
+            hypothesis_id=hyp.id,
+            family=hyp.family,
+            data_snapshot_hash=snapshot.data_snapshot_hash,
+            seed=args.seed,
+            params=params,
+        )
+        recorded += 1
+
     # --- run each ready hypothesis -------------------------------------------
+    # Only ExperimentBlocked is caught: every other exception (a coding error, HoldoutViolation)
+    # propagates and stops the cycle (decisions/proposed/0083 (d) 1 and 2).
     panel = benchmark = None
     for hyp in triage["ready"]:
         run_id = new_run_id(suffix=hyp.id)
@@ -218,21 +238,6 @@ def main(argv=None) -> int:
             print(f"  {hyp.id}: killed by {failure} — {verdicts[failure].detail}")
         else:
             print(f"  {hyp.id}: survived all {len(verdicts)} vetoes")
-        recorded += 1
-
-    # --- blocked hypotheses are recorded too, so the digest can show them ----
-    for hyp, _check, _request in triage["blocked"]:
-        run_id = new_run_id(suffix=hyp.id)
-        store.record_run(
-            run_id,
-            status="blocked:data",
-            killed_by="coverage",
-            hypothesis_id=hyp.id,
-            family=hyp.family,
-            data_snapshot_hash=snapshot.data_snapshot_hash,
-            seed=args.seed,
-            params=params,
-        )
         recorded += 1
 
     print(f"recorded {recorded} run(s) into {store.db_path}")
