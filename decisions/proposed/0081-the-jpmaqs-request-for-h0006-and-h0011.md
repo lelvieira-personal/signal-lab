@@ -65,3 +65,6 @@ Any series' use in a signal; H-2026-0006's construction; whether the rebuild pas
 - **The Bloomberg pull is approved** (a new pull, `decisions/0069` item 2): 5-year nominal yield for the four markets, 1997-01-01 to 2019-12-31, through Excel (`decisions/0071` option (c)), run by the owner.
 - **The JPMaQS list is approved:** 23 tickers appended to `data/jpmaqs/request.txt` (names only; no pull). The owner runs `make jpmaqs-pull`.
 - **Still open:** H-2026-0006's stated 6-month construction from `PI` (the owner's, after the pull, `decisions/0077`); the edits to both hypotheses' `data_required` (after the pull).
+
+**JPMaQS pull run by the owner, 2026-12-22 16:38 ET:** `P-20261222T213801Z`, 287359 rows, 49 tickers (26 held plus the 23 approved), real_date 1990-01-01 to 2019-12-31, as the script printed. Recorded by Claude (chat). Processing is HANDOFF task 129.
+**Bloomberg leg, 2026-12-22:** the owner is moving from Excel to the lab's puller (`decisions/0080`). Tickers `GT5 Govt`, `GTDEM5Y Govt`, `GTGBP5Y Govt`, `GTJPY5Y Govt` (ASKB and his BDH test: `YLD_YTM_MID` returns from early 1995). Requests `BBG-2026-0001` (Germany, pulled both ways for the first-use check) and `BBG-2026-0002` (US, UK, Japan) written; not yet approved.

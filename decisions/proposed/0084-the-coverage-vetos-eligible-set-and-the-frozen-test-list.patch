@@ -1,0 +1,184 @@
+--- a/SUBSTRATE.md
++++ b/SUBSTRATE.md
+@@ -581,7 +581,7 @@
+ | cash | max weight ≤ 20% |
+ | risk_calibration | worst annual bias statistic ≤ 1.72 — the p99 under a correctly specified model (`scripts/bias_map.py`, `decisions/0030`) |
+ | positions | ≤ 30 non-zero |
+-| coverage | signal available for ≥ 80% of the estimation universe on ≥ 90% of dates |
++| coverage | signal available for ≥ 80% of the estimation-universe series the hypothesis can act on, fixed at registration, on ≥ 90% of dates (`decisions/0084`) |
+ | lookahead | bitemporal check passes: no observation used before its knowledge date, and no estimated parameter fitted on data unavailable when it is used |
+ | frequency | no series contributes returns before its true daily start |
+ | seed_stability | IR range across resampling seeds ≤ 0.15 |
+@@ -600,6 +600,16 @@
+ Portfolio vetoes do not apply to a measurement hypothesis, which produces no
+ portfolio; they are recorded as `not_applicable` rather than passed
+ (`decisions/0016`).
++
++**`coverage` is measured over the series a hypothesis can act on**
++(`decisions/0084`, owner, 2026-12-22): the estimation-universe series (§5.2)
++that form a group on its target axis and inside its scope (§6), fixed when the
++hypothesis is registered and not changed after. A series outside that set
++neither helps nor hurts the 80%: a region signal is not failed for the bonds it
++never reaches, and is not credited for a series it cannot move. A series in the
++set that is absent from the run's availability counts as unavailable. Both
++thresholds are unchanged. A run that does not carry its eligible set fails
++`coverage` as a missing input.
+ 
+ ---
+ 
+--- a/vetoes/rules.py
++++ b/vetoes/rules.py
+@@ -185,33 +185,45 @@
+ 
+ def veto_coverage(ctx: RunContext, params: Params | None = None) -> Verdict:
+     """
+-    Signal available for >= 80% of the estimation universe on >= 90% of dates.
+-
+-    Coverage is measured on the estimation universe (SUBSTRATE section 5.2:
+-    tradable-only series are never used to estimate a signal), so a signal is
+-    not credited for covering instruments it may not learn from.
++    Signal available for >= 80% of the estimation-universe series the hypothesis
++    can act on, on >= 90% of dates (SUBSTRATE section 10, decisions/0084).
++
++    The denominator is `eligible_series`: the series that form a group on the
++    hypothesis's target axis and inside its scope, fixed at registration. It is
++    cut to the estimation universe (SUBSTRATE section 5.2: tradable-only series
++    are never used to estimate a signal), so a signal is not credited for
++    covering instruments it may not learn from. A series outside the set neither
++    helps nor hurts. A series in the set that is absent from the availability
++    frame counts as unavailable: the set is fixed, so a missing column is a gap,
++    not a smaller denominator. No eligible set, or an empty one, fails closed.
+     """
+     p = _p(params)
+     min_universe = float(p.require("vetoes.coverage.min_universe_fraction"))
+     min_dates = float(p.require("vetoes.coverage.min_date_fraction"))
+     try:
+         avail = ctx.require("signal_availability")
++        eligible = list(ctx.require("eligible_series"))
+     except MissingInput as exc:
+         return _missing("coverage", exc)
+ 
+-    universe = ctx.estimation_universe or list(avail.columns)
+-    cols = [c for c in universe if c in avail.columns]
++    estimation = set(ctx.estimation_universe) if ctx.estimation_universe else None
++    cols = list(dict.fromkeys(c for c in eligible if estimation is None or c in estimation))
+     if not cols:
+-        return _missing("coverage", MissingInput("estimation_universe not present in availability"))
+-
+-    per_date = avail[cols].astype(bool).mean(axis=1)
++        return _missing(
++            "coverage", MissingInput("eligible_series holds no estimation-universe series")
++        )
++
++    frame = avail.reindex(columns=cols, fill_value=False).astype(bool)
++    per_date = frame.mean(axis=1)
+     date_fraction = float((per_date >= min_universe).mean())
++    absent = sum(c not in avail.columns for c in cols)
+     return Verdict(
+         passed=date_fraction >= min_dates,
+         veto="coverage",
+         detail=(
+-            f"signal covered >= {min_universe:.0%} of {len(cols)} estimation series on "
+-            f"{date_fraction:.1%} of dates, needs {min_dates:.0%}"
++            f"signal covered >= {min_universe:.0%} of {len(cols)} eligible estimation series "
++            f"on {date_fraction:.1%} of dates, needs {min_dates:.0%}"
++            + (f" ({absent} eligible series absent from availability)" if absent else "")
+         ),
+     )
+ 
+--- a/src/signal_lab/harness/run_context.py
++++ b/src/signal_lab/harness/run_context.py
+@@ -57,6 +57,10 @@
+     # --- data-integrity inputs ---
+     signal_availability: pd.DataFrame | None = None  # dates x series, bool
+     estimation_universe: list[str] = field(default_factory=list)
++    # The series the hypothesis can act on (those that form a group on its target axis and
++    # inside its scope), fixed at registration: `coverage`'s denominator (decisions/0084).
++    # None or empty: `coverage` fails as a missing input.
++    eligible_series: list[str] | None = None
+     observation_usage: pd.DataFrame | None = None  # knowledge_date, used_on_date, ...
+     # Estimated parameters (today the exposure matrix's loadings): fitted_through, used_on_date,
+     # one row per instrument and rebalance. `lookahead`'s second half (decisions/0055).
+--- a/tests/test_vetoes.py
++++ b/tests/test_vetoes.py
+@@ -240,17 +240,22 @@
+     return frame
+ 
+ 
++def covered(frame: pd.DataFrame, **kw) -> RunContext:
++    """A context whose eligible set is every column of `frame` (decisions/0084)."""
++    return ctx(signal_availability=frame, eligible_series=list(frame.columns), **kw)
++
++
+ def test_coverage_passes_fails_and_boundary(params):
+-    good = ctx(signal_availability=availability(0.95, 0.97))
++    good = covered(availability(0.95, 0.97))
+     assert veto_coverage(good, params).passed
+ 
+-    thin_universe = ctx(signal_availability=availability(0.60, 1.00))
++    thin_universe = covered(availability(0.60, 1.00))
+     assert not veto_coverage(thin_universe, params).passed
+ 
+-    thin_dates = ctx(signal_availability=availability(0.95, 0.70))
++    thin_dates = covered(availability(0.95, 0.70))
+     assert not veto_coverage(thin_dates, params).passed
+ 
+-    boundary = ctx(signal_availability=availability(0.80, 0.90))
++    boundary = covered(availability(0.80, 0.90))
+     assert veto_coverage(boundary, params).passed, "80% of universe on 90% of dates must pass"
+ 
+ 
+@@ -265,12 +270,44 @@
+     frame = pd.DataFrame(False, index=pd.bdate_range("2010-01-04", periods=100), columns=cols)
+     frame.loc[:, tradable] = True
+     frame.loc[:, estimation[:4]] = True
+-    c = ctx(signal_availability=frame, estimation_universe=estimation)
++    c = covered(frame, estimation_universe=estimation)
+     assert not veto_coverage(c, params).passed
+ 
+ 
+ def test_coverage_without_input_fails_closed(params):
+     assert not veto_coverage(ctx(), params).passed
++
++
++def test_coverage_without_an_eligible_set_fails_closed(params):
++    """decisions/0084: availability alone is not enough; the denominator is fixed at
++    registration, and a run that does not carry it is unmeasured."""
++    frame = availability(1.00, 1.00)
++    assert not veto_coverage(ctx(signal_availability=frame), params).passed
++    empty = ctx(signal_availability=frame, eligible_series=[])
++    assert not veto_coverage(empty, params).passed
++
++
++def test_coverage_is_measured_over_the_eligible_set_only(params):
++    """A series outside the eligible set neither helps nor hurts (decisions/0084): ten
++    eligible series all covered pass with forty others uncovered, and forty others covered
++    do not rescue ten eligible series of which only half are covered."""
++    frame = availability(0.20, 1.00)  # S0..S9 covered on every date, S10..S49 never
++    eligible = [f"S{i}" for i in range(10)]
++    assert veto_coverage(ctx(signal_availability=frame, eligible_series=eligible), params).passed
++
++    flipped = ~frame
++    flipped.loc[:, [f"S{i}" for i in range(5)]] = True
++    c = ctx(signal_availability=flipped, eligible_series=eligible)
++    assert not veto_coverage(c, params).passed
++
++
++def test_an_eligible_series_absent_from_availability_counts_as_unavailable(params):
++    """The set is fixed, so a missing column is a gap, not a smaller denominator."""
++    frame = availability(1.00, 1.00, n_series=7)  # S0..S6 covered on every date
++    eligible = [f"S{i}" for i in range(10)]  # S7..S9 have no column: 7 of 10 < 80%
++    v = veto_coverage(ctx(signal_availability=frame, eligible_series=eligible), params)
++    assert not v.passed
++    assert "3 eligible series absent" in v.detail
+ 
+ 
+ # --- 5. lookahead ------------------------------------------------------------
+@@ -634,6 +671,7 @@
+         te_ex_ante=pd.Series(EX_ANTE, index=CAL_DATES),
+         weights=weights_with(25),
+         signal_availability=availability(0.95, 0.97),
++        eligible_series=[f"S{i}" for i in range(50)],
+         estimation_universe=None,
+         observation_usage=pd.DataFrame(
+             {

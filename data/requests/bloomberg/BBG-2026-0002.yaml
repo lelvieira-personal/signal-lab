@@ -1,0 +1,16 @@
+request_id: BBG-2026-0002
+purpose: >
+  US, UK and Japan 5-year nominal government yields, H-2026-0011 bond leg (decisions/proposed/0081).
+request_type: HistoricalDataRequest
+securities:
+  - "GT5 Govt"
+  - "GTGBP5Y Govt"
+  - "GTJPY5Y Govt"
+fields:
+  - YLD_YTM_MID
+start_date: "1997-01-01"
+end_date: "2019-12-31"
+periodicity: DAILY
+non_trading_day_fill: ACTIVE_DAYS_ONLY
+overrides: []
+currency: null

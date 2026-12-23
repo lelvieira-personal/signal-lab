@@ -19,15 +19,6 @@ should stay quiet until its trigger fires.
 
 ## Live — actionable now
 
-### L49. Three M8 questions from `decisions/proposed/0083` (d) 4: the `coverage` veto's input, who counts in the search's `m`, and `killed_by` on a `blocked:data` row — LIVE 2026-12-22
-Added 2026-12-22 by Cowork (morning review), from task 124's record. All three are reserved (`0069` item 2: every veto and the multiple-testing gate; anything that changes what a verdict means once the search is open). Options and a recommendation for each are in `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md`, section (d) item 4 (about line 127); the facts behind them are F3 to F5 in section (b) (about line 65).
-**Why it is live now, not at M8:** F4. On today's code the `coverage` veto and the `multiple_testing` veto get no input on a registered run (`signal_availability` and `romano_wolf` are never set), and `params/vetoes.yaml` fails a missing input. So no registered run can pass all nine vetoes, and M8 cannot produce a candidate until 4a and 4b are ruled and built.
-- **4a.** What "available" means for a grouped signal on the estimation universe. Recommendation (a): a series is available at `t` when its region's group score is not NaN.
-- **4b.** Does a hypothesis that is blocked, or vetoed before `multiple_testing`, count in `m`? Recommendation: yes, every hypothesis released for the search counts; one that cannot produce a statistic holds its family.
-- **4c.** `killed_by = "coverage"` on a `blocked:data` row reads as a coverage failure in the digest and leaderboard. Recommendation: `"data"`. If you call it clerical, Cowork rules it.
-Cowork ruled the delegated part, (d) 1 to 3 (option (i): loud stops, no new status), on 2026-12-22, review pending (HANDOFF task 126). Your answers here do not block task 126.
-
-
 ---
 
 ## Blocked — waiting on a measurement
@@ -217,6 +208,15 @@ directory that gets cloned and archived. Hygiene, owner's call.
 ---
 
 ## Closed
+
+### L49. Three M8 questions from `decisions/proposed/0083` (d) 4: the `coverage` veto's input, who counts in the search's `m`, and `killed_by` on a `blocked:data` row — CLOSED 2026-12-22
+**Ruled 2026-12-22 16:30 ET (owner, chat):** "4a eligible set, 4b freeze the list, 4c data." Recorded in `decisions/proposed/0083` (last paragraph). Not yet built; 4a's SUBSTRATE and `vetoes/` patch comes back to the owner.
+Added 2026-12-22 by Cowork (morning review), from task 124's record. All three are reserved (`0069` item 2: every veto and the multiple-testing gate; anything that changes what a verdict means once the search is open). Options and a recommendation for each are in `decisions/proposed/0083-how-a-signal-modules-refusal-is-recorded.md`, section (d) item 4 (about line 127); the facts behind them are F3 to F5 in section (b) (about line 65).
+**Why it is live now, not at M8:** F4. On today's code the `coverage` veto and the `multiple_testing` veto get no input on a registered run (`signal_availability` and `romano_wolf` are never set), and `params/vetoes.yaml` fails a missing input. So no registered run can pass all nine vetoes, and M8 cannot produce a candidate until 4a and 4b are ruled and built.
+- **4a.** What "available" means for a grouped signal on the estimation universe. Recommendation (a): a series is available at `t` when its region's group score is not NaN.
+- **4b.** Does a hypothesis that is blocked, or vetoed before `multiple_testing`, count in `m`? Recommendation: yes, every hypothesis released for the search counts; one that cannot produce a statistic holds its family.
+- **4c.** `killed_by = "coverage"` on a `blocked:data` row reads as a coverage failure in the digest and leaderboard. Recommendation: `"data"`. If you call it clerical, Cowork rules it.
+Cowork ruled the delegated part, (d) 1 to 3 (option (i): loud stops, no new status), on 2026-12-22, review pending (HANDOFF task 126). Your answers here do not block task 126.
 
 ### L47. H-2026-0006's data pull: commodity terms of trade for the other regions (`decisions/0077` owner ruling of 2026-12-07 08:44, item 3) — CLOSED 2026-12-21 (request approved and written; `decisions/proposed/0081`)
 Added 2026-12-17 by Claude (chat), so that a ruled pull is not lost. The owner ruled (b) then (c): pull CTOT for the US, euro area, UK, Japan, China, Korea and India, then re-register with a stated construction. A new data pull is the owner's (`0069` item 2). Blocks H-2026-0006 only.

@@ -1,6 +1,6 @@
 # 0082 -- The FRED point-in-time loader (M4), part 1: its specification
 
-**Status:** section (e) RULED by the owner, 2026-12-21 17:11 ET, as recommended (last paragraph); part 2 waits on the metadata check of (f), and item 4 stays open until then. As written: PROPOSED by Claude Code (HANDOFF task 122). Delegated build choices are marked **Build choice** with their basis (`decisions/0069` item 3); the items reserved to the owner (`0069` item 2) are collected in section (e), each with a recommendation. Nothing here is applied.
+**Status:** section (e) RULED by the owner, 2026-12-21 17:11 ET, as recommended (last paragraph); the metadata check of (f) ran 2026-12-22; item 4 RULED the same day: H-2026-0008 is parked and part 2 (task 127) is held (last paragraph). As written: PROPOSED by Claude Code (HANDOFF task 122). Delegated build choices are marked **Build choice** with their basis (`decisions/0069` item 3); the items reserved to the owner (`0069` item 2) are collected in section (e), each with a recommendation. Nothing here is applied.
 
 Written 2026-12-21 by Claude Code (opus, nightly, HANDOFF task 122). **No code. No call to FRED or ALFRED. No pull.** No vendor file, snapshot or secrets file was opened to write it. Of `data/universe/fred_coverage.csv` only the dates, statuses and counts of the four rows below were read.
 
@@ -193,3 +193,14 @@ done
 3. Option (ii) is refused: the loader constructs no knowledge date.
 4. How `H-2026-0008` runs is decided after (f). Not ruled here.
 5. No `params/` change.
+
+**Result of the metadata check (f), run by the owner, 2026-12-22 16:38 ET** (vintages before 2020; dates and counts only). Recorded by Claude (chat).
+- `VIXCLS`: 2258 vintages, first 2010-11-22, last 2019-12-31.
+- `NFCI`: 448 vintages, first 2011-05-25, last 2019-12-26.
+- `ANFCI`: 448 vintages, first 2011-05-25, last 2019-12-26.
+- `STLFSI4`: HTTP 400. Claude's reading: no vintage before 2020 (ALFRED's series page shows a first real-time date of 2022-11-10).
+
+**Owner ruling, 2026-12-22 16:45 ET (chat, linked session): "Agree with recommendations about the other points."** The recommendation put to him: park `H-2026-0008`, and do not build the FRED loader yet. Recorded by Claude (chat).
+- Item 4: `H-2026-0008` is parked. It cannot run as registered. No replacement is registered. The hypothesis file is not edited.
+- HANDOFF task 127 is held: **do not release it** without a new owner instruction. Only `H-2026-0008` needs it.
+- **To fix before any FRED build:** (b)'s condition on `VIXCLS` ("more than one vintage") does not detect revisions, because a daily series gains a vintage with each release. Applied as written it would drop `VIXCLS` before 2010-11-22. The test needs to compare values for the same date across vintages.

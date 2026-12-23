@@ -179,13 +179,16 @@ def main(argv=None) -> int:
     # --- blocked hypotheses are recorded too, so the digest can show them ----
     # Before the ready loop (decisions/proposed/0083 (d) 1, delegated ruling of 2026-12-22,
     # HANDOFF task 126): any exception other than ExperimentBlocked stops the cycle loudly,
-    # and recording these first means that stop cannot lose them.
+    # and recording these first means that stop cannot lose them. killed_by is "data", the
+    # status without its prefix like every other blocked:* row, not "coverage": a series the
+    # lab does not hold is not a coverage-veto failure (decisions/proposed/0083 (d) 4c, owner
+    # ruling of 2026-12-22; HANDOFF task 128).
     for hyp, _check, _request in triage["blocked"]:
         run_id = new_run_id(suffix=hyp.id)
         store.record_run(
             run_id,
             status="blocked:data",
-            killed_by="coverage",
+            killed_by="data",
             hypothesis_id=hyp.id,
             family=hyp.family,
             data_snapshot_hash=snapshot.data_snapshot_hash,

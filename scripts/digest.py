@@ -21,6 +21,17 @@ from pathlib import Path
 import _bootstrap  # noqa: F401
 
 
+def _stopped_by(row) -> str:
+    """
+    The "Stopped by" cell. A `blocked:data` row was not run because a series it needs is
+    not in the snapshot; no veto stopped it, so the cell says so rather than naming one
+    (decisions/proposed/0083 (d) 4c, owner ruling of 2026-12-22; HANDOFF task 128).
+    """
+    if row.get("status") == "blocked:data":
+        return "not run: data not held (blocked:data; request in data/requests/)"
+    return str(row["killed_by"])
+
+
 def build_digest(store, params, registry, requests_dir: Path) -> str:
     runs = store.list_runs()
     summary = store.summary()
@@ -70,7 +81,7 @@ def build_digest(store, params, registry, requests_dir: Path) -> str:
             for _, r in killed.iterrows():
                 lines.append(
                     f"| `{r['run_id']}` | {r['hypothesis_id'] or ''} | {r['family'] or ''} "
-                    f"| {r['killed_by']} |"
+                    f"| {_stopped_by(r)} |"
                 )
             lines.append("")
 

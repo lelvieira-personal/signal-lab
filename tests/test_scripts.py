@@ -258,6 +258,30 @@ def test_digest_writes_a_markdown_summary(tmp_path, params, store):
     assert "decisions/proposed" in text
 
 
+def test_a_blocked_data_row_does_not_read_as_a_coverage_failure_in_the_digest(
+    tmp_path, params, store
+):
+    """decisions/proposed/0083 (d) 4c, owner ruling of 2026-12-22 (HANDOFF task 128)."""
+    import digest as digest_script
+
+    from signal_lab.harness.hypotheses import HypothesisRegistry
+
+    store.record_run(
+        "R-blocked",
+        status="blocked:data",
+        killed_by="data",
+        hypothesis_id="H-TEST-0099",
+        data_snapshot_hash="h",
+        family="parked",
+        params=params,
+    )
+    registry = HypothesisRegistry(store=store, params=params)
+    text = digest_script.build_digest(store, params, registry, tmp_path)
+    line = next(ln for ln in text.splitlines() if "`R-blocked`" in ln)
+    assert "coverage" not in line.lower()
+    assert "data not held" in line
+
+
 def test_the_committed_universe_is_what_build_universe_produces():
     """
     decisions/0022 made SPBDALB -- a price index, not total return -- not

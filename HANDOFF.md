@@ -85,6 +85,8 @@ one by a line in chat. The pins of item 6 wait for SUBSTRATE v0.14 (task 87).
 
 Nightly-release: 128 @2026-12-22T16:45 by=cowork push=yes model=opus
 
+**Note, 2026-12-22 19:20 ET (Claude, chat; no release). Task 127 is HELD by the owner's ruling of 16:45 ET (`decisions/proposed/0082`, last paragraph): do not release it.** Task 128 stopped only because `git apply --check` is not on the worker's list; Claude ran it on the `0084` patch at 19:16 ET: rc 0, not applied. Part A is committed by Cowork with this note. Still to write: the `0084` record, Part B (a) and (c) to (e); a re-release can drop the worker's `git apply --check`. Task 129 is written, not released.
+
 **Owner instruction, 2026-12-22 (Claude, chat, the owner present). Read before releasing anything.** The computer is off from 21:00 to 08:00 ET every day, and the owner is not commuting with it for now. **No `long` release until Monday 2027-01-11**; short tasks and both reviews continue by day. The morning review moved from 05:30 to 08:41 ET. The 23:00 worker slot cannot run while the computer is off, so do not count it as a missed night. A `poll` run can last up to 5 h: after 16:00 ET, do not release a task that might still be running at 21:00.
 
 **As of 2026-12-22 (16:45 ET, Cowork review, afternoon slot): task 126 done and pushed (run 09:17, Opus, $3.18, rc 0; the push printed `ed81e61..d83c920`; the remote's `main`, read over https at 16:35 ET, is `d83c920`; the push-line commit `540d865` is local only, ahead 1). The reviewer agreed with Cowork's `0083` (d) 1 to 3 ruling; its choices accepted (update line under its receipt). The owner ruled `0083` (d) 4 in chat at 16:30 ET (4a eligible set, 4b freeze the list, 4c data; recorded by the chat session in `0083` and OWNER-QUEUE, uncommitted). Task 128 (build 4c; draft 4a's patch and 4b's specification as `decisions/proposed/0084`; synthetic tests only) WRITTEN and RELEASED on the line above, `model=opus`; its step 0 refuses to start after 18:30 ET (owner instruction above). Task 127 still waits on the owner's `0082` (f) check.** Step 0 of 128: uncommitted ` M HANDOFF.md`, ` M OWNER-QUEUE.md`, ` M decisions/proposed/0083-...`; commit all three with its receipt. Released by Cowork under decisions/0067 and 0069.
@@ -7942,6 +7944,17 @@ Written and released by Cowork under decisions/0067 and 0069. The owner ruled `0
 **Not in this task:** applying the patch; any edit to `SUBSTRATE.md`, `vetoes/` or `params/`; `signal_availability` or `romano_wolf` in code; moving `0083` out of `proposed/` (its 4a is not built); opening the search.
 
 Expected (a guess): 60 to 120 minutes, $4 to $8 on Opus; Part A's `check-scoped` reaches `test_scripts.py`'s slow tests, so likely tier FULL (about 10 minutes).
+
+### 129. Process the JPMaQS pull `P-20261222T213801Z`: macro snapshot, coverage report, and the draft `data_required` edits for `H-2026-0006` and `H-2026-0011`; no signal code; then push
+
+Written 2026-12-22 by Claude (chat) under decisions/0064 and 0069. **NOT released.** Suggested: `push=yes by=cowork model=sonnet`. Lane: the snapshot (written by the repo's script), `results/jpmaqs_coverage.*`, one new record `decisions/proposed/0085-*.md`, this file's receipt. No edit under `params/`, `vetoes/`, `hypotheses/`, `src/` or `SUBSTRATE.md`. Do not open anything under `data/raw/` or `data/snapshots/`; report counts and dates only.
+
+**0. Check.** `git status --short` is empty or shows only records under `decisions/`, `HANDOFF.md` and `OWNER-QUEUE.md`.
+**1.** `make macro-snapshot MACRO_SNAPSHOT=jpmaqs-macro-v2 PULL_ID=P-20261222T213801Z`. If `jpmaqs-macro-v2` exists, stop.
+**2.** `make jpmaqs-coverage MACRO_SNAPSHOT=jpmaqs-macro-v2`. In the receipt: tickers requested, present, with no usable rows, and starting after 2001-01-05.
+**3.** In the `0085` record: for each of the two hypotheses, the `data_required` list the pull now supports, as a fenced diff, not applied; for `H-2026-0006`, the options for building its stated 6-month change from the `PI` series (the owner's choice, `decisions/0077`), with a recommendation. `H-2026-0011`'s bond leg waits on the Bloomberg pulls `BBG-2026-0001` and `0002`.
+**4. Gate:** `scripts/unattended.sh check` rc 0; commit citing this task; `git push origin main`.
+**Stop conditions:** step 0 differs; any command is not rc 0 or is denied; the push is rejected.
 
 ---
 

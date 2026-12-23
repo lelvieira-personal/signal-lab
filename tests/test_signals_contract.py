@@ -490,7 +490,8 @@ def test_blocked_data_rows_survive_a_loud_stop_in_the_ready_loop(
         )
     runs, _ = _rows_for(tmp_path / "runs.db", parked.id)
     assert list(runs["status"]) == ["blocked:data"]
-    assert list(runs["killed_by"]) == ["coverage"], "content unchanged: 0083 (d) 4c is the owner's"
+    # 0083 (d) 4c, owner ruling of 2026-12-22 (HANDOFF task 128): "data", not "coverage".
+    assert list(runs["killed_by"]) == ["data"]
     assert list(runs["family"]) == ["parked"]
     assert len(_rows_for(tmp_path / "runs.db", ready.id)[0]) == 0
 

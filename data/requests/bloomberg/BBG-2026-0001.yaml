@@ -1,0 +1,14 @@
+request_id: BBG-2026-0001
+purpose: >
+  German 5-year nominal government yield, H-2026-0011 bond leg (decisions/proposed/0081); also the first-use check of decisions/0080 (d).
+request_type: HistoricalDataRequest
+securities:
+  - "GTDEM5Y Govt"
+fields:
+  - YLD_YTM_MID
+start_date: "1997-01-01"
+end_date: "2019-12-31"
+periodicity: DAILY
+non_trading_day_fill: ACTIVE_DAYS_ONLY
+overrides: []
+currency: null
