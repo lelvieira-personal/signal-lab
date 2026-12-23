@@ -8064,6 +8064,7 @@ run would have said.
 - One test-only run I tried outside the task (`pytest tests/test_render.py` through `uv run`) was denied. It was not a task-named command; the task's gate covered it.
 - Nothing under `data/raw/`, `data/snapshots/`, `params/`, `vetoes/`, `SUBSTRATE.md`, `hypotheses/` or `signals/` touched; no real-data run.
 - **Cowork must check first:** (e) item 9 (`both` hypotheses cannot be listed until split) and P1 before the owner applies the patch. Column of `decisions/0062` item 8: not a stop.
+- **Push line:** `git push origin main` printed `d83c920..b8ccffc` (fast-forward; it carries `540d865`, `984af9b`, `d152ca9`, `fef707b` and `b8ccffc`); this line's commit is local only.
 
 ### 2026-12-22 -- task 128: STOPPED in Part B (b): `git apply --check` on the patch is denied; Part A built and its gate rc 0, uncommitted; not pushed (Claude Code, opus, nightly 2026-12-22T16:45)
 - **What failed:** `git apply --check decisions/proposed/0084-the-coverage-vetos-eligible-set-and-the-frozen-test-list.patch`, a command the task names ("Show that `git apply --check` passes against HEAD"), was denied by the headless permission list when run on its own (no rc; denial, not a failure of the patch). Before it I tried `git apply --check -v <same patch>`, also denied. Stop conditions met: "a task-named command is denied", and the check the task requires could not be shown. Nothing was worked around.
