@@ -53,6 +53,27 @@ def test_failed_runs_stay_visible_with_their_veto():
     assert v.first_failed_veto(rows[0], ["lookahead", "turnover", "cash"]) == "turnover"
 
 
+def test_a_blocked_data_row_reads_as_data_not_held_in_the_leaderboard():
+    """HANDOFF task 128 A5: a `blocked:data` row names no veto; its words match the digest's."""
+    runs = [
+        {
+            "run_id": "D",
+            "passed": False,
+            "verdicts": {},
+            "status": "blocked:data",
+            "killed_by": "data",
+        },
+        {"run_id": "E", "passed": False, "verdicts": {}, "status": "killed", "killed_by": "cash"},
+    ]
+    rows = {r["run_id"]: r for r in v.leaderboard_table(runs)}
+    said = v.first_failed_veto(rows["D"])
+    assert said == v.BLOCKED_DATA_STOPPED_BY
+    assert "coverage" not in said
+    assert v.first_failed_veto(rows["E"]) == "cash", "other rows unchanged"
+    digest = (REPO_ROOT / "scripts" / "digest.py").read_text(encoding="utf-8")
+    assert f'"{v.BLOCKED_DATA_STOPPED_BY}"' in digest, "the digest says the same words"
+
+
 def test_runs_with_no_metrics_do_not_crash_the_table():
     rows = v.leaderboard_table([{"run_id": "X", "passed": False, "verdicts": {}}])
     assert rows[0]["net_ir"] is None

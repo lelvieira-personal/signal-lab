@@ -115,8 +115,16 @@ def run_label(run, params=None):
     return ""
 
 
+# A `blocked:data` row was not run because a series it needs is not in the snapshot; no
+# veto stopped it (decisions/proposed/0083 (d) 4c, owner ruling of 2026-12-22; HANDOFF
+# task 128 A5). The same words as `_stopped_by` in scripts/digest.py, which a test pins.
+BLOCKED_DATA_STOPPED_BY = "not run: data not held (blocked:data; request in data/requests/)"
+
+
 def first_failed_veto(row, order=None):
     """The veto that stopped a run, for the leaderboard's last column."""
+    if row.get("status") == "blocked:data":
+        return BLOCKED_DATA_STOPPED_BY
     if row.get("killed_by"):
         return row["killed_by"]
     verdicts = row.get("verdicts") or {}
